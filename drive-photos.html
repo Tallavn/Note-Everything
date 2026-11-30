@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0f6b5c">
+<meta name="a9-wake-url" content="https://note-everything-a9.locbh1223.workers.dev/wake">
+<script src="./tasker-a9.js?v=20261130-log" defer></script>
 <title>Arknights Log · NoteEverything</title>
 <style>
 :root{--bg:#eef2f0;--sf:#fff;--ink:#14231e;--mu:#5d6f68;--ln:#d5ddd9;--ac:#0f6b5c;--acs:#dff1ec;--bad:#c0392b;--bads:#fbe3e0;--warn:#b7791f;--warns:#fdf0d5}
@@ -72,6 +74,14 @@ button:disabled{opacity:.5;cursor:default}
 #remove-photo{width:min(440px,calc(100% - 28px));border:1px solid var(--ln);border-radius:16px;background:var(--sf);color:var(--ink)}
 #remove-photo::backdrop{background:#0009}
 #remove-photo select{width:100%;font:inherit}
+#tasker-panel{width:calc(100% - 28px);max-width:532px;margin:10px auto;padding:10px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:14px}
+#tasker-panel summary{cursor:pointer;font-weight:600}
+.a9-actions,#tasker-pair{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+#tasker-panel button,#tasker-key{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:5px 10px}
+#tasker-panel button:disabled{opacity:.55;cursor:default}
+#tasker-key{width:100%;max-width:14rem}
+#tasker-panel ul{margin:6px 0 0;padding-left:18px}
+#tasker-panel ul:empty{display:none}
 </style>
 </head>
 <body>
@@ -97,6 +107,22 @@ button:disabled{opacity:.5;cursor:default}
     <button class="go" id="authorize" disabled>Mở thư mục</button>
   </form>
 </div></section>
+<details id="tasker-panel">
+  <summary>Chạy A9 trên điện thoại</summary>
+  <div aria-label="Ca A9" role="group" class="a9-actions">
+    <button type="button" data-tasker-slot="0h" disabled>0h</button>
+    <button type="button" data-tasker-slot="5h" disabled>5h</button>
+    <button type="button" data-tasker-slot="8h" disabled>8h</button>
+    <button type="button" data-tasker-slot="16h" disabled>16h</button>
+    <button type="button" data-tasker-slot="stop" disabled>Dừng A9</button>
+  </div>
+  <form id="tasker-pair">
+    <label for="tasker-key">Mã ghép Tasker</label>
+    <input id="tasker-key" type="password" required autocomplete="off" pattern="[a-fA-F0-9]{64}">
+    <button type="submit">Ghép điện thoại</button>
+  </form>
+  <div id="tasker-status" role="status"></div>
+</details>
 <main id="feed" aria-live="polite"></main>
 <dialog id="remove-photo" aria-labelledby="remove-title">
   <form id="remove-form">

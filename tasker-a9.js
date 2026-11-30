@@ -1,81 +1,261 @@
 (() => {
   const panel = document.getElementById("tasker-panel");
+  const wakeUrl = document.querySelector('meta[name="a9-wake-url"]')?.content;
   const form = document.getElementById("tasker-pair");
   const status = document.getElementById("tasker-status");
   const buttons = [...panel.querySelectorAll("[data-tasker-slot]")];
+  const usesResultsQueue = document.querySelector('meta[name="a9-command-protocol"]')?.content === "results";
   const storageKey = "noteeverything_tasker_pair";
   const ttl = 5 * 60 * 1000;
+  const replaceDelay = 10000;
+  const historyAge = 48 * 60 * 60 * 1000;
   const firebase = "https://note-everything-65971-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const wakeUrl = "https://note-everything-a9.locbh1223.workers.dev/wake";
-  const encode = new TextEncoder();
+  const encoder = new TextEncoder();
   const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
+  const messages = {
+    queued: "Đã gửi, đang chờ điện thoại nhận.",
+    received: "Điện thoại đã nhận lệnh.",
+    starting: "Đang mở Klick’r và kiểm tra kết nối.",
+    arknights: "Đang chạy Arknights.",
+    fgo: "Đang chạy FGO.",
+    "sending-photo": "Đang ghép và gửi ảnh.",
+    success: "Điện thoại xác nhận đã chạy xong.",
+    error: "Điện thoại báo lệnh thất bại.",
+    superseded: "Đã được thay bằng lệnh mới.",
+    cancelled: "Đã hủy bởi lệnh Dừng A9."
+  };
+  const activeStates = ["received", "starting", "arknights", "fgo", "sending-photo"];
+  const results = document.createElement("ul");
+  results.setAttribute("aria-live", "polite");
+  status.after(results);
   let pair = localStorage.getItem(storageKey);
 
   function updateButtons(sending = false) {
     for (const button of buttons) button.disabled = sending || !pair || !globalThis.crypto?.subtle;
   }
 
-  async function sendWake(command) {
-    const response = await fetch(wakeUrl, {
+  async function request(url, options = {}) {
+    return fetch(url, {...options, cache: "no-store", signal: AbortSignal.timeout(10000)});
+  }
+
+  function checkReplacement(lastSentAt, sentAt) {
+    const remaining = lastSentAt + replaceDelay - sentAt;
+    if (remaining > 0) throw new Error("Chờ " + Math.ceil(remaining / 1000) + " giây để gửi lệnh mới.");
+  }
+
+  async function replaceMailbox(channel, payload) {
+    const mailbox = firebase + "/ghichu/tasker-" + channel + ".json";
+    const current = await request(mailbox, {headers: {"X-Firebase-ETag": "true"}});
+    if (!current.ok) throw new Error("Firebase HTTP " + current.status);
+    const etag = current.headers.get("ETag");
+    if (!etag) throw new Error("Chưa kiểm tra được lệnh đang chờ. Thử lại.");
+    const previous = await current.json();
+    if (Number.isSafeInteger(previous?.sentAt)) checkReplacement(previous.sentAt, payload.sentAt);
+    const stored = await request(mailbox, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json", "If-Match": etag},
+      body: JSON.stringify(payload),
+    });
+    if (stored.status === 412) throw new Error("Có lệnh khác vừa được gửi. Chờ 10 giây rồi thử lại.");
+    if (!stored.ok) throw new Error("Firebase HTTP " + stored.status);
+  }
+
+  async function sendWake(payload) {
+    const response = await request(wakeUrl, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(command),
-      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify(payload),
     });
-    if (!response.ok) throw new Error("Pushbullet HTTP " + response.status + ". Bấm lại để thử gửi.");
+    if (!response.ok) throw new Error("Pushbullet HTTP " + response.status);
+  }
+
+  function display(row, label, message) {
+    const text = label + " · " + message;
+    if (row.textContent !== text) row.textContent = text;
+  }
+
+  const tracked = new Set();
+
+  async function credentials(value) {
+    const secret = encoder.encode(value);
+    const channel = hex(await crypto.subtle.digest("SHA-256", secret));
+    const key = await crypto.subtle.importKey("raw", secret, {name: "HMAC", hash: "SHA-256"}, false, ["sign", "verify"]);
+    return {channel, key};
+  }
+
+  function commandUrl(channel, command) {
+    return firebase + "/ghichu/tasker-" + channel + "-results/" + command.sentAt + "-" + command.id + ".json";
+  }
+
+  function readHistory(channel) {
+    try {
+      return (JSON.parse(localStorage.getItem(storageKey + "_history_" + channel)) || [])
+        .filter(command => Date.now() - command.sentAt < historyAge);
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCommand(channel, command) {
+    const history = readHistory(channel).filter(item => item.id !== command.id);
+    history.push(command);
+    writeHistory(channel, history);
+  }
+
+  function writeHistory(channel, history) {
+    try {
+      localStorage.setItem(storageKey + "_history_" + channel, JSON.stringify(history));
+    } catch {
+      // The current tab can still follow the command without persistent storage.
+    }
+  }
+
+  function addRow(command) {
+    const row = document.createElement("li");
+    const label = (command.slot === "stop" ? "Dừng A9" : command.slot) + " #" + command.id.slice(0, 8);
+    results.prepend(row);
+    return {row, label};
+  }
+
+  async function restore(value) {
+    const {channel, key} = await credentials(value);
+    if (value !== pair) return;
+    for (const command of readHistory(channel)) {
+      if (tracked.has(command.id)) continue;
+      tracked.add(command.id);
+      const {row, label} = addRow(command);
+      display(row, label, messages[command.state] || "Đang kiểm tra trạng thái…");
+      if (["sending", "queued", ...activeStates].includes(command.state)) {
+        void follow(channel, key, command, row, label);
+      }
+    }
+  }
+
+  async function follow(channel, key, command, row, label) {
+    const url = commandUrl(channel, command);
+    let received = activeStates.includes(command.state);
+    while (true) {
+      let checked = false;
+      try {
+        const response = await request(url);
+        if (response.ok) {
+          const record = await response.json();
+          checked = record?.id === command.id && record.signature === command.signature;
+          if (checked && record.state === "queued" && command.state === "sending") {
+            command.state = "queued";
+            saveCommand(channel, command);
+            display(row, label, messages.queued);
+          }
+          if (checked && [...activeStates, "success", "error", "cancelled", "superseded"].includes(record.state)
+            && /^[0-9a-f]{64}$/.test(record.receipt)) {
+            const bytes = Uint8Array.from(record.receipt.match(/../g), byte => parseInt(byte, 16));
+            const message = ["result-v2", command.id, command.slot, command.sentAt, record.state].join("\n");
+            if (await crypto.subtle.verify("HMAC", key, bytes, encoder.encode(message))) {
+              received = true;
+              if (command.state !== record.state) {
+                command.state = record.state;
+                saveCommand(channel, command);
+              }
+              if (!activeStates.includes(record.state) || Date.now() - command.sentAt < 15 * 60 * 1000) {
+                display(row, label, messages[record.state]);
+              }
+              if (!activeStates.includes(record.state)) return;
+            }
+          }
+        }
+      } catch {
+        // An interrupted status read is retried within the observation window.
+      }
+
+      const age = Date.now() - command.sentAt;
+      if (age >= ttl + 15000 && !received) {
+        display(row, label, checked ? "Hết hạn chờ nhận lệnh." : "Chưa xác nhận được trạng thái.");
+      }
+      if (received && age >= 15 * 60 * 1000) {
+        display(row, label, messages[command.state] + " Chưa có kết quả cuối.");
+      }
+      if (age >= historyAge) {
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, age < (received ? 15 * 60 * 1000 : ttl + 15000) ? 4000 : 60000));
+    }
   }
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    pair = document.getElementById("tasker-key").value.trim().toLowerCase();
-    if (!/^[0-9a-f]{64}$/.test(pair)) return;
+    const value = document.getElementById("tasker-key").value.trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(value)) return;
+    pair = value;
     localStorage.setItem(storageKey, pair);
     form.reset();
     status.textContent = "Đã lưu mã ghép trên trình duyệt này.";
     updateButtons();
+    if (usesResultsQueue) void restore(pair).catch(() => {});
   });
 
   panel.addEventListener("click", async event => {
     const button = event.target.closest("button[data-tasker-slot]");
     if (!button || button.disabled) return;
     const slot = button.dataset.taskerSlot;
-    const stopping = slot === "stop";
-    const secret = encode.encode(pair);
+    const value = pair;
+    if (!wakeUrl) {
+      status.textContent = "Ch\u01b0a c\u1ea5u h\u00ecnh \u0111\u1ecba ch\u1ec9 g\u1eedi Pushbullet.";
+      return;
+    }
     updateButtons(true);
-    status.textContent = stopping ? "Đang gửi lệnh dừng A9…" : "Đang gửi lệnh " + slot + "…";
+    status.textContent = "Đang gửi lệnh…";
     try {
-      const channel = hex(await crypto.subtle.digest("SHA-256", secret));
-      const key = await crypto.subtle.importKey("raw", secret, {name: "HMAC", hash: "SHA-256"}, false, ["sign"]);
-      const url = firebase + "/ghichu/tasker-" + channel + ".json";
-      const previous = await fetch(url, {headers: {"X-Firebase-ETag": "true"}, cache: "no-store"});
-      if (!previous.ok) throw new Error("Không đọc được kênh Tasker.");
-      const etag = previous.headers.get("ETag");
-      const pending = await previous.json();
+      const {channel, key} = await credentials(value);
       const sentAt = Date.now();
-      if (pending?.slot === slot && pending.sentAt > sentAt - ttl && pending.sentAt <= sentAt + 10000 &&
-          /^[0-9a-f-]{36}$/.test(pending.id) && /^[0-9a-f]{64}$/.test(pending.signature)) {
-        await sendWake({id: pending.id, slot, sentAt: pending.sentAt, signature: pending.signature});
-        status.textContent = "Pushbullet đã nhận yêu cầu. Đang chờ Tasker.";
+      if (usesResultsQueue) {
+        const latest = readHistory(channel).reduce((last, command) => Math.max(last, command.sentAt), 0);
+        checkReplacement(latest, sentAt);
+      }
+      const id = crypto.randomUUID();
+      const fields = [id, slot, sentAt];
+      if (usesResultsQueue) fields.unshift("command-v2");
+      const signature = hex(await crypto.subtle.sign("HMAC", key, encoder.encode(fields.join("\n"))));
+      const payload = {id, slot, sentAt, signature};
+      if (!usesResultsQueue) {
+        await replaceMailbox(channel, payload);
+        await sendWake(payload);
+        status.textContent = messages.queued;
         return;
       }
-      if (pending && pending.sentAt > sentAt - ttl && pending.sentAt <= sentAt + 10000
-        && (!stopping || pending.slot === "stop")) {
-        throw new Error("Điện thoại đang có một lệnh chờ.");
+      const command = {id, slot, sentAt, signature, state: "sending"};
+      const url = commandUrl(channel, command);
+      tracked.add(id);
+      const {row, label} = addRow(command);
+      saveCommand(channel, command);
+      try {
+        const response = await request(url, {
+          method: "PUT",
+          headers: {"Content-Type": "application/json", "If-Match": "null_etag"},
+          body: JSON.stringify({...command, state: "queued"})
+        });
+        if (response.status >= 400 && response.status < 500) {
+          display(row, label, "Máy chủ từ chối ghi lệnh.");
+          writeHistory(channel, readHistory(channel).filter(item => item.id !== id));
+          status.textContent = "";
+          return;
+        }
+        if (response.ok) {
+          command.state = "queued";
+          saveCommand(channel, command);
+        }
+        display(row, label, response.ok ? messages.queued : "Chưa xác nhận gửi được lệnh.");
+      } catch {
+        display(row, label, "Chưa xác nhận gửi được lệnh.");
       }
-      if (!etag) throw new Error("Không xác nhận được trạng thái hàng chờ.");
-      const id = crypto.randomUUID();
-      const message = [id, slot, sentAt].join("\n");
-      const signature = hex(await crypto.subtle.sign("HMAC", key, encode.encode(message)));
-      const command = {id, slot, sentAt, signature};
-      const response = await fetch(url, {
-        method: "PUT",
-        headers: {"Content-Type": "application/json", "If-Match": etag},
-        body: JSON.stringify(command)
-      });
-      if (response.status === 412) throw new Error("Kênh vừa thay đổi. Bấm lại để gửi.");
-      if (!response.ok) throw new Error("Không ghi được lệnh Tasker.");
-      await sendWake(command);
-      status.textContent = "Đã gửi lệnh " + (stopping ? "dừng A9" : slot) + ". Đang chờ điện thoại nhận.";
+      status.textContent = "";
+      if (command.state === "queued") {
+        try {
+          await sendWake(payload);
+        } catch {
+          status.textContent = "\u0110\u00e3 ghi l\u1ec7nh nh\u01b0ng ch\u01b0a g\u1eedi \u0111\u01b0\u1ee3c Pushbullet.";
+        }
+      }
+      void follow(channel, key, command, row, label);
     } catch (error) {
       status.textContent = error.message || "Gửi lệnh thất bại.";
     } finally {
@@ -84,4 +264,5 @@
   });
 
   updateButtons();
+  if (usesResultsQueue && pair && globalThis.crypto?.subtle) void restore(pair).catch(() => {});
 })();
