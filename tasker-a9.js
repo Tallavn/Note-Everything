@@ -83,6 +83,49 @@
   }
 
   const tracked = new Set();
+  let latestMailboxId = "";
+
+  async function restoreMailbox(value) {
+    const {channel, key} = await credentials(value);
+    if (value !== pair || latestMailboxId) return;
+    const command = readHistory(channel).findLast(item => item.protocol === "mailbox");
+    if (!command) return;
+    latestMailboxId = command.id;
+    status.textContent = command.state === "received" ? messages.received : messages.queued;
+    if (command.state !== "received") await followMailbox(channel, key, command);
+  }
+
+  async function followMailbox(channel, key, command) {
+    const mailbox = firebase + "/ghichu/tasker-" + channel + ".json";
+    while (latestMailboxId === command.id) {
+      try {
+        const response = await request(mailbox);
+        const state = response.ok ? await response.json() : null;
+        if (latestMailboxId !== command.id) return;
+        if (state && state.id !== command.id && state.sentAt > command.sentAt) {
+          status.textContent = messages.superseded;
+          return;
+        }
+        if (state?.id === command.id && state.signature === command.signature
+          && state.state === "received" && /^[0-9a-f]{64}$/.test(state.receipt)) {
+          const bytes = Uint8Array.from(state.receipt.match(/../g), byte => parseInt(byte, 16));
+          const message = ["result-v2", command.id, command.slot, command.sentAt, state.state].join("\n");
+          const verified = await crypto.subtle.verify("HMAC", key, bytes, encoder.encode(message));
+          if (latestMailboxId !== command.id) return;
+          if (verified) {
+            saveCommand(channel, {...command, protocol: "mailbox", state: "received"});
+            status.textContent = messages.received;
+            return;
+          }
+        }
+      } catch {
+        // The next poll retries a temporary connection failure.
+      }
+      if (Date.now() >= command.sentAt + ttl + 15000) break;
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+    if (latestMailboxId === command.id) status.textContent = "Hết hạn chờ máy nhận lệnh.";
+  }
 
   async function credentials(value) {
     const secret = encoder.encode(value);
@@ -129,6 +172,7 @@
     const {channel, key} = await credentials(value);
     if (value !== pair) return;
     for (const command of readHistory(channel)) {
+      if (command.protocol === "mailbox") continue;
       if (tracked.has(command.id)) continue;
       tracked.add(command.id);
       const {row, label} = addRow(command);
@@ -207,7 +251,7 @@
     if (!button || button.disabled) return;
     const slot = button.dataset.taskerSlot;
     const value = pair;
-    if (!wakeUrl) {
+    if (usesResultsQueue && !wakeUrl) {
       status.textContent = "Ch\u01b0a c\u1ea5u h\u00ecnh \u0111\u1ecba ch\u1ec9 g\u1eedi Pushbullet.";
       return;
     }
@@ -227,8 +271,10 @@
       const payload = {id, slot, sentAt, signature};
       if (!usesResultsQueue) {
         await replaceMailbox(channel, payload);
-        await sendWake(payload);
-        status.textContent = messages.queued;
+        latestMailboxId = id;
+        saveCommand(channel, {...payload, protocol: "mailbox", state: "queued"});
+        status.textContent = "Đã gửi. Tasker sẽ kiểm tra trong lần chạy lịch tiếp theo.";
+        void followMailbox(channel, key, payload);
         return;
       }
       const command = {id, slot, sentAt, signature, state: "sending"};
@@ -274,4 +320,5 @@
 
   updateButtons();
   if (usesResultsQueue && pair && globalThis.crypto?.subtle) void restore(pair).catch(() => {});
+  if (!usesResultsQueue && pair && globalThis.crypto?.subtle) void restoreMailbox(pair).catch(() => {});
 })();
