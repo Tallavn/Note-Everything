@@ -68,7 +68,13 @@
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(payload),
     });
-    if (!response.ok) throw new Error("Pushbullet HTTP " + response.status);
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      if (result?.code === "pushbullet_pro_required") {
+        throw new Error("Đã ghi lệnh, nhưng Pushbullet yêu cầu gói Pro để báo máy nhận.");
+      }
+      throw new Error("Pushbullet HTTP " + response.status);
+    }
   }
 
   function display(row, label, message) {
@@ -254,8 +260,8 @@
       if (command.state === "queued") {
         try {
           await sendWake(payload);
-        } catch {
-          status.textContent = "\u0110\u00e3 ghi l\u1ec7nh nh\u01b0ng ch\u01b0a g\u1eedi \u0111\u01b0\u1ee3c Pushbullet.";
+        } catch (error) {
+          status.textContent = error.message || "Đã ghi lệnh nhưng chưa gửi được Pushbullet.";
         }
       }
       void follow(channel, key, command, row, label);
