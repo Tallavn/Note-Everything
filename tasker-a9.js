@@ -6,6 +6,7 @@
   const buttons = [...panel.querySelectorAll("[data-tasker-slot]")];
   const usesResultsQueue = document.querySelector('meta[name="a9-command-protocol"]')?.content === "results";
   const storageKey = "noteeverything_tasker_pair";
+  const pairPattern = /^[a-f0-9]{64}$/;
   const ttl = 5 * 60 * 1000;
   const replaceDelay = 10000;
   const historyAge = 48 * 60 * 60 * 1000;
@@ -29,6 +30,7 @@
   results.setAttribute("aria-live", "polite");
   status.after(results);
   let pair = localStorage.getItem(storageKey);
+  form.hidden = pairPattern.test(pair);
 
   function updateButtons(sending = false) {
     for (const button of buttons) button.disabled = sending || !pair || !globalThis.crypto?.subtle;
@@ -184,11 +186,12 @@
   form.addEventListener("submit", event => {
     event.preventDefault();
     const value = document.getElementById("tasker-key").value.trim().toLowerCase();
-    if (!/^[0-9a-f]{64}$/.test(value)) return;
+    if (!pairPattern.test(value)) return;
     pair = value;
     localStorage.setItem(storageKey, pair);
     form.reset();
-    status.textContent = "Đã lưu mã ghép trên trình duyệt này.";
+    form.hidden = true;
+    status.textContent = "";
     updateButtons();
     if (usesResultsQueue) void restore(pair).catch(() => {});
   });

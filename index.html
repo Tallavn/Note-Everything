@@ -15249,7 +15249,10 @@ document.addEventListener("click",function(e){
         if (t === "edit") { var c = document.querySelector("[data-ecancel]"); if (c) c.click(); else if (cbd && document.body.classList.contains("editing")) cbd.click(); return }
         if (t === "psheet") { if (cbd) cbd.click(); return }
         if (t === "txsel") { var tc = document.querySelector('#txbar [data-txs="clr"]'); if (tc) tc.click(); else document.body.classList.remove("txselmode"); return }
-        if (t.id === "dvPanel") { var dx = t.querySelector("#dvX"); if (dx) dx.click(); else t.classList.remove("open"); return }
+        if (t.id === "dvPanel") {
+          try { var photo = t.querySelector("iframe").contentDocument.querySelector("#viewer[open]"); if (photo) { photo.close(); return } } catch (e) {}
+          var dx = t.querySelector("#dvX"); if (dx) dx.click(); else t.classList.remove("open"); return
+        }
         if (t.classList.contains("sheet")) { var x = t.querySelector(".shead .x"); if (x) x.click(); else t.hidden = true; return }
         if (t.classList.contains("lb")) { t.remove(); return }
         if (t.classList.contains("camsheet")) { var cx = t.querySelector(".cs-x,.cs-bd"); if (cx) cx.click(); else t.remove(); return }
@@ -17615,13 +17618,21 @@ document.addEventListener("click",function(e){
 <div id="dvPanel" role="dialog" aria-modal="false" aria-label="Ảnh ghép trên Google Drive" aria-hidden="true">
   <div class="dv-h"><span class="dv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span class="dv-t">Ảnh ghép trên Google Drive</span><button type="button" class="dv-x dv-m" id="dvM" aria-label="Toàn màn hình" title="Toàn màn hình"><svg class="i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button type="button" class="dv-x" id="dvX" aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <i class="dv-rz t" data-e="t"></i><i class="dv-rz l" data-e="l"></i><i class="dv-rz tl" data-e="tl"></i>
-  <iframe id="dvFrame" title="Ảnh ghép trên Google Drive" loading="lazy" allow="clipboard-write; fullscreen"></iframe>
+  <iframe id="dvFrame" title="Ảnh ghép trên Google Drive" allow="clipboard-write; fullscreen"></iframe>
 </div>
 <script>
 (function(){
 var b=document.getElementById("dvBtn"),p=document.getElementById("dvPanel"),f=document.getElementById("dvFrame"),x=document.getElementById("dvX");
 if(!b||!p||!f||!x)return;
-var loaded=false;
+var frameLoading=false;
+f.addEventListener("load",function(){
+  frameLoading=false;
+  try{f.contentWindow.addEventListener("keydown",function(e){
+    if(e.key!=="Escape"||e.defaultPrevented)return;
+    if(f.contentDocument.querySelector("#viewer[open]"))return;
+    closeP();
+  })}catch(e){}
+});
 var mq=window.matchMedia("(min-width:701px) and (pointer:fine)");
 function place(){var hr=document.querySelector(".hr");
   if(!mq.matches&&hr){var sw=hr.querySelector(".setw");if(b.parentNode!==hr)hr.insertBefore(b,sw||null)}
@@ -17630,12 +17641,16 @@ place();(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(
 function setMenuClosed(){var sm=document.getElementById("setMenu"),sb=document.getElementById("setBtn");if(sm&&!sm.hidden&&sb)sb.click()}
 function openP(){
   setMenuClosed();
-  if(!loaded){f.src="./drive-photos.html";loaded=true;
-    f.addEventListener("load",function(){try{f.contentWindow.addEventListener("keydown",function(e){if(e.key==="Escape")closeP()})}catch(e){}})}
   p.classList.add("open");p.setAttribute("aria-hidden","false");b.setAttribute("aria-expanded","true");
-  try{f.contentWindow.scrollTo(0,0)}catch(e){}
+  if(!frameLoading&&!f.contentDocument?.getElementById("feed")){
+    frameLoading=true;
+    f.src="./drive-photos.html?v=20261130-reopen";
+  }
 }
-function closeP(){p.classList.remove("open");p.setAttribute("aria-hidden","true");b.setAttribute("aria-expanded","false")}
+function closeP(){
+  try{f.contentDocument.querySelector("#viewer[open]")?.close()}catch(e){}
+  p.classList.remove("open");p.setAttribute("aria-hidden","true");b.setAttribute("aria-expanded","false");
+}
 var moved=false;
 b.addEventListener("click",function(){if(moved){moved=false;return}p.classList.contains("open")?closeP():openP()});
 

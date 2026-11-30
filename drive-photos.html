@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0f6b5c">
 <meta name="a9-wake-url" content="https://note-everything-a9.locbh1223.workers.dev/wake">
-<script src="./tasker-a9.js?v=20261130-log" defer></script>
+<script src="./tasker-a9.js?v=20261130-reopen" defer></script>
 <title>Arknights Log · NoteEverything</title>
 <style>
 :root{--bg:#eef2f0;--sf:#fff;--ink:#14231e;--mu:#5d6f68;--ln:#d5ddd9;--ac:#0f6b5c;--acs:#dff1ec;--bad:#c0392b;--bads:#fbe3e0;--warn:#b7791f;--warns:#fdf0d5}
@@ -77,6 +77,7 @@ button:disabled{opacity:.5;cursor:default}
 #tasker-panel{width:calc(100% - 28px);max-width:532px;margin:10px auto;padding:10px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:14px}
 #tasker-panel summary{cursor:pointer;font-weight:600}
 .a9-actions,#tasker-pair{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+#tasker-pair[hidden]{display:none}
 #tasker-panel button,#tasker-key{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:5px 10px}
 #tasker-panel button:disabled{opacity:.55;cursor:default}
 #tasker-key{width:100%;max-width:14rem}
@@ -144,6 +145,7 @@ button:disabled{opacity:.5;cursor:default}
 </dialog>
 <script>
 const byId=id=>document.getElementById(id);
+const standalone=window.top===window;
 const form=byId('connect'),client=byId('client'),folder=byId('folder'),authorize=byId('authorize'),stat=byId('status'),feed=byId('feed');
 const viewer=byId('viewer'),original=byId('original'),photoStatus=byId('photo-status');
 const scope='https://www.googleapis.com/auth/drive.readonly',writeScope='https://www.googleapis.com/auth/drive',driveApi='https://www.googleapis.com/drive/v3';
@@ -318,7 +320,7 @@ feed.addEventListener('click',e=>{
   const remove=e.target.closest('[data-remove]');if(remove){openRemove(S.map[remove.dataset.remove]);return}
   const im=e.target.closest('img.t');if(im)showPhoto(S.map[im.dataset.id])});
 async function showPhoto(file){
-  setZoom();const my=++viewToken;photoStatus.textContent='Đang tải ảnh gốc…';original.removeAttribute('src');original.alt='';try{if(history.state?.dp!=='view')history.pushState({dp:'view'},'')}catch{}viewer.showModal();
+  setZoom();const my=++viewToken;photoStatus.textContent='Đang tải ảnh gốc…';original.removeAttribute('src');original.alt='';try{if(standalone&&history.state?.dp!=='view')history.pushState({dp:'view'},'')}catch{}viewer.showModal();
   try{const u=await blob(file);if(my!==viewToken)return;original.alt='Ảnh ghép '+hm((parse(file)||{}).ts||Date.now());original.src=u;await original.decode().catch(()=>{});if(my===viewToken)photoStatus.textContent=''}
   catch(error){if(my===viewToken)photoStatus.textContent=error.message}}
 /* Chỉ hiện ảnh. Zoom bằng 2 ngón (pinch), lăn chuột, hoặc chạm đúp; kéo để di chuyển khi đã phóng; bấm ra ngoài ảnh để đóng */
@@ -361,10 +363,10 @@ original.addEventListener('wheel',e=>{e.preventDefault();const f=rel(e.clientX,e
 let downOut=false;
 viewer.addEventListener('pointerdown',e=>{downOut=e.target===viewer});
 viewer.addEventListener('click',e=>{if(e.target===viewer&&downOut){e.preventDefault();e.stopPropagation();viewer.close()}downOut=false});
-viewer.addEventListener('close',()=>{try{if(history.state?.dp==='view')history.back()}catch{}setZoom();viewToken++;original.removeAttribute('src');original.alt='';photoStatus.textContent=''});
+viewer.addEventListener('close',()=>{try{if(standalone&&history.state?.dp==='view')history.back()}catch{}setZoom();viewToken++;original.removeAttribute('src');original.alt='';photoStatus.textContent=''});
 /* Vuốt/nút Quay lại: đang xem ảnh thì chỉ đóng ảnh; ở màn hình chính thì về trang trước (NoteEverything), không thoát app */
-try{if(history.state?.dp!=='page'&&history.state?.dp!=='view'){history.replaceState({dp:'base'},'');history.pushState({dp:'page'},'')}}catch{}
-window.addEventListener('popstate',e=>{
+if(standalone)try{if(history.state?.dp!=='page'&&history.state?.dp!=='view'){history.replaceState({dp:'base'},'');history.pushState({dp:'page'},'')}}catch{}
+if(standalone)window.addEventListener('popstate',e=>{
   const d=e.state?.dp;
   if(viewer.open){viewer.close();return}
   if(d==='base'){if(document.referrer)history.back();else location.replace('./index.html')}});
