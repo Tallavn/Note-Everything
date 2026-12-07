@@ -172,29 +172,15 @@
     }
   }
 
-  async function wakeViaBridge(payload) {
-    let url = "", token = "";
-    try {
-      url = (localStorage.getItem("drivePhotosBridgeUrl") || "").trim();
-      token = (localStorage.getItem("drivePhotosBridgeToken") || "").trim();
-    } catch {}
-    if (!url || !token) throw new Error("Đã ghi lệnh, nhưng chưa có cấu hình Apps Script để báo Telegram.");
-    const wakeEndpoint = url + "?" + new URLSearchParams({
-      action: "wake",
-      token,
-      slot: payload.slot,
-      id: payload.id,
-      _t: String(Date.now())
-    });
-    const response = await fetch(wakeEndpoint, {
-      credentials: "omit",
-      redirect: "follow",
+  async function wakeViaNtfy(channel, payload) {
+    const topic = "ne-a9-" + channel.slice(0, 24);
+    const response = await fetch("https://ntfy.sh/" + topic, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: "A9 #" + payload.id.slice(0, 8) + " · " + slotLabel(payload.slot),
       signal: AbortSignal.timeout(10000)
     });
-    const result = await response.json().catch(() => null);
-    if (!response.ok || !result?.ok) {
-      throw new Error(result?.error || "Đã ghi lệnh nhưng chưa gửi được Telegram.");
-    }
+    if (!response.ok) throw new Error("Chưa gửi được thông báo ntfy (HTTP " + response.status + ").");
   }
 
   async function followMailbox(channel, key, command) {
@@ -384,10 +370,10 @@
         latestMailboxId = id;
         saveCommand(channel, {...payload, protocol: "mailbox", state: "queued"});
         try {
-          await wakeViaBridge(payload);
-          status.textContent = "Đã báo qua Telegram, đang chờ điện thoại nhận…";
+          await wakeViaNtfy(channel, payload);
+          status.textContent = "Đã gửi tín hiệu, đang chờ điện thoại nhận…";
         } catch (error) {
-          status.textContent = error.message || "Đã ghi lệnh nhưng chưa báo được Telegram.";
+          status.textContent = error.message || "Đã ghi lệnh nhưng chưa báo được ntfy.";
         }
         void followMailbox(channel, key, payload);
         return;
