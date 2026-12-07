@@ -197,12 +197,12 @@ async function parseBridge(response){
   return data;
 }
 async function bridgeGet(params){
-  const url=bridgeUrl+'?'+new URLSearchParams({...params,token:bridgeToken});
-  const response=await fetch(url,{cache:'no-store'});
+  const url=bridgeUrl+'?'+new URLSearchParams({...params,token:bridgeToken,_t:String(Date.now())});
+  const response=await fetch(url,{credentials:'omit',redirect:'follow'});
   return parseBridge(response);
 }
 async function bridgePost(payload){
-  const response=await fetch(bridgeUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,token:bridgeToken}),cache:'no-store'});
+  const response=await fetch(bridgeUrl,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,token:bridgeToken})});
   return parseBridge(response);
 }
 /* Tên file ghep_YYYYMMDD_HHMMSS_MUC_uuid.png -> giờ + mức. Mỗi ảnh vào khung giờ gần nhất (lệch tối đa 90 phút, kể cả qua nửa đêm) */
