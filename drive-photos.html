@@ -247,7 +247,10 @@ function build(files,now){
     cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+1)}
   extra.forEach(p=>{const d=new Date(p.ts);E.push({ts:p.ts,label:hm(p.ts),p,n:1,st:p.bad?'bad':'ok'})});
   return E.sort((a,b)=>{const x=dayStart(a.ts),y=dayStart(b.ts);
-    return x===y?a.ts-b.ts:x===+t0?-1:y===+t0?1:y-x})}
+    if(x!==y)return x===+t0?-1:y===+t0?1:y-x;
+    if((a.st==='pend')!==(b.st==='pend'))return a.st==='pend'?1:-1;
+    if(a.st==='pend')return a.ts-b.ts;
+    return (b.p?b.p.ts:b.ts)-(a.p?a.p.ts:a.ts)})}
 function dayStart(ts){const d=new Date(ts);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 function dayLabel(ts){const d=new Date(ts),n=new Date(),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
