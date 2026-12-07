@@ -174,7 +174,7 @@
 
   async function wakeViaNtfy(channel, payload) {
     const topic = "ne-a9-" + channel.slice(0, 24);
-    const response = await fetch("https://ntfy.sh/" + topic + "?priority=4", {
+    const response = await fetch("https://ntfy.sh/" + topic + "?priority=2", {
       method: "POST",
       headers: {"Content-Type": "text/plain;charset=utf-8"},
       body: "A9 #" + payload.id.slice(0, 8) + " · " + slotLabel(payload.slot),
