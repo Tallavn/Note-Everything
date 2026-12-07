@@ -30,7 +30,8 @@ function doGet(e) {
     if (action === 'list') return jsonOut_(handleList_(p.pageToken || '', p.silent === '1'));
     if (action === 'image') return jsonOut_(handleImage_(p.id || ''));
     if (action === 'quota') return jsonOut_(handleQuota_());
-    return jsonOut_({ ok: false, error: 'Hành động không hợp lệ.' });
+    if (action === 'wake') return jsonOut_(handleWake_(p.slot || '', p.id || ''));
+    return jsonOut_({ ok: false, error: 'Hành động không hợp lệ (' + action + ').' });
   } catch (err) {
     return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
   }

@@ -102,12 +102,16 @@
       token = (localStorage.getItem("drivePhotosBridgeToken") || "").trim();
     } catch {}
     if (!url || !token) throw new Error("Đã ghi lệnh, nhưng chưa có cấu hình Apps Script để báo Telegram.");
-    const response = await fetch(url, {
-      method: "POST",
+    const wakeEndpoint = url + "?" + new URLSearchParams({
+      action: "wake",
+      token,
+      slot: payload.slot,
+      id: payload.id,
+      _t: String(Date.now())
+    });
+    const response = await fetch(wakeEndpoint, {
       credentials: "omit",
       redirect: "follow",
-      headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({action: "wake", token, slot: payload.slot, id: payload.id}),
       signal: AbortSignal.timeout(10000)
     });
     const result = await response.json().catch(() => null);
