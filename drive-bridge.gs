@@ -14,6 +14,9 @@
 
 const FOLDER_ID = '1CSYW5-ThfMeOOlwwJ0hP5K_AWNxTy4OM';
 const SECRET_TOKEN = 'DOI-MA-BI-MAT-CUA-BAN';
+/* Tùy chọn: điền để nút "Chạy A9 trên điện thoại" đánh thức Tasker tức thì qua Telegram */
+const TG_BOT_TOKEN = '';
+const TG_CHAT_ID = '';
 
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const RECORD_KEY = 'arknightsOriginal';
@@ -39,6 +42,7 @@ function doPost(e) {
     const body = JSON.parse(raw);
     verifyToken_(body.token);
     if (body.action === 'remove') return jsonOut_(handleRemove_(body.id || '', body.mode || 'archive'));
+    if (body.action === 'wake') return jsonOut_(handleWake_(body.slot || '', body.id || ''));
     return jsonOut_({ ok: false, error: 'Hành động không hợp lệ.' });
   } catch (err) {
     return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
@@ -208,4 +212,28 @@ function handleRemove_(fileId, mode) {
     record: record,
     deletedRecordIds: deletedRecordIds
   };
+}
+
+function handleWake_(slot, id) {
+  if (!TG_BOT_TOKEN || !TG_CHAT_ID) {
+    throw new Error('Chưa điền TG_BOT_TOKEN và TG_CHAT_ID trong Apps Script.');
+  }
+  const labels = { '0h': '0h', '5h': 'Non-swap', '8h': '8h', '16h': '16h', stop: 'Dừng A9' };
+  const label = labels[slot];
+  if (!label) throw new Error('Ca A9 không hợp lệ.');
+  const shortId = String(id || '').slice(0, 8) || 'now';
+  const res = UrlFetchApp.fetch('https://api.telegram.org/bot' + TG_BOT_TOKEN + '/sendMessage', {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      chat_id: String(TG_CHAT_ID),
+      text: 'A9 #' + shortId + ' · ' + label
+    }),
+    muteHttpExceptions: true
+  });
+  const code = res.getResponseCode();
+  if (code < 200 || code >= 300) {
+    throw new Error('Telegram báo lỗi (' + code + '). Kiểm tra lại TG_BOT_TOKEN và TG_CHAT_ID.');
+  }
+  return { ok: true };
 }
