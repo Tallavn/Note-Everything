@@ -84,15 +84,92 @@
 
   const tracked = new Set();
   let latestMailboxId = "";
+  let liveStatus = null;
+  let liveTimer = null;
+  let statusPollTimer = null;
+  let activeChannel = "";
+
+  const slotLabel = s => s === "stop" ? "Dừng A9" : s === "5h" ? "Non-swap" : (s || "A9");
+  function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  function stopStatusTimers() {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    if (statusPollTimer) { clearTimeout(statusPollTimer); statusPollTimer = null; }
+  }
+
+  function renderLiveStatus() {
+    if (!liveStatus || !liveStatus.step) return;
+    const now = Date.now();
+    const prefix = slotLabel(liveStatus.slot);
+    if (liveStatus.state === "running") {
+      const updated = Number(liveStatus.updatedAt) || Number(liveStatus.startedAt) || now;
+      if (now - updated > 30 * 60 * 1000) {
+        status.textContent = prefix + " · " + liveStatus.step + " (quá 30 phút chưa cập nhật)";
+        stopStatusTimers();
+        return;
+      }
+      const started = Number(liveStatus.startedAt) || now;
+      status.textContent = prefix + " · " + liveStatus.step + " · " + formatDuration(now - started);
+      return;
+    }
+    const finished = Number(liveStatus.finishedAt) || Number(liveStatus.updatedAt) || 0;
+    if (finished && now - finished > 12 * 60 * 60 * 1000) return;
+    const started = Number(liveStatus.startedAt) || 0;
+    const elapsed = started && finished >= started ? " · tổng " + formatDuration(finished - started) : "";
+    status.textContent = prefix + " · " + liveStatus.step + elapsed;
+  }
+
+  async function pollRunStatus(channel, expectRunningUntil = 0) {
+    if (!channel || channel !== activeChannel) return;
+    try {
+      const res = await request(firebase + "/ghichu/tasker-" + channel + "-status.json");
+      if (res.ok && channel === activeChannel) {
+        const data = await res.json();
+        if (data && typeof data === "object" && data.step) {
+          liveStatus = data;
+          renderLiveStatus();
+        }
+      }
+    } catch {
+      // Retry on next poll while active.
+    }
+    if (channel !== activeChannel) return;
+    const now = Date.now();
+    const isRunning = liveStatus?.state === "running"
+      && now - (Number(liveStatus.updatedAt) || Number(liveStatus.startedAt) || now) <= 30 * 60 * 1000;
+    if (isRunning) {
+      if (!liveTimer) liveTimer = setInterval(renderLiveStatus, 1000);
+      statusPollTimer = setTimeout(() => void pollRunStatus(channel), 4000);
+    } else if (expectRunningUntil > now) {
+      statusPollTimer = setTimeout(() => void pollRunStatus(channel, expectRunningUntil), 2500);
+    } else {
+      stopStatusTimers();
+    }
+  }
+
+  function startStatusWatch(channel, expectMs = 0) {
+    activeChannel = channel;
+    stopStatusTimers();
+    void pollRunStatus(channel, expectMs ? Date.now() + expectMs : 0);
+  }
 
   async function restoreMailbox(value) {
     const {channel, key} = await credentials(value);
     if (value !== pair || latestMailboxId) return;
+    activeChannel = channel;
+    void pollRunStatus(channel);
     const command = readHistory(channel).findLast(item => item.protocol === "mailbox");
     if (!command) return;
     latestMailboxId = command.id;
-    status.textContent = command.state === "received" ? messages.received : messages.queued;
-    if (command.state !== "received") await followMailbox(channel, key, command);
+    if (command.state !== "received") {
+      status.textContent = messages.queued;
+      await followMailbox(channel, key, command);
+    }
   }
 
   async function wakeViaBridge(payload) {
@@ -131,6 +208,7 @@
           if (state === null) {
             saveCommand(channel, {...command, protocol: "mailbox", state: "received"});
             status.textContent = messages.received;
+            startStatusWatch(channel, 45000);
             return;
           }
           if (state.id !== command.id && state.sentAt > command.sentAt) {
