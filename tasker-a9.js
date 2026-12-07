@@ -163,7 +163,7 @@
 
   function addRow(command) {
     const row = document.createElement("li");
-    const label = (command.slot === "stop" ? "Dừng A9" : command.slot) + " #" + command.id.slice(0, 8);
+    const label = (command.slot === "stop" ? "Dừng A9" : command.slot === "5h" ? "Non-swap" : command.slot) + " #" + command.id.slice(0, 8);
     results.prepend(row);
     return {row, label};
   }
