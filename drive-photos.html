@@ -305,7 +305,7 @@ function renderStability(entries){
     }).join('');
 }
 /* Tải ảnh trực tiếp từ Drive CDN (nhanh, không qua Apps Script); chỉ fallback sang Apps Script nếu ảnh riêng tư */
-const thumbUrl=(id,sz)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz='+sz;
+const thumbUrl=(id,sz)=>'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'='+sz;
 let act=0;const Q=[];const pump=()=>{while(act<3&&Q.length)Q.shift()()};
 const lim=fn=>new Promise((res,rej)=>{Q.push(()=>{act++;fn().then(res,rej).then(()=>{act--;pump()})});pump()});
 function blob(f){return S.imgs[f.id]||(S.imgs[f.id]=lim(async()=>{

@@ -1,5 +1,5 @@
 /* Service worker: luôn lấy bản mới từ mạng trước, chỉ dùng cache khi mất mạng */
-var V="noteeverything-20261024d";
+var V="noteeverything-20261207";
 self.addEventListener("install",function(){self.skipWaiting()});
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
