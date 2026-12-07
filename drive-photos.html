@@ -140,7 +140,7 @@ button:disabled{opacity:.5;cursor:default}
   </form>
 </dialog>
 <dialog id="viewer" aria-label="Ảnh gốc">
-  <img id="original" alt="" draggable="false">
+  <img id="original" alt="" draggable="false" referrerpolicy="no-referrer">
   <p id="photo-status" role="status" class="mu"></p>
 </dialog>
 <script>
@@ -255,7 +255,7 @@ function dayLabel(ts){const d=new Date(ts),n=new Date(),k=Math.round((new Date(n
 const MSG={ok:'Đã ghép xong, không có bất thường',bad:'Có cảnh báo, hãy xem ảnh',miss:'Không nhận được ảnh ở khung này',pend:'Chưa tới giờ'},PT={ok:'Bình thường',bad:'Cảnh báo',miss:'Không có ảnh'};
 const pill=e=>'<span class="pill '+e.st+'">'+(e.st==='pend'?'Chờ '+e.label:PT[e.st])+'</span>';
 function img(e){const f=e.p.f;if(f.properties?.[recordKey])return '';
-  S.map[f.id]=f;return'<img class="t" data-id="'+esc(f.id)+'" alt="Arknights Log '+e.label+'">'}
+  S.map[f.id]=f;return'<img class="t" data-id="'+esc(f.id)+'" referrerpolicy="no-referrer" alt="Arknights Log '+e.label+'">'}
 function photoAction(e){const f=e.p.f;return f.properties?.[recordKey]?'<span class="mu">Đã lưu thông tin ca</span>':
   '<button class="log-action mu" type="button" data-remove="'+esc(f.id)+'">Xóa ảnh</button>'}
 const resultText=e=>e.p.f.properties?.[recordKey]?(e.st==='bad'?'Ca có cảnh báo':'Ca bình thường'):MSG[e.st];
@@ -304,25 +304,37 @@ function renderStability(entries){
       return '<div class="chart-row"><b>'+p2(date.getDate())+'/'+p2(date.getMonth()+1)+'</b><div><div class="chart-bar" aria-hidden="true">'+segments+'</div><div class="mu">'+counts+'</div></div></div>';
     }).join('');
 }
-/* Ảnh lấy bằng token rồi đổi thành blob: tải lười, tối đa 3 ảnh cùng lúc */
+/* Tải ảnh trực tiếp từ Drive CDN (nhanh, không qua Apps Script); chỉ fallback sang Apps Script nếu ảnh riêng tư */
+const thumbUrl=(id,sz)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz='+sz;
 let act=0;const Q=[];const pump=()=>{while(act<3&&Q.length)Q.shift()()};
 const lim=fn=>new Promise((res,rej)=>{Q.push(()=>{act++;fn().then(res,rej).then(()=>{act--;pump()})});pump()});
 function blob(f){return S.imgs[f.id]||(S.imgs[f.id]=lim(async()=>{
   const data=await bridgeGet({action:'image',id:f.id});
   if(!data.mimeType?.startsWith('image/')||!data.data)throw new Error('Drive không trả về tệp ảnh.');
   return URL.createObjectURL(b64ToBlob(data.data,data.mimeType))}).catch(e=>{delete S.imgs[f.id];throw e}))}
-const io=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const im=en.target;io.unobserve(im);
-  blob(S.map[im.dataset.id]).then(u=>{im.src=u},()=>{im.alt='Không tải được ảnh'})}),{rootMargin:'300px'}):null;
-function watchImgs(){feed.querySelectorAll('img.t').forEach(im=>{const f=S.map[im.dataset.id];
-  if(S.imgs[f.id])blob(f).then(u=>{im.src=u},()=>{});else if(io)io.observe(im);else blob(f).then(u=>{im.src=u},()=>{})})}
+function loadThumb(im){
+  const f=S.map[im.dataset.id];if(!f)return;
+  im.onerror=()=>{im.onerror=null;blob(f).then(u=>{im.src=u},()=>{im.alt='Không tải được ảnh'})};
+  im.src=thumbUrl(f.id,'w1200');
+}
+const io=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const im=en.target;io.unobserve(im);loadThumb(im)}),{rootMargin:'300px'}):null;
+function watchImgs(){feed.querySelectorAll('img.t').forEach(im=>{if(io)io.observe(im);else loadThumb(im)})}
 feed.addEventListener('click',e=>{
   if(e.target.id==='more'){listPhotos(nextPage);return}
   const remove=e.target.closest('[data-remove]');if(remove){openRemove(S.map[remove.dataset.remove]);return}
   const im=e.target.closest('img.t');if(im)showPhoto(S.map[im.dataset.id])});
+function loadImgEl(el,url){
+  return new Promise((res,rej)=>{el.onload=res;el.onerror=()=>rej(new Error('Không tải được ảnh'));el.src=url});
+}
 async function showPhoto(file){
   setZoom();const my=++viewToken;photoStatus.textContent='Đang tải ảnh gốc…';original.removeAttribute('src');original.alt='';try{if(standalone&&history.state?.dp!=='view')history.pushState({dp:'view'},'')}catch{}viewer.showModal();
-  try{const u=await blob(file);if(my!==viewToken)return;original.alt='Ảnh ghép '+hm((parse(file)||{}).ts||Date.now());original.src=u;await original.decode().catch(()=>{});if(my===viewToken)photoStatus.textContent=''}
-  catch(error){if(my===viewToken)photoStatus.textContent=error.message}}
+  original.alt='Ảnh ghép '+hm((parse(file)||{}).ts||Date.now());
+  try{
+    try{await loadImgEl(original,thumbUrl(file.id,'w4000'))}
+    catch{const u=await blob(file);if(my!==viewToken)return;await loadImgEl(original,u)}
+    if(my===viewToken)photoStatus.textContent='';
+  }catch(error){if(my===viewToken)photoStatus.textContent=error.message}
+}
 /* Chỉ hiện ảnh. Zoom bằng 2 ngón (pinch), lăn chuột, hoặc chạm đúp; kéo để di chuyển khi đã phóng; bấm ra ngoài ảnh để đóng */
 let sc=1,tx=0,ty=0,lastTap=0,moved=false,gest=null;const pts=new Map();
 const MAXZ=8;
