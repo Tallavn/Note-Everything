@@ -11548,6 +11548,8 @@ function load(){
     notes.sort(function(p,q){return(q.ts||0)-(p.ts||0)});
   }else notes=a||b||[];
   memLen=ra?ra.length:(rb?rb.length:0);
+  /* bản ghi lỗi không có id: rỗng thì bỏ, còn nội dung thì cấp id mới để hiện thành thẻ thường */
+  var fixId=0;notes=notes.filter(function(x){if(!x||typeof x!=="object")return false;if(x.id!=null)return true;if(!String(x.text||"").trim()&&!(x.img&&x.img.length)&&!x.fin&&!String(x.note||"").trim()){fixId++;return false}x.id=Date.now()+Math.floor(Math.random()*1e6);x.upd=Date.now();fixId++;return true});if(fixId)window.__needSave=true;
   notes.forEach(fixFin);
   if(took){window.__needSave=true;setTimeout(function(){toast("Đã khôi phục "+took+" mục từ bản lưu IndexedDB")},900)}
 }
@@ -12562,13 +12564,13 @@ function renderNotes(){
   if(!window.cgCol){window.cgCol={};try{window.cgCol=JSON.parse(localStorage.getItem("cgcol")||"{}")||{}}catch(e){}}
   L.innerHTML=list.map(function(x){
     var head="";
-    if(x.pin){if(!pinHd){pinHd=true;head='<div class="dgrp ghim-hd">'+IC_PUSH+'<span>Đã ghim</span><b>'+pinList.length+'</b></div>'}lastCat=null;if(editing==x.id)return head+'<div class="note">'+editForm(x)+'</div>';return head+noteCard(x,grouped)}
+    if(x.pin){if(!pinHd){pinHd=true;head='<div class="dgrp ghim-hd">'+IC_PUSH+'<span>Đã ghim</span><b>'+pinList.length+'</b></div>'}lastCat=null;if(isEd(x))return head+'<div class="note">'+editForm(x)+'</div>';return head+noteCard(x,grouped)}
     if(grouped){var dk=dayStart(x.ts||0);if(dk!==lastDay){lastDay=dk;head='<div class="dgrp">'+dayLabelN(x.ts||0)+'</div>'}}
     if(sortBy==="area"){var al=areaLabel(x);if(al!==lastArea){lastArea=al;head='<div class="dgrp">'+esc(al)+'</div>'}}
-    if(filter==="all"&&bycat){var gk=CATS[x.cat]?x.cat:"other";var cv=window.cgCol[gk]|0;if(cv===2&&matchMedia('(min-width:1000px) and (pointer:fine)').matches)cv=0;var isCol=cv===1&&!q,noImg=cv===2;if(gk!==lastCat){head='<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var(--c-'+CATS[gk].c+')"></i>'+esc(CATS[gk].n)+'<b>'+cnt[gk]+'</b>'+cgIco(cv)+'</div>'}lastCat=gk;if(editing==x.id)return head+'<div class="note">'+editForm(x)+'</div>';if(isCol)return head;window.__noImg=noImg;var nc=noteCard(x,grouped);window.__noImg=false;return head+nc}
+    if(filter==="all"&&bycat){var gk=CATS[x.cat]?x.cat:"other";var cv=window.cgCol[gk]|0;if(cv===2&&matchMedia('(min-width:1000px) and (pointer:fine)').matches)cv=0;var isCol=cv===1&&!q,noImg=cv===2;if(gk!==lastCat){head='<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var(--c-'+CATS[gk].c+')"></i>'+esc(CATS[gk].n)+'<b>'+cnt[gk]+'</b>'+cgIco(cv)+'</div>'}lastCat=gk;if(isEd(x))return head+'<div class="note">'+editForm(x)+'</div>';if(isCol)return head;window.__noImg=noImg;var nc=noteCard(x,grouped);window.__noImg=false;return head+nc}
     if(!head&&lastCat!==null&&x.cat!==lastCat)head='<div class="tgap"></div>';
     lastCat=x.cat;
-    if(editing==x.id)return head+'<div class="note">'+editForm(x)+'</div>';
+    if(isEd(x))return head+'<div class="note">'+editForm(x)+'</div>';
     return head+noteCard(x,grouped);
   }).join("");
 }
@@ -13208,7 +13210,7 @@ function tagRowsHtml(gk,arr){
     var g=bk[k];
     if(g.length===1)return txRowHtml(g[0],dl(g[0]));
     var sm=0,key=gk+"|"+k,i;g.forEach(function(y){sm+=y.amt});
-    var open=!!tagOpen[key]||g.some(function(y){return editing==y.id||swipedId==y.id}),
+    var open=!!tagOpen[key]||g.some(function(y){return isEd(y)||swipedId==y.id}),
         lo=g[g.length-1],hi=g[0],rg=lo.day===hi.day?dl(hi):dl(lo)+" – "+dl(hi),x0=g[0];
     var h='<div class="tmg" data-tmg="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><div><div class="tdesc"><span class="tmgc0">'+(open?"▾":"▸")+'</span>'+esc(x0.desc||"")+'<span class="hint" style="margin:0 0 0 8px;font-weight:400">×'+g.length+' · '+rg+'</span></div></div><div class="tamt '+(x0.t==="in"?"good":"bad")+'">'+(x0.t==="in"?"+":"")+money(sm)+'</div></div>';
     if(open)h+='<div class="tmgc">'+g.map(function(y){return txRowHtml(y,dl(y))}).join("")+'</div>';
@@ -13216,7 +13218,7 @@ function tagRowsHtml(gk,arr){
   .join("")}
 /* Một dòng giao dịch (dùng cho chế độ xếp theo tag; dl = nhãn ngày hiện trước mô tả) */
 function txRowHtml(x,dl){
-  if(editing==x.id)return'<div class="tx" style="display:block">'+editForm(x)+'</div>';
+  if(isEd(x))return'<div class="tx" style="display:block">'+editForm(x)+'</div>';
   var sw=swipedId==x.id;
   return'<div class="swrap txw'+(sw?' swiped':'')+'" data-id="'+x.id+'"><div class="swact"><button type="button" class="sw-edit" data-edit="'+x.id+'" aria-label="Sửa giao dịch">'+IC_EDIT+'<span>Sửa</span></button>'+ghimBtn(x)+'<button type="button" class="sw-del" data-fdel="'+x.id+'" aria-label="Xóa giao dịch">'+IC_DEL+'<span>Xóa</span></button></div><div class="tx swcard" data-id="'+x.id+'" role="button" tabindex="0" aria-expanded="'+sw+'"><div><div class="tdesc">'+(x.pin?GHIM_B:'')+(dl?'<span class="hint" style="margin:0 8px 0 0;font-weight:400">'+dl+'</span>':'')+esc(x.desc||"")+'</div>'+(x.note?'<div class="hint" style="margin:2px 0;white-space:pre-wrap;word-break:break-word">'+esc(x.note)+'</div>':'')+imgStrip(x)+'</div><div class="tamt '+(x.t==="in"?"good":"bad")+'">'+(x.t==="in"?"+":"")+money(x.amt)+'</div></div></div>';
 }
@@ -13291,7 +13293,7 @@ function renderTx(top,body){
         var xg=gOf[x.id];
         if(x.t!==lastT){if(lastT!=="")h+=(lastG!==""?'</div>':'')+'</div>';lastT=x.t;lastG="";h+='<div class="tgc">'+(both?'<div class="tgt '+(x.t==="in"?"good":"bad")+'"><span>'+(x.t==="in"?"Thu":"Chi")+'</span><b>'+(x.t==="in"?"+":"-")+money(tsum[x.t])+'</b></div>':'')}
         if(xg!==lastG){if(lastG!=="")h+='</div>';lastG=xg;var gs=0,gn=0;gm[xg].forEach(function(y){gn++;gs+=y.amt});h+='<div class="tgg" data-dday="'+day+'" data-dgk="'+xg+'" style="--gc:'+catColor(x)+'"><div class="tgh">'+catIco(x)+'<span>'+esc(catName(x))+'</span></div>'}
-        if(editing==x.id){h+='<div class="tx" style="display:block">'+editForm(x)+'</div>';return}
+        if(isEd(x)){h+='<div class="tx" style="display:block">'+editForm(x)+'</div>';return}
         var sw=swipedId==x.id,one=false;
         h+='<div class="swrap txw'+(sw?' swiped':'')+'" data-id="'+x.id+'"><div class="swact"><button type="button" class="sw-edit" data-edit="'+x.id+'" aria-label="Sửa giao dịch">'+IC_EDIT+'<span>Sửa</span></button>'+ghimBtn(x)+'<button type="button" class="sw-del" data-fdel="'+x.id+'" aria-label="Xóa giao dịch">'+IC_DEL+'<span>Xóa</span></button></div><div class="tx swcard" data-id="'+x.id+'" role="button" tabindex="0" aria-expanded="'+sw+'"><div>'+(one?'<div class="tsl">'+catIco(x)+'<div><div class="tdesc">'+esc(x.desc||"")+'</div><div class="tcat">'+esc(catName(x))+'</div></div></div>':'<div class="tdesc">'+esc(x.desc||"")+'</div>')+(x.note?'<div class="hint" style="margin:2px 0;white-space:pre-wrap;word-break:break-word">'+esc(x.note)+'</div>':'')+imgStrip(x)+'</div><div class="tamt '+(x.t==="in"?"good":"bad")+'">'+(x.t==="in"?"+":"")+money(x.amt)+'</div>'+'</div></div>';
       });
@@ -13308,7 +13310,7 @@ function renderDebt(top,body){
   ds.sort(function(a,b){var ad=debtRem(a)<=0,bd=debtRem(b)<=0;if(ad!==bd)return ad?1:-1;var sa=debtDays(a),sb=debtDays(b),fa=sa!==null&&sa<=DEBT_SOON,fb=sb!==null&&sb<=DEBT_SOON;if(fa!==fb)return fa?-1:1;if(fa&&fb&&sa!==sb)return sa-sb;return b.ts-a.ts});
   if(!ds.length){body.innerHTML='<div class="empty">Chưa có khoản nợ nào.</div>';return}
   body.innerHTML=ds.map(function(x){
-    var rem=debtRem(x),done=rem<=0,own=x.dir==="owe",itr=debtInt(x),tot=x.amt+itr;if(editing==x.id)return'<div class="note">'+editForm(x)+'</div>';
+    var rem=debtRem(x),done=rem<=0,own=x.dir==="owe",itr=debtInt(x),tot=x.amt+itr;if(isEd(x))return'<div class="note">'+editForm(x)+'</div>';
     if(done){var dnm=(x.desc&&x.desc!=="(không ghi chú)")?x.desc:(own?"Mình nợ":"Họ nợ mình");
       return'<div class="pc" style="padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border-left:3px solid var(--good)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--good)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4.5 12.5l5 5L19.5 7"/></svg><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">'+esc(dnm)+'</span><span class="pm" style="white-space:nowrap;color:'+(own?"var(--bad)":"var(--good)")+'">'+(own?"Mình nợ":"Họ nợ mình")+'</span><span class="pm" style="white-space:nowrap">'+money(tot)+'</span><button class="pam" style="text-decoration:underline" data-dreopen="'+x.id+'">Mở lại</button></div>'}
     var dchip=(function(){var dd=debtDays(x);if(dd===null)return'';var col=dd<0?"var(--bad)":dd<=DEBT_SOON?"var(--k0)":"var(--muted)",lb=dd<0?"Quá hạn "+(-dd)+" ngày":dd===0?"Hạn trả hôm nay":dd===1?"Hạn trả ngày mai":"Hạn trả "+dayLabel(x.dueDay)+" · còn "+dd+" ngày";return'<div class="meta"><span class="tag" style="background:transparent;border:0;padding:0;color:'+col+';font-weight:700;text-transform:uppercase">'+lb+'</span></div>'})();
@@ -13530,6 +13532,8 @@ function prepEdit(){
   clearTimeout(eT);b.classList.remove("eout");b.classList.add("ein");eT=setTimeout(function(){b.classList.remove("ein")},320);
 }
 /* Đóng form Sửa có animation. Chỉ xóa trạng thái nếu trong lúc chờ chưa có form Sửa khác được mở (trước đây bấm Hủy rồi mở ngay thẻ khác sẽ làm form mới tự biến mất) */
+/* so chặt: ghi chú lỗi không có id (x.id undefined) không được coi là đang sửa, vì null==undefined là true làm form Sửa trống hiện mãi */
+function isEd(x){return editing!=null&&x!=null&&x.id!=null&&String(editing)===String(x.id)}
 function closeEdit(){var cur=editing;endEditAnim(function(){if(editing===cur){editing=null;editErr=""}render()})}
 function endEditAnim(fn){
   var b=document.body,e=document.querySelector(".edit");
