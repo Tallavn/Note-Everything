@@ -12660,7 +12660,7 @@ document.addEventListener("click",function(e){
   if(t.dataset.incat!==undefined){inCat=t.dataset.incat;inOpen=false;renderInTags();document.getElementById("in").focus();return}
   if(t.dataset.addtag){tagSheetOpen("",t.dataset.addfrom||"");return}
   if(t.dataset.deltag){delTag(t.dataset.deltag);return}
-  if(t.dataset.f){var fk=t.dataset.f;if(fk!=="all"&&isLocked(fk)){pinAsk(function(){filter=fk;render()});return}filter=fk;render()}
+  if(t.dataset.f){var fk=t.dataset.f;if(fk!=="all"&&fk===filter){filter="all";render();try{var ac=document.querySelector('#filters [data-f="all"]');if(ac&&ac.scrollIntoView)ac.scrollIntoView({block:"nearest",inline:"nearest"})}catch(x){}return}if(fk!=="all"&&isLocked(fk)){pinAsk(function(){filter=fk;render()});return}filter=fk;render()}
   if(t.dataset.pick){openId=openId==t.dataset.pick?null:t.dataset.pick;render()}
   if(t.dataset.set){var n=notes.find(function(x){return x.id==t.dataset.id});if(n){var was=n.cat;n.cat=t.dataset.set;n.upd=Date.now();openId=null;save();render();sync();if(tagHas(n.cat,"d")&&!tagHas(was,"d")&&!n.due)startEdit(n.id)}}
   if(t.dataset.paste)pasteInto(t.dataset.paste,true);
