@@ -13876,7 +13876,7 @@ function render(){document.body.classList.toggle("editing",!!editing&&MQM.matche
 function findFin(id){return notes.find(function(x){return x.id==id})}
 document.addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;var d=t.dataset,x;
-  if(d.tab){setTab(d.tab);return}
+  if(d.tab){if(d.tab==="notes"&&tab==="notes"&&filter!=="all"){filter="all";render()}setTab(d.tab);return}
   if(d.add){openSheet();return}
     if(d.chart){showChart=!showChart;if(!showChart)fcat="";try{localStorage.setItem("ghichu_chart",showChart?"1":"0")}catch(e){}renderFin();return}
   if(d.sheetclose){closeSheet();return}
