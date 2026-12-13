@@ -13671,6 +13671,7 @@ function setTab(t){
   document.getElementById("copy").hidden=t!=="notes";document.getElementById("hsearch").hidden=t!=="notes";
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.setAttribute("aria-pressed",b.dataset.tab===t)});
   if(t==="fin")renderFin();if(t==="plan")renderPlan();
+  if(t==="notes"&&prev!=="notes"&&filter!=="all"){filter="all";render()}
   if(prev!==t){var OD={notes:0,fin:1,plan:2},v=document.getElementById(t+"View"),c=OD[t]>OD[prev]?"tabin-r":"tabin-l";
     v.classList.remove("tabin-r","tabin-l");void v.offsetWidth;v.classList.add(c);setTimeout(function(){v.classList.remove(c)},620)}
   scrollRestore();updateFab();
