@@ -15249,6 +15249,7 @@ document.addEventListener("click",function(e){
         if (document.querySelector(".edit") || b.contains("editing")) out.push("edit");
         if (b.contains("psheet")) out.push("psheet");
         if (b.contains("txselmode")) out.push("txsel"); /* đang chọn nhiều khoản: Back = hủy chọn */
+        if (document.querySelector('#notesView:not([hidden]) #filters [aria-pressed="true"]:not([data-f="all"])')) out.unshift("tagf"); /* đang lọc tag: Back = về Tất cả */
         return out;
       }
       function done() { busy = false; if (pending) { pending = false; sync() } }
@@ -15269,6 +15270,7 @@ document.addEventListener("click",function(e){
         var cbd = document.getElementById("cbd");
         if (t === "edit") { var c = document.querySelector("[data-ecancel]"); if (c) c.click(); else if (cbd && document.body.classList.contains("editing")) cbd.click(); return }
         if (t === "psheet") { if (cbd) cbd.click(); return }
+        if (t === "tagf") { var fa = document.querySelector('#filters [data-f="all"]'); if (fa) fa.click(); return }
         if (t === "txsel") { var tc = document.querySelector('#txbar [data-txs="clr"]'); if (tc) tc.click(); else document.body.classList.remove("txselmode"); return }
         if (t.id === "dvPanel") {
           try { var photo = t.querySelector("iframe").contentDocument.querySelector("#viewer[open]"); if (photo) { photo.close(); return } } catch (e) {}
