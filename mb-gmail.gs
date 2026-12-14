@@ -105,6 +105,40 @@ function scanMB(preview,repair){
 
 // Chỉ bổ sung thông tin cho giao dịch đã nhập, không tạo khoản chi mới.
 function boSungMB(){return scanMB(false,true)}
+// Nhập một lần, không thay đổi lịch hoặc mốc đồng bộ tự động.
+function nhap5MB(){
+  const {account,code}=mbConfig(), now=Date.now();
+  const lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try{
+    const seen=new Set(), rows=[];
+    for(let offset=0;;offset+=15){
+      const threads=GmailApp.search('from:'+MB_FROM,offset,15);
+      for(const thread of threads){
+        for(const msg of thread.getMessages()){
+          if(!verifiedMB(msg))continue;
+          const tx=parseMB(msg.getBody(),account);
+          if(!tx||tx.ts>now||seen.has(tx.ref))continue;
+          seen.add(tx.ref);
+          rows.push(tx);
+        }
+      }
+      rows.sort((a,b)=>b.ts-a.ts||b.ref.localeCompare(a.ref));
+      if(threads.length<15)break;
+      // Chừa khoảng đệm cho thư đến trễ và giao dịch sát giờ nhau.
+      if(rows.length>=5&&threads[threads.length-1].getLastMessageDate().getTime()<rows[4].ts-86400000)break;
+    }
+    let added=0;
+    for(const tx of rows.slice(0,5)){
+      const fresh=writeMB(tx,code);
+      if(fresh)added++;
+      console.log(Utilities.formatDate(new Date(tx.ts),'Asia/Ho_Chi_Minh','dd/MM/yyyy HH:mm:ss')+
+        ' | -'+tx.amt+' VND | '+(fresh?'Đã thêm':'Đã có hoặc đã xóa'));
+    }
+    console.log('Đã chọn '+Math.min(5,rows.length)+' giao dịch gần nhất. Thêm mới '+added+'.');
+  }finally{lock.releaseLock()}
+}
+
 function thuMB(){return scanMB(true)}
 function dongBoMB(){
   const lock=LockService.getScriptLock();
