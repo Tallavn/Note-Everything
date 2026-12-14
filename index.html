@@ -12979,7 +12979,7 @@ function debtDays(x){if(!x.dueDay||debtRem(x)<=0)return null;return Math.round((
 function debtDueList(){return fins().filter(function(x){if(x.k!=="debt")return false;var d=debtDays(x);return d!==null&&d<=DEBT_SOON})}
 function debtSettle(x){if(x.rate>0){if((x.paid||0)>=debtTot(x)){if(!x.end)x.end=today()}else delete x.end}else delete x.end}
 function rateTxt(x){return String(x.rate).replace(".",",")+"%/"+(x.per==="y"?"năm":"tháng")}
-var mbRemember=true,mbExpanded=false;
+var mbAmount="",mbRemember=true,mbExpanded=false;
 function mbEligible(x){
   return x.source==="mb"&&x.mb&&x.mb.amt===x.amt&&x.t==="out"&&Number.isSafeInteger(x.mb.key)&&x.mb.key>=5000000000000000&&x.mb.key<5300000000000000;
 }
@@ -13765,7 +13765,8 @@ function amtStr(n){if(n<1000)return n+"d";if(n%1e6===0)return n/1e6+"tr";if(n%10
 function editForm(x){
   var tx=x.fin&&x.k==="tx",debt=x.fin&&x.k==="debt",tools="",h='<div class="edit">';
   var ec=x.fin?x.cat:(editCat||x.cat),food=!x.fin&&(tagHas(ec,"l")||x.area||x.link||MAPRE.test(x.text||""));var hasLoc=!!((editLink||"").trim()||(editAddr||"").trim());
-  h+='<div class="fcard">';if(x.fin)h+='<input class="ed" data-ef="1" type="text" autocomplete="off" enterkeyhint="done" aria-label="Sửa" value="'+esc(editVal)+'">';
+  h+='<div class="fcard">';if(mbEligible(x))h+='<label>Tên giao dịch<input class="ed" data-ef="1" data-mbname="1" type="text" value="'+esc(editVal)+'" autocomplete="off"></label><label>Số tiền (đ)<input class="ed" data-mbamount="1" inputmode="numeric" value="'+esc(mbAmount)+'"></label>';
+  else if(x.fin)h+='<input class="ed" data-ef="1" type="text" autocomplete="off" enterkeyhint="done" aria-label="Sửa" value="'+esc(editVal)+'">';
   if(!x.fin)h+='<div class="nlw"><textarea class="ed" data-ef="1" rows="3" aria-label="Sửa ghi chú">'+esc(editVal)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>';
   if(tx)h+=mbEditHint(x);
   var noteH='<div class="nlw s" style="margin-top:8px"><textarea class="ed" data-enote="1" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú thêm" placeholder="Ghi chú thêm (không bắt buộc)" >'+esc(editNote)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>',camH=camBtn("edit"),thumbH='<div class="thumbs" id="ph-ed">'+pendStrip(editImgs,"edit")+'</div>';
@@ -13788,8 +13789,10 @@ function focusEdit(){applyKb();setTimeout(function(){centerPick();var f=document
 function startEdit(id){
   mbRemember=true;
   var x=findFin(id);if(!x||x.del)return;
+  mbAmount=String(x.amt||"");
   editing=x.id;editScore=x.score>0?x.score:0;editLkFor=null;swipedId=null;editErr="";openId=null;openTx=null;editDay=x.day||today();editDue=x.due||"";editDir=x.dir||"";editRate=x.rate>0?String(x.rate).replace(".",","):"";editPer=x.per==="y"?"y":"m";editDueDay=x.dueDay||"";editLink=x.link||"";editAddr=x.addr||"";editTel=x.tel?telFmt(x.tel):"";editBr=JSON.parse(JSON.stringify(x.br||[]));brMsg="";editNote=x.note||"";editImgs=(x.img||[]).slice();editCat=x.fin?"":x.cat;editFcat=x.fin?x.cat:"";prepEdit();
   if(!x.fin)editVal=x.text;
+  else if(mbEligible(x))editVal=x.desc||"";
   else if(x.k==="tx")editVal=(x.t==="in"?"+":"")+amtStr(x.amt)+(x.desc?" "+x.desc:"");
   else editVal=amtStr(x.amt)+(x.desc&&x.desc!=="(không ghi chú)"?" "+x.desc:"");
   render();focusEdit();
@@ -13810,8 +13813,11 @@ function saveEdit(id){
     if(!x.br.length)delete x.br;
     x.text=clean(raw);geoClear(x);if(!(editTel||"").trim()){if(oldTel){delete x.tel;delete x.telSrc;geoTried2[x.id+":t"]=1}}else if(tD0!==oldTel||oldTelSrc==="u"){x.tel=tD0;x.telSrc="u"}x.area=area(raw);delete geoTried2[x.id+":n"];delete geoTried2[x.id+":c"];if(editCat&&CATS[editCat]&&editCat!==x.cat)x.cat=editCat;else if(x.cat==="other")x.cat=classify(raw);x.due=tagHas(x.cat,"d")?(editDue||""):"";
   }else{
-    r=parseLine(editVal);
-    if(mbEligible(x)&&!r&&editVal.trim())r={amt:x.amt,desc:editVal.trim(),inc:false};
+    if(mbEligible(x)){
+      var amount=mbAmount.trim(),value=/^[+-]?\d+$/.test(amount)?Math.abs(Number(amount)):(parseTok(amount.replace(/^[+-]/,""))||{}).v;
+      if(!editVal.trim()){editErr="Nhập tên giao dịch.";render();focusEdit();return}
+      r=Number.isSafeInteger(value)&&value>0?{amt:value,desc:editVal.trim(),inc:amount.charAt(0)==="+"}:null;
+    }else r=parseLine(editVal);
     if(!r){editErr="Chưa thấy số tiền. Ví dụ: 45k phở bò";render();focusEdit();return}
     var day=editDay||x.day||today();
     if(x.k==="tx"){
@@ -14016,7 +14022,7 @@ document.addEventListener("click",function(e){
   if(d.brdel!==undefined){editBr.splice(+d.brdel,1);render();return}
   if(d.brt){brOpen=(brOpen!=null&&brOpen==d.brt)?null:d.brt;renderNotes();return}
 });
-document.addEventListener("input",function(e){var t=e.target;if(!t.dataset)return;if(t.dataset.ef)editVal=t.value;else if(t.dataset.elink)editLink=t.value;else if(t.dataset.eaddr)editAddr=t.value;else if(t.dataset.etel)editTel=t.value;else if(t.dataset.enote)editNote=t.value;else if(t.dataset.escore){editScore=parseFloat(t.value)||0;var sv=t.parentNode.querySelector(".scv");if(sv){sv.textContent=scTxt(editScore);sv.style.color=scCol(editScore);sv.style.fontWeight="700"}if(!t.parentNode.querySelector("[data-escoreclr]")){var cb=document.createElement("button");cb.type="button";cb.className="chip";cb.dataset.escoreclr="1";cb.textContent="Bỏ";t.parentNode.appendChild(cb)}}else if(t.dataset.ed)editDay=t.value;else if(t.dataset.erate)editRate=t.value;else if(t.dataset.eddy)editDueDay=t.value;else if(t.dataset.eper)editPer=t.value;else if(t.dataset.edue)editDue=t.value;else if(t.dataset.indue)inDue=t.value;else if(t.dataset.brl!==undefined){if(editBr[+t.dataset.brl])editBr[+t.dataset.brl].l=t.value}else if(t.dataset.brk!==undefined){var bb=editBr[+t.dataset.brk],bv=t.value.trim();if(bb){if(/^https?:\/\//i.test(bv)){bb.link=(bv.match(/https?:\/\/\S+/i)||[bv])[0];bb.addr=""}else bb.addr=bv}}});
+document.addEventListener("input",function(e){var t=e.target;if(!t.dataset)return;if(t.dataset.mbamount)mbAmount=t.value;else if(t.dataset.ef)editVal=t.value;else if(t.dataset.elink)editLink=t.value;else if(t.dataset.eaddr)editAddr=t.value;else if(t.dataset.etel)editTel=t.value;else if(t.dataset.enote)editNote=t.value;else if(t.dataset.escore){editScore=parseFloat(t.value)||0;var sv=t.parentNode.querySelector(".scv");if(sv){sv.textContent=scTxt(editScore);sv.style.color=scCol(editScore);sv.style.fontWeight="700"}if(!t.parentNode.querySelector("[data-escoreclr]")){var cb=document.createElement("button");cb.type="button";cb.className="chip";cb.dataset.escoreclr="1";cb.textContent="Bỏ";t.parentNode.appendChild(cb)}}else if(t.dataset.ed)editDay=t.value;else if(t.dataset.erate)editRate=t.value;else if(t.dataset.eddy)editDueDay=t.value;else if(t.dataset.eper)editPer=t.value;else if(t.dataset.edue)editDue=t.value;else if(t.dataset.indue)inDue=t.value;else if(t.dataset.brl!==undefined){if(editBr[+t.dataset.brl])editBr[+t.dataset.brl].l=t.value}else if(t.dataset.brk!==undefined){var bb=editBr[+t.dataset.brk],bv=t.value.trim();if(bb){if(/^https?:\/\//i.test(bv)){bb.link=(bv.match(/https?:\/\/\S+/i)||[bv])[0];bb.addr=""}else bb.addr=bv}}});
 document.addEventListener("keydown",function(e){var t=e.target;if(!t.dataset||!(t.dataset.ef||t.dataset.elink||t.dataset.eaddr||t.dataset.etel||t.dataset.enote))return;if(e.key==="Escape"){closeEdit()}else if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();saveEdit(editing)}});
 document.getElementById("fin-add").onclick=function(){var i=document.getElementById("fin-in");if(i&&!i.value.trim()&&!document.querySelector("#finSheet .thumbs:not(:empty)")){var c=document.querySelector("#finSheet [data-sheetclose]");if(c){c.click();return}}addFin()};
 document.addEventListener("click",function(e){
@@ -15109,7 +15115,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){
 (function(){
   var MONEY='.plim,[data-impf="a"],[data-plk="cfm"],[data-plk="ask"]',
       PLAIN='#fin-rate,[data-erate],#gAmt,[data-ai],.g-f input:not(#gcN):not(#gaK),[data-impf="n"],[data-impf="x"]',
-      TEXT='#fin-in,#in,#pl-new,#pl-new2,[data-plk="fund"],[data-plk="item"],[data-plk="act"],[data-plk="new"],input[data-ef],#dlgIn',
+      TEXT='#fin-in,#in,#pl-new,#pl-new2,[data-plk="fund"],[data-plk="item"],[data-plk="act"],[data-plk="new"],input[data-ef]:not([data-mbname]),#dlgIn',
       ALL=MONEY+","+PLAIN+","+TEXT,tip=null;
   function el0(){if(!tip){tip=document.createElement("div");tip.id="calcTip";tip.hidden=true;tip.setAttribute("aria-live","polite");document.body.appendChild(tip)}return tip}
   function fmtP(v){return v.toLocaleString("vi-VN",{maximumFractionDigits:2})}
