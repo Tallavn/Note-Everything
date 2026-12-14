@@ -10530,6 +10530,9 @@ html body main #notesView #list .swrap>.note.swcard>.nmain{flex:1 1 0;min-width:
 /* Sửa nút "Sửa" không bấm được: bỏ mẹo pointer-events trên ::after (Safari/một số trình duyệt không nhận chạm), thay bằng clip-path: nút nhận chạm toàn phần nhìn thấy, 28px "nắp" bên trái vẫn xuyên thấu như cũ */
 .swact .sw-edit{pointer-events:auto;clip-path:inset(0 0 0 28px)}
 .swact .sw-edit::after{display:none}
+/* Form Sửa khoản MB: nhãn + ô nhập xếp dọc gọn, không đè lên viền */
+.edit .fcard>label:not([style]){display:block;font-size:var(--fs-sm);color:var(--muted);margin:6px 0 0}
+.edit .fcard>label:not([style]) input.ed{display:block;width:100%;margin-top:4px}
 .ghim-b{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px;color:var(--c-amber)}
 .ghim-b svg{width:13px;height:13px;fill:currentColor}
 .dgrp.ghim-hd{display:flex;align-items:center;gap:6px;color:var(--c-amber)}
@@ -13858,7 +13861,7 @@ function editForm(x){
   return h+'<div class="meta eact"><div class="etools">'+tools+'</div><button class="add alt sm" data-ecancel="1">Hủy</button><button class="add sm" data-esave="'+x.id+'">Lưu</button></div></div>';
 }
 function centerPick(){var b=document.querySelector(".edit .pick [aria-pressed=true]"),p=b&&b.parentNode;if(p)p.scrollLeft=Math.max(0,b.offsetLeft-(p.clientWidth-b.offsetWidth)/2)}
-function focusEdit(){applyKb();setTimeout(function(){centerPick();var f=document.querySelector("[data-ef]");if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}},0)}
+function focusEdit(){applyKb();setTimeout(function(){centerPick();var _ed=document.querySelector(".edit");if(_ed){try{_ed.scrollIntoView({block:"center"})}catch(_){}}var f=document.querySelector("[data-ef]");if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}},0)}
 function startEdit(id){
   mbRemember=true;
   var x=findFin(id);if(!x||x.del)return;
