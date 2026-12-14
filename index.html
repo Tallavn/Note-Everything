@@ -13874,6 +13874,13 @@ function startEdit(id){
   render();focusEdit();
 }
 function saveEdit(id){
+  try{saveEdit0(id)}catch(e){
+    try{console.error(e)}catch(_){}
+    editErr="Lỗi khi lưu: "+((e&&e.message)||e)+" (chụp màn hình này gửi lại để sửa)";
+    try{render();focusEdit()}catch(_){}
+  }
+}
+function saveEdit0(id){
   var x=findFin(id),r;
   if(!x||x.del){editing=null;render();return}
   editErr="";
@@ -17927,6 +17934,27 @@ Array.prototype.forEach.call(p.querySelectorAll(".dv-rz"),function(h){
     h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)})
 });
 })();
+</script>
+<script id="fb-click">
+/* Dự phòng: bấm Sửa / Lưu / Hủy theo TỌA ĐỘ, không phụ thuộc phần tử nào đang nằm dưới con trỏ (lớp phủ trong suốt, dịch trang, dead-zone...) */
+window.addEventListener("click",function(e){
+  try{
+    if(e.__fb||e.button>0)return;
+    if(e.target&&e.target.closest&&e.target.closest(".sheet,.camsheet,.lb,#dlgSheet,#setMenu"))return;
+    var x=e.clientX,y=e.clientY,list=document.querySelectorAll(".swrap.swiped .sw-edit,.edit [data-esave],.edit [data-ecancel]");
+    for(var i=0;i<list.length;i++){
+      var b=list[i],r=b.getBoundingClientRect();if(!r.width||!r.height)continue;
+      var l=r.left+(b.classList.contains("sw-edit")?28:0);
+      if(x<l||x>r.right||y<r.top||y>r.bottom)continue;
+      var cs=getComputedStyle(b);if(cs.visibility==="hidden")continue;
+      e.__fb=1;e.preventDefault();e.stopImmediatePropagation();
+      if(b.dataset.edit)startEdit(b.dataset.edit);
+      else if(b.dataset.esave)saveEdit(b.dataset.esave);
+      else if(b.dataset.ecancel)closeEdit();
+      return;
+    }
+  }catch(err){try{console.error(err)}catch(_){}}
+},true);
 </script>
 </body>
 
