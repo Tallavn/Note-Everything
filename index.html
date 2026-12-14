@@ -10527,6 +10527,9 @@ html body main #notesView #list .swrap>.note.swcard>.nmain{flex:1 1 0;min-width:
 /* Ghim ghi chú / chi tiêu */
 .swact{width:192px}
 .swact .sw-pin{flex:0 0 60px;background:var(--c-amber-bg);color:var(--c-amber);pointer-events:auto}
+/* Sửa nút "Sửa" không bấm được: bỏ mẹo pointer-events trên ::after (Safari/một số trình duyệt không nhận chạm), thay bằng clip-path: nút nhận chạm toàn phần nhìn thấy, 28px "nắp" bên trái vẫn xuyên thấu như cũ */
+.swact .sw-edit{pointer-events:auto;clip-path:inset(0 0 0 28px)}
+.swact .sw-edit::after{display:none}
 .ghim-b{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px;color:var(--c-amber)}
 .ghim-b svg{width:13px;height:13px;fill:currentColor}
 .dgrp.ghim-hd{display:flex;align-items:center;gap:6px;color:var(--c-amber)}
