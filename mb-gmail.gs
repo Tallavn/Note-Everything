@@ -1,0 +1,117 @@
+// Note Everything | MB. Dùng trong dự án Apps Script riêng tư của chủ hộp thư.
+// Script properties: NOTE_CODE (mã đồng bộ), MB_ACCOUNT (số tài khoản trích nợ).
+const MB_FROM = 'mbebanking@mbbank.com.vn';
+const MB_DB = 'https://note-everything-65971-default-rtdb.asia-southeast1.firebasedatabase.app/ghichu/';
+
+function parseMB(html, account) {
+  const text = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+    .replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#xa0;/gi,' ')
+    .replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>String.fromCharCode(parseInt(n.replace(/^x/i,''),/^x/i.test(n)?16:10)))
+    .replace(/&amp;/gi,'&').normalize('NFC').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  const get = re => (text.match(re)||[])[1]||'';
+  if ((text.match(/Số tham chiếu/gi)||[]).length!==1 ||
+      !/Tình trạng\s*:?\s*Giao dịch thành công(?:\s|$)/i.test(text) ||
+      !/Loại giao dịch\s*:?\s*Chuyển tiền/i.test(text)) return;
+  const ref=get(/Số tham chiếu\s*:?\s*(\d{6,30})\s/i);
+  const debit=get(/Tài khoản trích nợ\s*:?\s*[^()]{1,150}?-\s*(\d+)\s*\(VND\)/i);
+  const amount=get(/Số tiền giao dịch\s*:?\s*\(VND\)\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?(?=\s)/i);
+  const amt=Number(amount.replace(/,/g,''));
+  const m=text.match(/Ngày,\s*giờ giao dịch\s*:?\s*(\d\d)-(\d\d)-(\d{4})\s+(\d\d:\d\d:\d\d)/i);
+  if(!ref || debit!==account || !m || !Number.isSafeInteger(amt) || amt<=0)return;
+  const day=m[3]+'-'+m[2]+'-'+m[1], local=day+'T'+m[4];
+  const ts=Date.parse(local+'+07:00');
+  if(!Number.isFinite(ts)||new Date(ts+25200000).toISOString().slice(0,19)!==local)return;
+  const memo=get(/Nội dung chuyển tiền\s*:?\s*(.*?)\s*Cách thức lệnh/i)
+    .replace(/\d{7,}/g,'…').replace(/[<>]/g,'').slice(0,120);
+  return {ref,ts,day,amt,memo};
+}
+
+function verifiedMB(msg){
+  if(!/^(?:[^<>]*<mbebanking@mbbank\.com\.vn>|mbebanking@mbbank\.com\.vn)$/i.test(msg.getFrom().trim()))return false;
+  const headers=msg.getRawContent().split(/\r?\n\r?\n/,1)[0].replace(/\r?\n[ \t]+/g,' ');
+  const auth=(headers.match(/^Authentication-Results:\s*mx\.google\.com;[^\r\n]*/im)||[])[0]||'';
+  return /\bdmarc=pass\b[^;]*\bheader\.from=mbbank\.com\.vn(?=[;\s]|$)/i.test(auth);
+}
+
+function mbConfig(){
+  const p=PropertiesService.getScriptProperties(), account=p.getProperty('MB_ACCOUNT')||'', code=p.getProperty('NOTE_CODE')||'';
+  if(!/^\d{5,24}$/.test(account)||!/^[a-zA-Z0-9_-]{8,}$/.test(code))throw Error('Kiểm tra MB_ACCOUNT và NOTE_CODE trong Script Properties.');
+  return {account,code,p};
+}
+
+function writeMB(tx,code){
+  const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,'MB:'+tx.ref);
+  const id=4000000000000000+bytes.slice(0,6).reduce((n,b)=>n*256+(b&255),0);
+  const desc='MB · '+(tx.memo||'Chuyển tiền');
+  const row={id,fin:1,k:'tx',t:'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:guessCat(tx.memo,false),source:'mb'};
+  let status;
+  try {
+    status=UrlFetchApp.fetch(MB_DB+code+'/'+id+'.json',{method:'put',contentType:'application/json',
+      headers:{'if-match':'null_etag'},payload:JSON.stringify(row),muteHttpExceptions:true,followRedirects:false}).getResponseCode();
+  } catch(e){throw Error('Không kết nối được với Note.');}
+  if(status===412)return false;
+  if(status!==200)throw Error('Note từ chối ghi, HTTP '+status);
+  return true;
+}
+
+function scanMB(preview){
+  const {account,code,p}=mbConfig(), now=Date.now(), start=Number(p.getProperty('MB_START'));
+  if(!preview&&!start)throw Error('Chạy batMB trước.');
+  const since=preview?now-7*86400000:Math.max(start,Number(p.getProperty('MB_LAST'))-3600000);
+  const query='from:'+MB_FROM+' after:'+Math.floor(since/1000);
+  let found=0,added=0,skipped=0;
+  const seen=new Set();
+  for(let offset=0;;offset+=30){
+    const threads=GmailApp.search(query,offset,30);
+    for(const thread of threads)for(const msg of thread.getMessages()){
+      if(msg.getDate().getTime()<since)continue;
+      if(!verifiedMB(msg)){skipped++;continue}
+      const tx=parseMB(msg.getBody(),account);
+      if(!tx||tx.ts>now){skipped++;continue}
+      if(seen.has(tx.ref)||(!preview&&tx.ts<start))continue;
+      seen.add(tx.ref);found++;
+      if(preview)console.log(tx.day+' | '+tx.amt+' VND');
+      else if(writeMB(tx,code))added++;
+    }
+    if(threads.length<30)break;
+  }
+  if(!preview)p.setProperty('MB_LAST',String(now));
+  console.log('Hợp lệ: '+found+' | Đã thêm: '+added+' | Không khớp: '+skipped);
+  return found;
+}
+
+function thuMB(){return scanMB(true)}
+function dongBoMB(){
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(1000))return;
+  try{scanMB(false)}finally{lock.releaseLock()}
+}
+function tatMB(){
+  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='dongBoMB').forEach(t=>ScriptApp.deleteTrigger(t));
+}
+function batMB(){
+  const {p}=mbConfig();
+  if(!thuMB())throw Error('Không tìm thấy giao dịch mẫu hợp lệ trong 7 ngày. Chưa bật.');
+  tatMB();
+  if(!p.getProperty('MB_START'))p.setProperty('MB_START',String(Date.now()));
+  ScriptApp.newTrigger('dongBoMB').timeBased().everyMinutes(5).create();
+}
+
+// Cùng quy tắc phân loại với Note.
+var FORDER=["date","hd","sk","di","gt","an","sam"];
+var FR={
+date:["hen ho","date","dating","di date","buoi hen","cap doi","couple","ve cap doi","chup anh couple","sinh nhat ny","valentine","ngay le tinh nhan","tinh nhan","ban gai","nguoi yeu","ny","em yeu","lang man","an toi lang man","cau hon","nhan cuoi","duyen"],
+hd:["tien dien","dien","tien nuoc","nuoc sinh hoat","net","wifi","internet","tien nha","thue nha","tien phong","dien thoai","sim","gas","hoc phi","bao hiem","truyen hinh","phi dich vu","phi chung cu","rac"],
+sk:["thuoc","kham","benh vien","gym","nha si","vitamin","xet nghiem","bac si","khau trang","massage","spa","yoga"],
+di:["grab","gojek","xanh sm","xe","xang","gui xe","do xang","taxi","bus","buyt","ve may bay","ve tau","ve xe","rua xe","thay nhot","nhot","phi cau duong","sua xe","uber"],
+gt:["phim","rap","game","karaoke","du lich","netflix","spotify","youtube","nhac","ve xem","bar","pub","club","cau ca","choi","picnic","khach san","homestay","tour"],
+an:["pho","bun","banh","com","cafe","ca phe","coffee","tra sua","tra da","tra chanh","an sang","an trua","an toi","an vat","an","lau","nuong","bia","nhau","xoi","mien","mi","che","kem","nuoc ngot","nuoc mia","do an","bua","nha hang","buffet","tiec","hu tieu","chao","banh mi","my","quat","sua","tra","nuoc","sinh to","nuoc ep","bo","ga","heo","goi","pizza","burger","lac","sushi","kimbap","xien","tom","muc"],
+sam:["mua","ao","quan ao","giay","dep","tui","shopee","lazada","tiki","sieu thi","tap hoa","do dung","my pham","son"]};
+function norm(s){return " "+s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d")+" "}
+function guessCat(desc,inc){
+  var s=" "+norm(desc).replace(/[^a-z0-9]+/g," ").trim()+" ";
+  if(!inc&&FR.date.some(function(w){return s.indexOf(" "+w+" ")>-1}))return"date";
+  if(inc){if(/ (luong|salary|job) /.test(s))return"luong";if(/ (thuong|bonus) /.test(s))return"thuong";return"thukhac"}
+  var best="khac",top=0;
+  FORDER.forEach(function(k){var n=0;FR[k].forEach(function(w){if(s.indexOf(" "+w+" ")>-1)n++});if(n>top){top=n;best=k}});
+  return best;}
