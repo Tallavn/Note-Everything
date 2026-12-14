@@ -3,7 +3,7 @@
 <style>body{max-width:660px;margin:5vh auto;padding:20px;background:#f5f7fa;color:#152747;font:16px/1.6 system-ui}h1{line-height:1.2}li{margin:16px 0}button,a{color:#174fbd;font-weight:650}button{background:#174fbd;color:white;border:none;border-radius:12px;font-size:16px;padding:12px;cursor:pointer}code{background:#e1e8f3;padding:2px 5px}textarea{width:100%;height:180px}aside{background:white;padding:16px;border-radius:14px}</style>
 <h1>Nhập chi tiêu từ Gmail MB</h1>
 <p>Chạy trên tài khoản Google nhận thư MB. Không cần mở Note liên tục. Chỉ áp dụng cho thư chuyển tiền thành công theo mẫu MB đã kiểm tra.</p>
-<aside><b>Đã cài bản cũ?</b> Thay toàn bộ Code.gs trong dự án hiện có, lưu rồi chạy <code>boSungMB</code> một lần. Hàm này chỉ bổ sung người nhận cho khoản đã nhập trong 7 ngày gần đây. Giữ nguyên mã đồng bộ và lịch chạy. Note dùng mã nhận diện và 4 số cuối của tài khoản nhận để nhớ tên theo số tiền.</aside><p><b>Không thấy giao dịch?</b> Chạy <code>kiemTraMB</code> để xem số mục và số khóa MB tại nơi script đang ghi. Hàm này chỉ đọc. Nếu mã khác, sửa NOTE_CODE trong Apps Script theo mã Note đang dùng.</p><p><b>Nhập 5 giao dịch gần nhất</b> • Chạy <code>nhap5MB</code> một lần trong Apps Script. Các khoản mới sẽ trừ vào ví theo ngày giao dịch. Khoản đã nhập qua MB hoặc đã xóa sẽ được bỏ qua. Kiểm tra khoản nhập tay để tránh tính hai lần.</p><ol>
+<aside><b>Tự bù giao dịch từ email nhận kể từ 01/12/2026</b><p>Thay Code.gs, lưu rồi chạy <code>batDoiSoatMB</code> một lần. Hàm bật đồng bộ và kiểm tra ngày mới nhất. Mỗi 5 phút tiếp tục một ngày hoặc tối đa 10 nhóm thư, lùi về đầu tháng 12. Khi xong, sang ngày mới sẽ quét lại. Giữ nguyên các khoản MB đã có, kể cả khoản đã sửa hoặc đánh dấu xóa. Khoản nhập tay có thể trùng. Xem nhật ký <code>dongBoMB</code> để theo dõi. Dùng <code>tatDoiSoatMB</code> nếu chỉ muốn nhận thư mới.</p></aside><aside><b>Đã cài bản cũ?</b> Thay toàn bộ Code.gs trong dự án hiện có, lưu rồi chạy <code>boSungMB</code> một lần. Hàm này chỉ bổ sung người nhận cho khoản đã nhập trong 7 ngày gần đây. Giữ nguyên mã đồng bộ và lịch chạy. Note dùng mã nhận diện và 4 số cuối của tài khoản nhận để nhớ tên theo số tiền.</aside><p><b>Không thấy giao dịch?</b> Chạy <code>kiemTraMB</code> để xem số mục và số khóa MB tại nơi script đang ghi. Hàm này chỉ đọc. Nếu mã khác, sửa NOTE_CODE trong Apps Script theo mã Note đang dùng.</p><p><b>Nhập 5 giao dịch gần nhất</b> • Chạy <code>nhap5MB</code> một lần trong Apps Script. Các khoản mới sẽ trừ vào ví theo ngày giao dịch. Khoản đã nhập qua MB hoặc đã xóa sẽ được bỏ qua. Kiểm tra khoản nhập tay để tránh tính hai lần.</p><ol>
 <li>Bật đồng bộ trên Note. Giữ kín mã đồng bộ vì mã này xác định nơi lưu dữ liệu. Dùng mã ngẫu nhiên và chỉ dùng dự án Apps Script riêng tư.</li>
 <li><button id="copy">Sao chép mã Apps Script</button> <span id="result" role="status"></span>
 <p>Mở <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">dự án Apps Script mới</a> bằng tài khoản nhận thư. Thay toàn bộ nội dung Code.gs bằng mã vừa sao chép rồi lưu.</p></li>
@@ -13,7 +13,7 @@
 <li>Trong trình chỉnh sửa, chạy <code>thuMB</code>, xem quyền rồi cấp nếu đồng ý. GmailApp yêu cầu quyền rộng với Gmail. Mã này chỉ đọc thư, không gửi hay xóa. Đối chiếu nhật ký 7 ngày với email. Bước này chưa ghi vào ví.</li>
 <li>Nếu khớp, chạy <code>batMB</code> một lần. Mỗi 5 phút script tìm thư mới. Kiểm tra lần chạy trong mục Nhật ký thực thi. Dùng <code>tatMB</code> để dừng lịch. Khi bật lại, script quét bù từ lần chạy trước.</li>
 </ol>
-<aside>Chỉ nhập giao dịch phát sinh từ lần bật đầu. Note nhận ngày giờ, số tiền, danh mục, nội dung chuyển tiền rút gọn và mã định danh từ số tham chiếu. Nội dung có thể chứa thông tin riêng tư. Không gửi toàn bộ email. Khoản tự chuyển giữa tài khoản và khoản đã nhập thủ công cần kiểm tra lại. Email đến muộn có thể làm số dư thay đổi sau khi bạn chỉnh ví.</aside>
+<aside>Mặc định chỉ nhập từ lần bật đầu, trừ khi bạn chủ động nhập lịch sử hoặc bật đối soát. Note nhận ngày giờ, số tiền, danh mục, nội dung chuyển tiền rút gọn và mã định danh từ số tham chiếu. Nội dung có thể chứa thông tin riêng tư. Không gửi toàn bộ email. Khoản tự chuyển giữa tài khoản và khoản đã nhập thủ công cần kiểm tra lại. Email đến muộn có thể làm số dư thay đổi sau khi bạn chỉnh ví.</aside>
 <details><summary>Xem hoặc sao chép mã thủ công</summary><textarea readonly id="src">// Note Everything | MB. Dùng trong dự án Apps Script riêng tư của chủ hộp thư.
 // Script properties: NOTE_CODE (mã đồng bộ), MB_ACCOUNT (số tài khoản trích nợ).
 const MB_FROM = 'mbebanking@mbbank.com.vn';
@@ -72,9 +72,12 @@ function readMBResult(url){
   try{return JSON.parse(res.getContentText())}catch(e){throw Error('Note trả về dữ liệu không hợp lệ.')}
 }
 
-function writeMB(tx,code,repair,check){
+function mbTxId(tx){
   const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,'MB:'+tx.ref);
-  const id=4000000000000000+bytes.slice(0,6).reduce((n,b)=&gt;n*256+(b&amp;255),0);
+  return 4000000000000000+bytes.slice(0,6).reduce((n,b)=&gt;n*256+(b&amp;255),0);
+}
+function writeMB(tx,code,repair,check){
+  const id=mbTxId(tx);
   const desc='MB · '+(tx.memo||'Chuyển tiền');
   const row={id,fin:1,k:'tx',t:'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:guessCat(tx.memo,false),source:'mb'};
   const meta=mbRecipient(tx,code);
@@ -115,7 +118,8 @@ function writeMB(tx,code,repair,check){
 function scanMB(preview,repair){
   const {account,code,p}=mbConfig(), now=Date.now(), start=Number(p.getProperty('MB_START'));
   if(!preview&amp;&amp;!repair&amp;&amp;!start)throw Error('Chạy batMB trước.');
-  const since=(preview||repair)?now-7*86400000:Math.max(start,Number(p.getProperty('MB_LAST'))-3600000);
+  const recon=p.getProperty('MB_RECON_FROM')===String(MB_FROM_DEC);
+  const since=(preview||repair)?now-7*86400000:Math.max(start,recon?Math.max(MB_FROM_DEC,now-3600000):0,(Number(p.getProperty('MB_LAST'))||start)-600000);
   const query='from:'+MB_FROM+' after:'+Math.floor(since/1000);
   let found=0,added=0,skipped=0;
   const seen=new Set();
@@ -126,7 +130,7 @@ function scanMB(preview,repair){
       if(!verifiedMB(msg)){skipped++;continue}
       const tx=parseMB(msg.getBody(),account);
       if(!tx||tx.ts&gt;now){skipped++;continue}
-      if(seen.has(tx.ref)||(!preview&amp;&amp;!repair&amp;&amp;tx.ts&lt;start))continue;
+      if(seen.has(tx.ref)||(!preview&amp;&amp;!repair&amp;&amp;!recon&amp;&amp;tx.ts&lt;start))continue;
       seen.add(tx.ref);found++;
       if(preview)console.log(tx.day+' | '+tx.amt+' VND');
       else if(writeMB(tx,code,repair))added++;
@@ -197,10 +201,76 @@ function nhap5MB(){
 }
 
 function thuMB(){return scanMB(true)}
+// Ngày nhận thư theo giờ Việt Nam. Chỉ bật khi người dùng chạy batDoiSoatMB.
+const MB_DAY_MS=86400000;
+const MB_FROM_DEC=Date.parse('2026-12-01T00:00:00+07:00');
+function mbMidnight(ms){
+  return Math.floor((ms+25200000)/MB_DAY_MS)*MB_DAY_MS-25200000;
+}
+
+function doiSoatNgayMB(){
+  const {account,code,p}=mbConfig();
+  if(p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC))return;
+  const now=Date.now(), today=mbMidnight(now);
+  if(Number(p.getProperty('MB_RECON_DONE'))===today)return;
+  const day=Number(p.getProperty('MB_RECON_DAY'))||today;
+  if(day&lt;MB_FROM_DEC||day&gt;today)throw Error('Mốc đối soát không hợp lệ. Chạy lại batDoiSoatMB.');
+  const end=day+MB_DAY_MS, offset=Number(p.getProperty('MB_RECON_OFFSET'))||0;
+  const date=new Date(day+25200000).toISOString().slice(0,10);
+  const query='from:'+MB_FROM+' after:'+(day/1000-1)+' before:'+end/1000;
+  console.log('Đối soát thư ngày '+date+' | Bắt đầu từ nhóm '+(offset+1));
+  const threads=GmailApp.search(query,offset,10);
+  const keys=threads.length?(readMBResult(MB_DB+code+'.json?shallow=true')||{}):{};
+  let found=0,added=0,skipped=0;
+  const seen=new Set();
+  for(const thread of threads){
+    for(const msg of thread.getMessages()){
+      const received=msg.getDate().getTime();
+      if(received&lt;day||received&gt;=end)continue;
+      if(!verifiedMB(msg)){skipped++;continue}
+      const tx=parseMB(msg.getBody(),account);
+      if(!tx||tx.ts&gt;now){skipped++;continue}
+      if(seen.has(tx.ref))continue;
+      seen.add(tx.ref);found++;
+      if(Object.prototype.hasOwnProperty.call(keys,mbTxId(tx)))continue;
+      if(writeMB(tx,code))added++;
+    }
+  }
+  // Chỉ tiến đến trang hoặc ngày kế tiếp khi tất cả lần ghi đã được xác minh.
+  if(threads.length===10){
+    p.setProperties({MB_RECON_DAY:String(day),MB_RECON_OFFSET:String(offset+10)});
+  }else if(day&gt;MB_FROM_DEC){
+    p.setProperties({MB_RECON_DAY:String(day-MB_DAY_MS),MB_RECON_OFFSET:'0'});
+  }else{
+    p.setProperties({MB_RECON_DONE:String(today),MB_RECON_DAY:'0',MB_RECON_OFFSET:'0'});
+    console.log('Hoàn tất đối soát về ngày 01/12/2026.');
+  }
+  console.log(date+' | Hợp lệ: '+found+' | Bù mới: '+added+' | Không khớp: '+skipped);
+}
+
+function batDoiSoatMB(){
+  const {p}=mbConfig();
+  const lock=LockService.getScriptLock();
+  lock.waitLock(15000);
+  try{
+    const now=Date.now();
+    if(now&lt;MB_FROM_DEC)throw Error('Chưa đến 01/12/2026.');
+    if(!p.getProperty('MB_START'))p.setProperty('MB_START',String(now));
+    p.setProperties({MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
+    if(!ScriptApp.getProjectTriggers().some(t=&gt;t.getHandlerFunction()==='dongBoMB')){
+      ScriptApp.newTrigger('dongBoMB').timeBased().everyMinutes(5).create();
+    }
+    doiSoatNgayMB();
+  }finally{lock.releaseLock()}
+}
+function tatDoiSoatMB(){
+  PropertiesService.getScriptProperties().deleteProperty('MB_RECON_FROM');
+}
+
 function dongBoMB(){
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(1000))return;
-  try{scanMB(false)}finally{lock.releaseLock()}
+  try{scanMB(false);doiSoatNgayMB()}finally{lock.releaseLock()}
 }
 function tatMB(){
   ScriptApp.getProjectTriggers().filter(t=&gt;t.getHandlerFunction()==='dongBoMB').forEach(t=&gt;ScriptApp.deleteTrigger(t));
