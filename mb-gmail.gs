@@ -105,6 +105,24 @@ function scanMB(preview,repair){
 
 // Chỉ bổ sung thông tin cho giao dịch đã nhập, không tạo khoản chi mới.
 function boSungMB(){return scanMB(false,true)}
+// Chỉ đọc danh sách khóa. Không ghi dữ liệu hay thay đổi lịch đồng bộ.
+function kiemTraMB(){
+  const {code}=mbConfig();
+  const hash=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,code)
+    .slice(0,5).map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+  console.log('Dấu kiểm tra mã Note: '+hash);
+  let count,mb;
+  try{
+    const r=UrlFetchApp.fetch(MB_DB+code+'.json?shallow=true',{muteHttpExceptions:true,followRedirects:false});
+    if(r.getResponseCode()!==200)throw Error();
+    const keys=Object.keys(JSON.parse(r.getContentText())||{});
+    count=keys.length;
+    mb=keys.filter(k=>/^4\d{15}$/.test(k)).length;
+  }catch(e){throw Error('Không đọc được danh sách khóa của Note. Kiểm tra kết nối.')}
+  console.log('Tổng số mục: '+count+' | Khóa MB (kể cả đã xóa): '+mb);
+  if(count===mb)console.log('Chưa thấy dữ liệu khác của Note. Kiểm tra NOTE_CODE trước khi nhập thêm.');
+}
+
 // Nhập một lần, không thay đổi lịch hoặc mốc đồng bộ tự động.
 function nhap5MB(){
   const {account,code}=mbConfig(), now=Date.now();

@@ -3,7 +3,7 @@
 <style>body{max-width:660px;margin:5vh auto;padding:20px;background:#f5f7fa;color:#152747;font:16px/1.6 system-ui}h1{line-height:1.2}li{margin:16px 0}button,a{color:#174fbd;font-weight:650}button{background:#174fbd;color:white;border:none;border-radius:12px;font-size:16px;padding:12px;cursor:pointer}code{background:#e1e8f3;padding:2px 5px}textarea{width:100%;height:180px}aside{background:white;padding:16px;border-radius:14px}</style>
 <h1>Nhập chi tiêu từ Gmail MB</h1>
 <p>Chạy trên tài khoản Google nhận thư MB. Không cần mở Note liên tục. Chỉ áp dụng cho thư chuyển tiền thành công theo mẫu MB đã kiểm tra.</p>
-<aside><b>Đã cài bản cũ?</b> Thay toàn bộ Code.gs trong dự án hiện có, lưu rồi chạy <code>boSungMB</code> một lần. Hàm này chỉ bổ sung người nhận cho khoản đã nhập trong 7 ngày gần đây. Giữ nguyên mã đồng bộ và lịch chạy. Note dùng mã nhận diện và 4 số cuối của tài khoản nhận để nhớ tên theo số tiền.</aside><p><b>Nhập 5 giao dịch gần nhất</b> • Chạy <code>nhap5MB</code> một lần trong Apps Script. Các khoản mới sẽ trừ vào ví theo ngày giao dịch. Khoản đã nhập qua MB hoặc đã xóa sẽ được bỏ qua. Kiểm tra khoản nhập tay để tránh tính hai lần.</p><ol>
+<aside><b>Đã cài bản cũ?</b> Thay toàn bộ Code.gs trong dự án hiện có, lưu rồi chạy <code>boSungMB</code> một lần. Hàm này chỉ bổ sung người nhận cho khoản đã nhập trong 7 ngày gần đây. Giữ nguyên mã đồng bộ và lịch chạy. Note dùng mã nhận diện và 4 số cuối của tài khoản nhận để nhớ tên theo số tiền.</aside><p><b>Không thấy giao dịch?</b> Chạy <code>kiemTraMB</code> để xem số mục và số khóa MB tại nơi script đang ghi. Hàm này chỉ đọc. Nếu mã khác, sửa NOTE_CODE trong Apps Script theo mã Note đang dùng.</p><p><b>Nhập 5 giao dịch gần nhất</b> • Chạy <code>nhap5MB</code> một lần trong Apps Script. Các khoản mới sẽ trừ vào ví theo ngày giao dịch. Khoản đã nhập qua MB hoặc đã xóa sẽ được bỏ qua. Kiểm tra khoản nhập tay để tránh tính hai lần.</p><ol>
 <li>Bật đồng bộ trên Note. Giữ kín mã đồng bộ vì mã này xác định nơi lưu dữ liệu. Dùng mã ngẫu nhiên và chỉ dùng dự án Apps Script riêng tư.</li>
 <li><button id="copy">Sao chép mã Apps Script</button> <span id="result" role="status"></span>
 <p>Mở <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">dự án Apps Script mới</a> bằng tài khoản nhận thư. Thay toàn bộ nội dung Code.gs bằng mã vừa sao chép rồi lưu.</p></li>
@@ -121,6 +121,24 @@ function scanMB(preview,repair){
 
 // Chỉ bổ sung thông tin cho giao dịch đã nhập, không tạo khoản chi mới.
 function boSungMB(){return scanMB(false,true)}
+// Chỉ đọc danh sách khóa. Không ghi dữ liệu hay thay đổi lịch đồng bộ.
+function kiemTraMB(){
+  const {code}=mbConfig();
+  const hash=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,code)
+    .slice(0,5).map(b=&gt;('0'+(b&amp;255).toString(16)).slice(-2)).join('');
+  console.log('Dấu kiểm tra mã Note: '+hash);
+  let count,mb;
+  try{
+    const r=UrlFetchApp.fetch(MB_DB+code+'.json?shallow=true',{muteHttpExceptions:true,followRedirects:false});
+    if(r.getResponseCode()!==200)throw Error();
+    const keys=Object.keys(JSON.parse(r.getContentText())||{});
+    count=keys.length;
+    mb=keys.filter(k=&gt;/^4\d{15}$/.test(k)).length;
+  }catch(e){throw Error('Không đọc được danh sách khóa của Note. Kiểm tra kết nối.')}
+  console.log('Tổng số mục: '+count+' | Khóa MB (kể cả đã xóa): '+mb);
+  if(count===mb)console.log('Chưa thấy dữ liệu khác của Note. Kiểm tra NOTE_CODE trước khi nhập thêm.');
+}
+
 // Nhập một lần, không thay đổi lịch hoặc mốc đồng bộ tự động.
 function nhap5MB(){
   const {account,code}=mbConfig(), now=Date.now();
