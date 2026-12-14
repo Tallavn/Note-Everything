@@ -13863,6 +13863,27 @@ function editForm(x){
 function centerPick(){var b=document.querySelector(".edit .pick [aria-pressed=true]"),p=b&&b.parentNode;if(p)p.scrollLeft=Math.max(0,b.offsetLeft-(p.clientWidth-b.offsetWidth)/2)}
 function focusEdit(){applyKb();setTimeout(function(){centerPick();var _ed=document.querySelector(".edit");if(_ed){try{_ed.scrollIntoView({block:"center"})}catch(_){}}var f=document.querySelector("[data-ef]");if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}},0)}
 function startEdit(id){
+  var _why="";
+  try{startEdit0(id)}catch(e){_why="Lỗi: "+((e&&e.message)||e);try{console.error(e)}catch(_){}}
+  if(!_why){
+    var _x=findFin(id),_n=notes.filter(function(n){return n.id==id}).length;
+    if(!_x)_why="không tìm thấy khoản id="+id;
+    else if(_x.del)_why="khoản đã bị đánh dấu xóa (id="+id+")";
+    else if(String(editing)!==String(_x.id))_why="editing không được gán";
+    else if(_n>1)_why="";
+  }
+  if(_why){try{toast("Không mở được Sửa: "+_why)}catch(_){}}
+}
+function startEdit0(id){
+  var x0=null;try{x0=findFin(id)}catch(_){}
+  if(!x0||x0.del){try{toast("Không mở được Sửa: không tìm thấy khoản (id "+id+")")}catch(_){}return}
+  try{startEdit0(id)}catch(e){
+    editing=null;try{console.error(e)}catch(_){}
+    try{toast("Lỗi mở Sửa: "+((e&&e.message)||e))}catch(_){}
+    try{render()}catch(_){}
+  }
+}
+function startEdit0(id){
   mbRemember=true;
   var x=findFin(id);if(!x||x.del)return;
   mbAmount=String(x.amt||"");
@@ -17956,6 +17977,7 @@ window.addEventListener("click",function(e){
   }catch(err){try{console.error(err)}catch(_){}}
 },true);
 </script>
+<script id="fb-ver">setTimeout(function(){try{toast("Bản vá Sửa 14/12 đang chạy")}catch(e){}},2000);</script>
 </body>
 
 </html>
