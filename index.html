@@ -12660,7 +12660,7 @@ document.addEventListener("click",function(e){
   if(t.dataset.incat!==undefined){inCat=t.dataset.incat;inOpen=false;renderInTags();document.getElementById("in").focus();return}
   if(t.dataset.addtag){tagSheetOpen("",t.dataset.addfrom||"");return}
   if(t.dataset.deltag){delTag(t.dataset.deltag);return}
-  if(t.dataset.f){var fk=t.dataset.f;if(fk!=="all"&&fk===filter){filter="all";render();try{var ac=document.querySelector('#filters [data-f="all"]');if(ac&&ac.scrollIntoView)ac.scrollIntoView({block:"nearest",inline:"nearest"})}catch(x){}return}if(fk!=="all"&&isLocked(fk)){pinAsk(function(){filter=fk;render()});return}filter=fk;render()}
+  if(t.dataset.f){var fk=t.dataset.f;if(fk==="all"||fk===filter){resetNotesFilter();try{var ac=document.querySelector('#filters [data-f="all"]');if(ac&&ac.scrollIntoView)ac.scrollIntoView({block:"nearest",inline:"nearest"})}catch(x){}return}if(fk!=="all"&&isLocked(fk)){pinAsk(function(){filter=fk;render()});return}filter=fk;render()}
   if(t.dataset.pick){openId=openId==t.dataset.pick?null:t.dataset.pick;render()}
   if(t.dataset.set){var n=notes.find(function(x){return x.id==t.dataset.id});if(n){var was=n.cat;n.cat=t.dataset.set;n.upd=Date.now();openId=null;save();render();sync();if(tagHas(n.cat,"d")&&!tagHas(was,"d")&&!n.due)startEdit(n.id)}}
   if(t.dataset.paste)pasteInto(t.dataset.paste,true);
@@ -13249,7 +13249,7 @@ function renderTx(top,body){
   var all=fins().filter(function(x){return x.k==="tx"&&x.day&&x.day.indexOf(key)===0});
   var dOwe=0,dLent=0;fins().forEach(function(x){if(x.k==="debt"){var r=debtRem(x);if(x.dir==="owe")dOwe+=r;else dLent+=r}});
   top.innerHTML='<div class="mnav"><button data-mo="-1" aria-label="Tháng trước">‹</button><b>Tháng '+ym.m+'/'+ym.y+'</b><button data-mo="1" aria-label="Tháng sau">›</button></div>'+
-   '<div class="wallet"><button class="plus" data-add="1" aria-label="Thêm khoản thu chi">+</button><button type="button" class="plus cbtn" data-chart="1" aria-pressed="'+showChart+'" aria-label="Hiện hoặc ẩn biểu đồ" title="Biểu đồ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><div class="hint">'+(key===today().slice(0,7)?"Số dư hiện tại":"Số dư cuối tháng")+'</div><div class="big'+(bl.b<0?' neg':'')+'">'+(bl.b<0?"-":"")+money(bl.b)+' <button type="button" data-walletedit="'+key+'" aria-label="Sửa số dư ví" title="Sửa số dư ví" style="display:inline-grid;place-items:center;vertical-align:middle;width:44px;height:44px;padding:0;color:inherit;background:transparent;border:1px solid currentColor;border-radius:50%"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button></div><div class="hint" style="margin-bottom:10px">Dư đầu tháng (cộng dồn): '+(bl.carry<0?"-":"")+money(bl.carry)+(bl.adjust?"<br>Điều chỉnh ví: "+(bl.adjust<0?"-":"+")+money(bl.adjust):"")+'</div>'+pendTxt+'<div class="two"><div><span class="hint">Thu tháng này</span><b class="good">+'+money(ms["in"])+'</b></div><div><span class="hint">Chi tháng này</span><b class="bad">-'+money(ms["out"])+'</b></div></div><div class="two" style="margin-top:10px"><div><span class="hint">Mình đang nợ</span><b class="bad">'+money(dOwe)+'</b></div><div><span class="hint">Họ đang nợ mình</span><b class="good">'+money(dLent)+'</b></div></div><div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding-right:44px"><button class="lnk" data-open="1">'+(bl.o?"Sửa số dư ban đầu ("+money(bl.o)+")":"Đặt số dư ban đầu")+'</button><a class="lnk" href="./mb-gmail.html" target="_blank" rel="noopener">Kết nối Gmail MB</a><button type="button" class="lnk" data-recopen="1">'+(recList().length?"Khoản lặp hàng tháng ("+recList().length+")":"Thêm khoản lặp hàng tháng")+'</button><button type="button" class="lnk" data-kwopen="1">'+(function(){var b=kwNote(),n=b?b.inc.length+b.out.length:0;return n?"Từ khóa +/- ("+n+")":"Thêm từ khóa +/-"})()+'</button></div></div>';
+   '<div class="wallet"><button class="plus" data-add="1" aria-label="Thêm khoản thu chi">+</button><button type="button" class="plus cbtn" data-chart="1" aria-pressed="'+showChart+'" aria-label="Hiện hoặc ẩn biểu đồ" title="Biểu đồ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><div class="hint">'+(key===today().slice(0,7)?"Số dư hiện tại":"Số dư cuối tháng")+'</div><div class="big'+(bl.b<0?' neg':'')+'">'+(bl.b<0?"-":"")+money(bl.b)+' <button type="button" data-walletedit="'+key+'" aria-label="Sửa số dư ví" title="Sửa số dư ví" style="display:inline-grid;place-items:center;vertical-align:middle;width:32px;height:32px;padding:0;color:inherit;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button></div><div class="hint" style="margin-bottom:10px">Dư đầu tháng (cộng dồn): '+(bl.carry<0?"-":"")+money(bl.carry)+(bl.adjust?"<br>Điều chỉnh ví: "+(bl.adjust<0?"-":"+")+money(bl.adjust):"")+'</div>'+pendTxt+'<div class="two"><div><span class="hint">Thu tháng này</span><b class="good">+'+money(ms["in"])+'</b></div><div><span class="hint">Chi tháng này</span><b class="bad">-'+money(ms["out"])+'</b></div></div><div class="two" style="margin-top:10px"><div><span class="hint">Mình đang nợ</span><b class="bad">'+money(dOwe)+'</b></div><div><span class="hint">Họ đang nợ mình</span><b class="good">'+money(dLent)+'</b></div></div><div style="display:flex;flex-wrap:wrap;gap:4px 16px;padding-right:44px"><button class="lnk" data-open="1">'+(bl.o?"Sửa số dư ban đầu ("+money(bl.o)+")":"Đặt số dư ban đầu")+'</button><a class="lnk" href="./mb-gmail.html" target="_blank" rel="noopener">Kết nối Gmail MB</a><button type="button" class="lnk" data-recopen="1">'+(recList().length?"Khoản lặp hàng tháng ("+recList().length+")":"Thêm khoản lặp hàng tháng")+'</button><button type="button" class="lnk" data-kwopen="1">'+(function(){var b=kwNote(),n=b?b.inc.length+b.out.length:0;return n?"Từ khóa +/- ("+n+")":"Thêm từ khóa +/-"})()+'</button></div></div>';
   var h="",by={},cs={},tot=0;
   all.forEach(function(x){if(x.t==="out"){by[+x.day.slice(8)]=(by[+x.day.slice(8)]||0)+x.amt;cs[x.cat]=(cs[x.cat]||0)+x.amt;tot+=x.amt}});
   var views={};
@@ -13683,6 +13683,11 @@ var scrollPos={};
 function viewKey(){return tab==="fin"?"fin:"+sub:tab}
 function scrollSave(){scrollPos[viewKey()]=window.scrollY||document.documentElement.scrollTop||0}
 function scrollRestore(){window.scrollTo(0,scrollPos[viewKey()]||0)}
+function resetNotesFilter(){
+  filter="all";
+  document.getElementById("notesView").dispatchEvent(new Event("notes-filter-reset"));
+  renderNotes();
+}
 function setTab(t){
   if(swipedId!=null)setSwipe(null);
   scrollSave();var prev=tab;tab=t;if(t!=="notes")closeComposer();try{localStorage.setItem("ghichu_tab",t)}catch(e){}
@@ -13691,7 +13696,7 @@ function setTab(t){
   document.getElementById("copy").hidden=t!=="notes";document.getElementById("hsearch").hidden=t!=="notes";
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(b){b.setAttribute("aria-pressed",b.dataset.tab===t)});
   if(t==="fin")renderFin();if(t==="plan")renderPlan();
-  if(t==="notes"&&prev!=="notes"&&filter!=="all"){filter="all";render()}
+  if(t==="notes"&&(filter!=="all"||matchMedia("(min-width:1000px) and (pointer:fine)").matches))resetNotesFilter();
   if(prev!==t){var OD={notes:0,fin:1,plan:2},v=document.getElementById(t+"View"),c=OD[t]>OD[prev]?"tabin-r":"tabin-l";
     v.classList.remove("tabin-r","tabin-l");void v.offsetWidth;v.classList.add(c);setTimeout(function(){v.classList.remove(c)},620)}
   scrollRestore();updateFab();
@@ -13896,7 +13901,7 @@ function render(){document.body.classList.toggle("editing",!!editing&&MQM.matche
 function findFin(id){return notes.find(function(x){return x.id==id})}
 document.addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;var d=t.dataset,x;
-  if(d.tab){if(d.tab==="notes"&&tab==="notes"&&filter!=="all"){filter="all";render()}setTab(d.tab);return}
+  if(d.tab){setTab(d.tab);return}
   if(d.add){openSheet();return}
     if(d.chart){showChart=!showChart;if(!showChart)fcat="";try{localStorage.setItem("ghichu_chart",showChart?"1":"0")}catch(e){}renderFin();return}
   if(d.sheetclose){closeSheet();return}
@@ -15858,6 +15863,12 @@ document.addEventListener("click",function(e){
     (function () {
       var mq = matchMedia('(min-width:1000px) and (pointer:fine)'), view = document.getElementById('notesView'), list = document.getElementById('list');
       if (!view || !list) return;
+      view.addEventListener('notes-filter-reset', function () {
+        if (!mq.matches) return;
+        selected = null;
+        view.classList.remove('ne-open');
+        list.scrollTop = view.scrollTop = detail.scrollTop = 0;
+      });
       var selected = null, head = document.createElement('div'), detail = document.createElement('article');
       head.className = 'ne-list-head'; head.innerHTML = '<h2>Ghi chú<span class="ne-count"></span></h2><button type="button" class="ne-new" aria-label="Thêm ghi chú" title="Thêm ghi chú">+ Thêm mới</button>';
       detail.className = 'ne-detail'; detail.setAttribute('aria-label', 'Nội dung ghi chú'); view.insertBefore(head, list); view.appendChild(detail);
@@ -17625,8 +17636,8 @@ document.addEventListener("click",function(e){
     var g = b.getAttribute('data-go'), i = g.indexOf(':'), k = i < 0 ? g : g.slice(0, i), v = i < 0 ? '' : g.slice(i + 1);
     if (k === 'tab') {
       if (v === 'fin') finOpen = true;
-      goTab(v);
-      if (v === 'notes') { var ac = find('#filters [data-f]', 'data-f', 'all'); if (ac && !pressed(ac)) ac.click() }
+      if (v === 'notes') tabs.querySelector('[data-tab="notes"]').click();
+      else goTab(v);
       build();
     } else if (k === 'sub') {
       finOpen = true; goTab('fin');
@@ -17634,7 +17645,7 @@ document.addEventListener("click",function(e){
       build();
     } else if (k === 'f') {
       goTab('notes');
-      var c = find('#filters [data-f]', 'data-f', v); if (c) c.click();
+      var c = find('#filters [data-f]', 'data-f', v); if (c) { c.click(); build() }
     } else if (k === 'add') {
       goTab('notes');
       var a = document.querySelector('#filters [data-addtag]'); if (a) a.click();
