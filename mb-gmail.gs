@@ -205,13 +205,13 @@ function doiSoatNgayMB(){
   console.log('Đối soát thư ngày '+date+' | Bắt đầu từ nhóm '+(offset+1));
   const threads=GmailApp.search(query,offset,10);
   const keys=threads.length?(readMBResult(MB_DB+code+'.json?shallow=true')||{}):{};
-  let found=0,added=0,skipped=0;
+  let found=0,added=0,skipped=0,unverified=0;
   const seen=new Set();
   for(const thread of threads){
     for(const msg of thread.getMessages()){
       const received=msg.getDate().getTime();
       if(received<day||received>=end)continue;
-      if(!verifiedMB(msg)){skipped++;continue}
+      if(!verifiedMB(msg)){unverified++;continue}
       const tx=parseMB(msg.getBody(),account);
       if(!tx||tx.ts>now){skipped++;continue}
       if(seen.has(tx.ref))continue;
@@ -229,7 +229,19 @@ function doiSoatNgayMB(){
     p.setProperties({MB_RECON_DONE:String(today),MB_RECON_DAY:'0',MB_RECON_OFFSET:'0'});
     console.log('Hoàn tất đối soát về ngày 01/12/2026.');
   }
-  console.log(date+' | Hợp lệ: '+found+' | Bù mới: '+added+' | Không khớp: '+skipped);
+  console.log(date+' | Hợp lệ: '+found+' | Bù mới: '+added+' | Không khớp mẫu hoặc tài khoản: '+skipped+' | Chưa xác thực: '+unverified);
+}
+
+// Tiếp tục từ trang đã lưu. Giới hạn thời gian giữa các trang để tránh chạy quá lâu.
+function tiepTucDoiSoatMB_(p,budget){
+  if(p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC))return;
+  const deadline=Date.now()+budget;
+  for(let i=0;i<20&&Date.now()<deadline;i++){
+    if(Number(p.getProperty('MB_RECON_DONE'))===mbMidnight(Date.now()))return;
+    doiSoatNgayMB();
+  }
+  const next=Number(p.getProperty('MB_RECON_DAY'));
+  if(next)console.log('Đã lưu tiến độ. Lượt sau tiếp tục ngày '+new Date(next+25200000).toISOString().slice(0,10));
 }
 
 function batDoiSoatMB(){
@@ -240,11 +252,16 @@ function batDoiSoatMB(){
     const now=Date.now();
     if(now<MB_FROM_DEC)throw Error('Chưa đến 01/12/2026.');
     if(!p.getProperty('MB_START'))p.setProperty('MB_START',String(now));
-    p.setProperties({MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
+    if(p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC)){
+      p.setProperties({MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
+    }else if(Number(p.getProperty('MB_RECON_DONE'))===mbMidnight(now)){
+      console.log('Đã hoàn tất trước đó. Kiểm tra lại từ hôm nay.');
+      p.setProperty('MB_RECON_DONE','0');
+    }
     if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='dongBoMB')){
       ScriptApp.newTrigger('dongBoMB').timeBased().everyMinutes(5).create();
     }
-    doiSoatNgayMB();
+    tiepTucDoiSoatMB_(p,90000);
   }finally{lock.releaseLock()}
 }
 function tatDoiSoatMB(){
@@ -254,7 +271,10 @@ function tatDoiSoatMB(){
 function dongBoMB(){
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(1000))return;
-  try{scanMB(false);doiSoatNgayMB()}finally{lock.releaseLock()}
+  try{
+    const {p}=mbConfig();
+    try{scanMB(false)}finally{tiepTucDoiSoatMB_(p,45000)}
+  }finally{lock.releaseLock()}
 }
 function tatMB(){
   ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='dongBoMB').forEach(t=>ScriptApp.deleteTrigger(t));
