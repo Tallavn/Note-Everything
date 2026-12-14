@@ -23,7 +23,8 @@ function parseMB(html, account) {
   if(!Number.isFinite(ts)||new Date(ts+25200000).toISOString().slice(0,19)!==local)return;
   const memo=get(/Nội dung chuyển tiền\s*:?\s*(.*?)\s*Cách thức lệnh/i)
     .replace(/\d{7,}/g,'…').replace(/[<>]/g,'').slice(0,120);
-  return {ref,ts,day,amt,memo};
+  const recipient=get(/Người thụ hưởng\s*:?\s*.{1,180}?\s*[-–]\s*(\d{5,24})(?=\s|\()/i);
+  return {ref,ts,day,amt,memo,recipient};
 }
 
 function verifiedMB(msg){
@@ -39,14 +40,36 @@ function mbConfig(){
   return {account,code,p};
 }
 
-function writeMB(tx,code){
+function mbRecipient(tx,code){
+  if(!tx.recipient)return null;
+  const bytes=Utilities.computeHmacSha256Signature('mb-rule:'+tx.recipient+':'+tx.amt,code);
+  const key=5000000000000000+bytes.slice(0,6).reduce((n,b)=>n*256+(b&255),0);
+  return {key,tail:tx.recipient.slice(-4),amt:tx.amt,original:'MB · '+(tx.memo||'Chuyển tiền'),cat:guessCat(tx.memo,false)};
+}
+
+function writeMB(tx,code,repair){
   const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,'MB:'+tx.ref);
   const id=4000000000000000+bytes.slice(0,6).reduce((n,b)=>n*256+(b&255),0);
   const desc='MB · '+(tx.memo||'Chuyển tiền');
   const row={id,fin:1,k:'tx',t:'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:guessCat(tx.memo,false),source:'mb'};
+  const meta=mbRecipient(tx,code);
+  if(meta)row.mb=meta;
   let status;
   try {
-    status=UrlFetchApp.fetch(MB_DB+code+'/'+id+'.json',{method:'put',contentType:'application/json',
+    const url=MB_DB+code+'/'+id+'.json';
+    if(repair){
+      if(!meta)return false;
+      const res=UrlFetchApp.fetch(url,{headers:{'X-Firebase-ETag':'true'},muteHttpExceptions:true,followRedirects:false});
+      if(res.getResponseCode()!==200)throw Error();
+      const old=JSON.parse(res.getContentText());
+      if(!old||old.del||old.source!=='mb'||old.mb||old.amt!==tx.amt||old.t!=='out')return false;
+      const headers=res.getHeaders(), tag=headers.ETag||headers.Etag||headers.etag;
+      if(!tag)throw Error();
+      old.mb=meta;old.upd=Date.now();
+      if(old.desc!==meta.original||old.cat!==meta.cat)old.mbManual=true;
+      status=UrlFetchApp.fetch(url,{method:'put',contentType:'application/json',headers:{'if-match':tag},
+        payload:JSON.stringify(old),muteHttpExceptions:true,followRedirects:false}).getResponseCode();
+    }else status=UrlFetchApp.fetch(url,{method:'put',contentType:'application/json',
       headers:{'if-match':'null_etag'},payload:JSON.stringify(row),muteHttpExceptions:true,followRedirects:false}).getResponseCode();
   } catch(e){throw Error('Không kết nối được với Note.');}
   if(status===412)return false;
@@ -54,10 +77,10 @@ function writeMB(tx,code){
   return true;
 }
 
-function scanMB(preview){
+function scanMB(preview,repair){
   const {account,code,p}=mbConfig(), now=Date.now(), start=Number(p.getProperty('MB_START'));
-  if(!preview&&!start)throw Error('Chạy batMB trước.');
-  const since=preview?now-7*86400000:Math.max(start,Number(p.getProperty('MB_LAST'))-3600000);
+  if(!preview&&!repair&&!start)throw Error('Chạy batMB trước.');
+  const since=(preview||repair)?now-7*86400000:Math.max(start,Number(p.getProperty('MB_LAST'))-3600000);
   const query='from:'+MB_FROM+' after:'+Math.floor(since/1000);
   let found=0,added=0,skipped=0;
   const seen=new Set();
@@ -68,18 +91,20 @@ function scanMB(preview){
       if(!verifiedMB(msg)){skipped++;continue}
       const tx=parseMB(msg.getBody(),account);
       if(!tx||tx.ts>now){skipped++;continue}
-      if(seen.has(tx.ref)||(!preview&&tx.ts<start))continue;
+      if(seen.has(tx.ref)||(!preview&&!repair&&tx.ts<start))continue;
       seen.add(tx.ref);found++;
       if(preview)console.log(tx.day+' | '+tx.amt+' VND');
-      else if(writeMB(tx,code))added++;
+      else if(writeMB(tx,code,repair))added++;
     }
     if(threads.length<30)break;
   }
-  if(!preview)p.setProperty('MB_LAST',String(now));
+  if(!preview&&!repair)p.setProperty('MB_LAST',String(now));
   console.log('Hợp lệ: '+found+' | Đã thêm: '+added+' | Không khớp: '+skipped);
   return found;
 }
 
+// Chỉ bổ sung thông tin cho giao dịch đã nhập, không tạo khoản chi mới.
+function boSungMB(){return scanMB(false,true)}
 function thuMB(){return scanMB(true)}
 function dongBoMB(){
   const lock=LockService.getScriptLock();
