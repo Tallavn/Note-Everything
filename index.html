@@ -13097,7 +13097,7 @@ function mbPanel(){
 }
 function mbEditHint(x){
   if(x.source!=="mb")return "";
-  if(!mbEligible(x))return '<p class="hint">Chưa ghép được tài khoản nhận. Kiểm tra bản Gmail MB hoặc chạy boSungMB.</p>';
+  if(!mbEligible(x))return '<p class="hint">Chưa ghép được tài khoản nhận. Kiểm tra bản Gmail MB hoặc chạy batMB.</p>';
   return '<div class="hint" style="margin:8px 0;overflow-wrap:anywhere">' +(mbName(x)?'Người nhận · '+esc(mbName(x))+'<br>':'')+(x.mbAI&&!x.mbManual&&!x.mbAuto?'Gemini · '+esc(catName(x))+'<br>':'')+'Mail gốc · '+esc(x.mb.original)+'</div><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:18px;height:18px" data-mbremember="1" '+(mbRemember?'checked':'')+'>Nhớ tên khi chuyển '+money(x.amt)+' đến •••• '+esc(String(x.mb.tail))+'</label>';
 }
 document.addEventListener("change",function(e){if(e.target.dataset.mbremember)mbRemember=e.target.checked});
