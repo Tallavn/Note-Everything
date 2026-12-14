@@ -20,7 +20,7 @@ const MB = (() => {
       if(!raw||raw.length>250||/ngân hàng|số tiền giao dịch|phí giao dịch/i.test(label))continue;
       const digits=raw.match(/(?:^|\s|[-:(])(\d{5,24})(?=$|\s|[)–-])/);
       if(digits&&!number)number=digits[1];
-      const value=raw.replace(/^(.+?)\s*[-–]\s*\d{5,24}(?:\s.*)?$/,'$1').replace(/\b\d{5,24}\b/g,' ').replace(/^[\s:()–-]+|[\s:()–-]+$/g,'').trim();
+      const value=raw.replace(/^(.+?)\s*[-–]\s*\d{5,24}(?:\s.*)?$/,'$1').replace(/^(.+)\s*[-–—]\s*(?=[A-Za-z0-9*]{6,32}$)(?=.*(?:[Xx]{3,}|\*{2,})|(?:.*\d){4})[A-Za-z0-9*]+$/,'$1').replace(/\b\d{5,24}\b/g,' ').replace(/^[\s:()–-]+|[\s:()–-]+$/g,'').trim();
       if(!value||value.length>100||!/[a-zÀ-ỹ]/i.test(value)||/[@<>*]|(?:\d[\s.-]*){5}|https?:|ngân hàng/i.test(value))continue;
       if(/^(tên|người|đơn vị|khách hàng)/i.test(label)||(!name&&digits&&/[-–]/.test(raw)))name=value;
     }

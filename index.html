@@ -13022,7 +13022,8 @@ function forgetMB(r){
 }
 var mbWaiting=false,mbError="",mbTimer,mbRequest;
 function mbName(x){
-  return x.source==="mb"&&typeof x.mbName==="string"?x.mbName.trim():"";
+  var s=x.source==="mb"&&typeof x.mbName==="string"?x.mbName.trim():"";
+  return s.replace(/^(.+)\s*[-–—]\s*(?=[A-Za-z0-9*]{6,32}$)(?=.*(?:[Xx]{3,}|\*{2,})|(?:.*\d){4})[A-Za-z0-9*]+$/,"$1").trim();
 }
 function mbRenamed(x){
   if(x.source!=="mb")return false;
