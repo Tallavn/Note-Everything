@@ -23,8 +23,12 @@ function parseMB(html, account) {
   if(!Number.isFinite(ts)||new Date(ts+25200000).toISOString().slice(0,19)!==local)return;
   const memo=get(/Nội dung chuyển tiền\s*:?\s*(.*?)\s*Cách thức lệnh/i)
     .replace(/\d{7,}/g,'…').replace(/[<>]/g,'').slice(0,120);
-  const recipient=get(/Người thụ hưởng\s*:?\s*.{1,180}?\s*[-–]\s*(\d{5,24})(?=\s|\()/i);
-  return {ref,ts,day,amt,memo,recipient};
+  const field=get(/Người thụ hưởng\s*:?\s*(.{1,260}?)\s*Số tiền giao dịch/i);
+  const parts=field.match(/^(.{1,160}?)\s*[-–]\s*(\d{5,24})(?=\s|\(|$)/);
+  const recipient=parts?parts[2]:'';
+  // Không gửi cả trường thụ hưởng khi chưa tách được số tài khoản.
+  const recipientName=parts?parts[1].replace(/\d{5,}/g,'').replace(/[<>@]/g,'').trim().slice(0,100):'';
+  return {ref,ts,day,amt,memo,recipient,recipientName};
 }
 
 function verifiedMB(msg){
@@ -66,6 +70,7 @@ function writeMB(tx,code,repair,check){
   const row={id,fin:1,k:'tx',t:'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:guessCat(tx.memo,false),source:'mb'};
   const meta=mbRecipient(tx,code);
   if(meta)row.mb=meta;
+  if(tx.recipientName)row.mbName=tx.recipientName;
   if(!/^4[0-9]{15}$/.test(String(id)))throw Error('Mã giao dịch không hợp lệ.');
   const url=MB_DB+code+'/'+String(id)+'.json';
   let status,expected=row;
@@ -75,11 +80,13 @@ function writeMB(tx,code,repair,check){
       const res=UrlFetchApp.fetch(url,{headers:{'X-Firebase-ETag':'true'},muteHttpExceptions:true,followRedirects:false});
       if(res.getResponseCode()!==200)throw Error();
       const old=JSON.parse(res.getContentText());
-      if(!old||old.del||old.source!=='mb'||old.mb||old.amt!==tx.amt||old.t!=='out')return false;
+      if(!old||old.del||old.source!=='mb'||(old.mb&&(old.mbName||!tx.recipientName))||old.amt!==tx.amt||old.t!=='out')return false;
       const headers=res.getHeaders(), tag=headers.ETag||headers.Etag||headers.etag;
       if(!tag)throw Error();
-      old.mb=meta;old.upd=Date.now();expected=old;
-      if(old.desc!==meta.original||old.cat!==meta.cat)old.mbManual=true;
+      if(!old.mb)old.mb=meta;
+      if(tx.recipientName)old.mbName=tx.recipientName;
+      old.upd=Math.max(Date.now(),(old.upd||0)+1);expected=old;
+      if(!old.mbAuto&&!old.mbAI&&(old.desc!==meta.original||old.cat!==meta.cat))old.mbManual=true;
       status=UrlFetchApp.fetch(url,{method:'put',contentType:'application/json',headers:{'if-match':tag},
         payload:JSON.stringify(old),muteHttpExceptions:true,followRedirects:false}).getResponseCode();
     }else status=UrlFetchApp.fetch(url,{method:'put',contentType:'application/json',
@@ -205,7 +212,8 @@ function doiSoatNgayMB(){
   console.log('Đối soát thư ngày '+date+' | Bắt đầu từ nhóm '+(offset+1));
   const threads=GmailApp.search(query,offset,10);
   const keys=threads.length?(readMBResult(MB_DB+code+'.json?shallow=true')||{}):{};
-  let found=0,added=0,skipped=0,unverified=0;
+  const names=p.getProperty('MB_NAMES')==='1';
+  let found=0,added=0,skipped=0,unverified=0,named=0;
   const seen=new Set();
   for(const thread of threads){
     for(const msg of thread.getMessages()){
@@ -216,7 +224,10 @@ function doiSoatNgayMB(){
       if(!tx||tx.ts>now){skipped++;continue}
       if(seen.has(tx.ref))continue;
       seen.add(tx.ref);found++;
-      if(Object.prototype.hasOwnProperty.call(keys,mbTxId(tx)))continue;
+      if(Object.prototype.hasOwnProperty.call(keys,mbTxId(tx))){
+        if(names&&tx.recipientName&&writeMB(tx,code,true))named++;
+        continue;
+      }
       if(writeMB(tx,code))added++;
     }
   }
@@ -227,9 +238,10 @@ function doiSoatNgayMB(){
     p.setProperties({MB_RECON_DAY:String(day-MB_DAY_MS),MB_RECON_OFFSET:'0'});
   }else{
     p.setProperties({MB_RECON_DONE:String(today),MB_RECON_DAY:'0',MB_RECON_OFFSET:'0'});
+    if(names)p.deleteProperty('MB_NAMES');
     console.log('Hoàn tất đối soát về ngày 01/12/2026.');
   }
-  console.log(date+' | Hợp lệ: '+found+' | Bù mới: '+added+' | Không khớp mẫu hoặc tài khoản: '+skipped+' | Chưa xác thực: '+unverified);
+  console.log(date+' | Hợp lệ: '+found+' | Bù mới: '+added+' | Bổ sung người nhận: '+named+' | Không khớp mẫu hoặc tài khoản: '+skipped+' | Chưa xác thực: '+unverified);
 }
 
 // Tiếp tục từ trang đã lưu. Giới hạn thời gian giữa các trang để tránh chạy quá lâu.
@@ -244,7 +256,10 @@ function tiepTucDoiSoatMB_(p,budget){
   if(next)console.log('Đã lưu tiến độ. Lượt sau tiếp tục ngày '+new Date(next+25200000).toISOString().slice(0,10));
 }
 
-function batDoiSoatMB(){
+function capNhatNguoiNhanMB(){
+  batDoiSoatMB(true);
+}
+function batDoiSoatMB(updateNames){
   const {p}=mbConfig();
   const lock=LockService.getScriptLock();
   lock.waitLock(15000);
@@ -252,7 +267,9 @@ function batDoiSoatMB(){
     const now=Date.now();
     if(now<MB_FROM_DEC)throw Error('Chưa đến 01/12/2026.');
     if(!p.getProperty('MB_START'))p.setProperty('MB_START',String(now));
-    if(p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC)){
+    if(updateNames===true&&p.getProperty('MB_NAMES')!=='1'){
+      p.setProperties({MB_NAMES:'1',MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
+    }else if(p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC)){
       p.setProperties({MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
     }else if(Number(p.getProperty('MB_RECON_DONE'))===mbMidnight(now)){
       console.log('Đã hoàn tất trước đó. Kiểm tra lại từ hôm nay.');
