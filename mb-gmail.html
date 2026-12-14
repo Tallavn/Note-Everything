@@ -63,16 +63,26 @@ function mbRecipient(tx,code){
   return {key,tail:tx.recipient.slice(-4),amt:tx.amt,original:'MB · '+(tx.memo||'Chuyển tiền'),cat:guessCat(tx.memo,false)};
 }
 
-function writeMB(tx,code,repair){
+function readMBResult(url){
+  let res;
+  try{
+    res=UrlFetchApp.fetch(url,{method:'get',muteHttpExceptions:true,followRedirects:false});
+  }catch(e){throw Error('Không kết nối được khi đọc lại Note.')}
+  if(res.getResponseCode()!==200)throw Error('Đọc lại Note thất bại, HTTP '+res.getResponseCode());
+  try{return JSON.parse(res.getContentText())}catch(e){throw Error('Note trả về dữ liệu không hợp lệ.')}
+}
+
+function writeMB(tx,code,repair,check){
   const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,'MB:'+tx.ref);
   const id=4000000000000000+bytes.slice(0,6).reduce((n,b)=&gt;n*256+(b&amp;255),0);
   const desc='MB · '+(tx.memo||'Chuyển tiền');
   const row={id,fin:1,k:'tx',t:'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:guessCat(tx.memo,false),source:'mb'};
   const meta=mbRecipient(tx,code);
   if(meta)row.mb=meta;
-  let status;
+  if(!/^4[0-9]{15}$/.test(String(id)))throw Error('Mã giao dịch không hợp lệ.');
+  const url=MB_DB+code+'/'+String(id)+'.json';
+  let status,expected=row;
   try {
-    const url=MB_DB+code+'/'+id+'.json';
     if(repair){
       if(!meta)return false;
       const res=UrlFetchApp.fetch(url,{headers:{'X-Firebase-ETag':'true'},muteHttpExceptions:true,followRedirects:false});
@@ -81,16 +91,25 @@ function writeMB(tx,code,repair){
       if(!old||old.del||old.source!=='mb'||old.mb||old.amt!==tx.amt||old.t!=='out')return false;
       const headers=res.getHeaders(), tag=headers.ETag||headers.Etag||headers.etag;
       if(!tag)throw Error();
-      old.mb=meta;old.upd=Date.now();
+      old.mb=meta;old.upd=Date.now();expected=old;
       if(old.desc!==meta.original||old.cat!==meta.cat)old.mbManual=true;
       status=UrlFetchApp.fetch(url,{method:'put',contentType:'application/json',headers:{'if-match':tag},
         payload:JSON.stringify(old),muteHttpExceptions:true,followRedirects:false}).getResponseCode();
     }else status=UrlFetchApp.fetch(url,{method:'put',contentType:'application/json',
       headers:{'if-match':'null_etag'},payload:JSON.stringify(row),muteHttpExceptions:true,followRedirects:false}).getResponseCode();
   } catch(e){throw Error('Không kết nối được với Note.');}
-  if(status===412)return false;
-  if(status!==200)throw Error('Note từ chối ghi, HTTP '+status);
-  return true;
+  if(status!==200&amp;&amp;status!==412)throw Error('Note từ chối ghi, HTTP '+status);
+  if(status===200||check){
+    const saved=readMBResult(url+'?print=pretty');
+    if(!saved)throw Error('HTTP '+status+' nhưng đọc lại không thấy khoản MB. Dừng nhập.');
+    if(saved.del&amp;&amp;status===412){if(check)check.deleted++;return false}
+    if(saved.source!=='mb'||saved.k!=='tx'||!saved.fin||Number(saved.id)!==id)
+      throw Error('Bản ghi không đúng định dạng MB. Dừng nhập.');
+    if(status===200&amp;&amp;(saved.amt!==expected.amt||saved.day!==expected.day||saved.ts!==expected.ts))
+      throw Error('Giao dịch đọc lại không khớp. Dừng nhập.');
+    if(check)check.keys.push(String(id));
+  }
+  return status===200;
 }
 
 function scanMB(preview,repair){
@@ -163,13 +182,17 @@ function nhap5MB(){
       if(rows.length&gt;=5&amp;&amp;threads[threads.length-1].getLastMessageDate().getTime()&lt;rows[4].ts-86400000)break;
     }
     let added=0;
+    const check={keys:[],deleted:0};
     for(const tx of rows.slice(0,5)){
-      const fresh=writeMB(tx,code);
+      const fresh=writeMB(tx,code,false,check);
       if(fresh)added++;
       console.log(Utilities.formatDate(new Date(tx.ts),'Asia/Ho_Chi_Minh','dd/MM/yyyy HH:mm:ss')+
         ' | -'+tx.amt+' VND | '+(fresh?'Đã thêm':'Đã có hoặc đã xóa'));
     }
-    console.log('Đã chọn '+Math.min(5,rows.length)+' giao dịch gần nhất. Thêm mới '+added+'.');
+    const keys=readMBResult(MB_DB+code+'.json?shallow=true&amp;print=pretty')||{};
+    const count=check.keys.filter(k=&gt;Object.prototype.hasOwnProperty.call(keys,k)).length;
+    if(count!==check.keys.length)throw Error('Đọc từng khoản thành công nhưng danh sách Note chỉ có '+count+'/'+check.keys.length+'.');
+    console.log('Đã xác minh trong Note: '+count+' | Thêm mới: '+added+' | Đã xóa: '+check.deleted+' | Tổng số mục: '+Object.keys(keys).length);
   }finally{lock.releaseLock()}
 }
 
