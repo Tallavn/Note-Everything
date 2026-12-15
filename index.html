@@ -17459,9 +17459,9 @@ document.addEventListener("click",function(e){
   /* Tiêu đề nhóm + tiêu đề ngày: chữ thường gọn gàng, không ép in hoa giãn chữ */
   html:root[data-skin="kinh"] body .cgrp {
     text-transform: none; font-size: 13px !important; letter-spacing: 0 !important;
-    font-weight: 700 !important; color: var(--muted); margin: 18px 4px 6px !important;
+    font-weight: 700 !important; color: var(--muted); margin: 22px 4px 10px !important;
   }
-  html:root[data-skin="kinh"] body #list > .cgrp:first-child { margin-top: 4px !important }
+  html:root[data-skin="kinh"] body #list > .cgrp:first-child { margin-top: 10px !important }
   html:root[data-skin="kinh"] body .dh {
     text-transform: none; font-size: 13px !important; letter-spacing: 0;
     color: var(--muted) !important; margin-top: 18px !important;
@@ -17539,7 +17539,7 @@ document.addEventListener("click",function(e){
     /* 2. Danh sách ghi chú đồng bộ 1-1 theo ngôn ngữ Chi tiêu (.tgc / .dh) */
     #list > .cgrp,
     #list > .dgrp {
-      margin: 18px 4px 6px;
+      margin: 22px 4px 10px !important;
       padding: 0 2px;
       font-size: 13px;
       font-weight: 700;
@@ -17549,7 +17549,7 @@ document.addEventListener("click",function(e){
       color: var(--muted);
     }
     #list > .cgrp:first-child,
-    #list > .dgrp:first-child { margin-top: 4px }
+    #list > .dgrp:first-child { margin-top: 10px !important }
     #list > .cgrp i { width: 7px; height: 7px }
     #list > .cgrp b,
     #list > .dgrp b {
