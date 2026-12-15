@@ -3008,7 +3008,7 @@
     /* Thông báo Hoàn tác */
     .toast {
       position: fixed;
-      z-index: 70;
+      z-index: 120;
       left: 12px;
       right: 84px;
       bottom: calc(84px + var(--sab));
@@ -3033,7 +3033,10 @@
       font-weight: 700;
       font-size: var(--fs-sm);
       padding: 8px 12px;
-      border-radius: var(--r-sm)
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      flex: none;
+      white-space: nowrap
     }
 
     .toast button:focus-visible {
@@ -12480,9 +12483,10 @@ function setUndo(msg,snaps){
 function toast(msg,undo){
   if(!undo)lastUndo=null;
   var t=document.getElementById("toast");
+  t.classList.remove("swd","swo");t.style.translate="";t.style.opacity="";
   t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" data-undo="1">Hoàn tác</button>':'');
   t.hidden=false;t.style.animation="none";void t.offsetWidth;t.style.animation="";
-  clearTimeout(toastT);toastT=setTimeout(hideToast,6000);
+  clearTimeout(toastT);toastT=setTimeout(hideToast,undo?7000:5000);
 }
 function hideToast(){clearTimeout(toastT);document.getElementById("toast").hidden=true;lastDel=null;lastUndo=null}
 function undoDel(){
@@ -13161,7 +13165,7 @@ function editWallet(key){
     touch();
   });
 }
-function touch(){save();renderFin();sync()}
+function touch(){save();try{renderFin()}catch(e){try{console.error(e)}catch(_){}}sync()}
 function setMsg(t){document.getElementById("fin-msg").textContent=t}
 function defMsg(){setMsg("")}
 var finCat="";
@@ -14467,7 +14471,7 @@ document.addEventListener("click",function(e){
   var r=notes.find(function(x){return x.id==b.dataset.rid});if(!r)return;
   var mk=b.dataset.mk,a=b.dataset.due;
   if(a==="tick")dueTick(r,mk);
-  else if(a==="skip"){r.skip=(r.skip||[]).concat(mk);r.upd=Date.now();save();render();sync();toast("Đã bỏ qua "+r.desc+" tháng "+mk.slice(5)+"/"+mk.slice(0,4))}
+  else if(a==="skip"){var snSkip=snapOf([r]);r.skip=(r.skip||[]).concat(mk);r.upd=Date.now();save();render();sync();setUndo("Đã bỏ qua "+r.desc+" tháng "+mk.slice(5)+"/"+mk.slice(0,4),snSkip)}
 });
 document.addEventListener("keydown",function(e){
   var sh=document.getElementById("recSheet"),d=document.getElementById("dlgSheet");
@@ -14517,7 +14521,7 @@ document.addEventListener("click",function(e){
   if(a==="add")recAsk(null);
   else if(a==="edit"&&r)recAsk(r);
   else if(a==="off"&&r){r.off=!r.off;if(!r.off){var d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;if(r.dd<d.getDate()){m++;if(m>12){m=1;y++}}r.from=mkey(y,m);r.last=""}r.upd=Date.now();recGen();save();render();sync();toast(r.off?"Đã tạm dừng":"Đã bật lại, tính từ tháng này trở đi")}
-  else if(a==="del"&&r)dlgYes({title:"Xóa khoản lặp?",msg:"Các khoản đã tick và ghi vào Chi tiêu vẫn giữ nguyên.",ok:"Xóa",danger:true},function(){r.del=true;r.desc="";r.amt=0;r.upd=Date.now();save();render();sync();toast("Đã xóa khoản lặp")});
+  else if(a==="del"&&r)dlgYes({title:"Xóa khoản lặp?",msg:"Các khoản đã tick và ghi vào Chi tiêu vẫn giữ nguyên.",ok:"Xóa",danger:true},function(){var snRec=snapOf([r]);r.del=true;r.desc="";r.amt=0;r.upd=Date.now();save();render();sync();setUndo("Đã xóa khoản lặp",snRec)});
 });
 document.addEventListener("visibilitychange",function(){if(!document.hidden)recRun()});
 function renderBud(top,body){
@@ -17355,11 +17359,15 @@ document.addEventListener("click",function(e){
     html body:not(.gym) main #planView#planView {
       height:var(--ne-content-height,calc(94vh - 190px))!important;min-height:0;
       overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
-      align-content:start;padding-bottom:18px;scroll-padding-bottom:18px;
+      align-content:start;padding-top:10px;padding-bottom:18px;scroll-padding-bottom:18px;
     }
     html body:not(.gym) main #notesView#notesView#notesView {
       height:var(--ne-content-height,calc(94vh - 190px))!important;
       grid-template-rows:48px minmax(0,1fr)!important;min-height:0;
+    }
+    html body:not(.gym) .toast {
+      bottom:calc(var(--dk-b) + 104px);
+      left:calc((var(--dk-l) + 100vw - var(--dk-r)) / 2);
     }
   }
 </style>
@@ -17686,7 +17694,7 @@ document.addEventListener("click",function(e){
     }
 
     #neNav .ne-exp:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent) }
-    #neNav .ne-row .ne-bd { margin-right: 22px }
+    #neNav .ne-row .ne-bd { margin-right: 0 }
 
     /* cấp con: thụt vào + đường dẫn dọc */
     #neNav .ne-kids {
