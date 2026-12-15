@@ -17614,16 +17614,37 @@ document.addEventListener("click",function(e){
       pointer-events: none;
       background: color-mix(in srgb, var(--line) 60%, transparent);
     }
-    #notesView #list .swcard .nic-g {
-      width: 32px;
-      padding-right: 10px;
-      margin: 0 2px 0 -2px;
-      border-right: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
-      border-radius: 0;
-      align-self: stretch;
-      opacity: .85;
+    #notesView #list .swrap > .note.swcard {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    #notesView #list .swcard .nic-g svg { width: 17px; height: 17px }
+    #notesView #list .swrap > .note.swcard > .nmain {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    #notesView #list .swcard .nic-g {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: stretch;
+      flex: none;
+      width: 36px;
+      min-height: 22px;
+      margin: 0 2px 0 -4px;
+      padding: 0 8px 0 0;
+      border: 0;
+      border-right: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      cursor: pointer;
+      font: inherit;
+      opacity: .88;
+    }
+    #notesView #list .swcard .nic-g svg { width: 19px; height: 19px; display: block }
+    #notesView #list .txt .nic.nic-i { display: none }
     #notesView #list .note .txt {
       font-size: 15px;
       font-weight: 500;
