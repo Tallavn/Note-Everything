@@ -10534,6 +10534,14 @@ html body main #notesView #list .swrap>.note.swcard>.nmain{flex:1 1 0;min-width:
 .swact .sw-edit{pointer-events:auto;clip-path:inset(0 0 0 28px)}
 .swact .sw-edit::after{display:none}
 /* Form Sửa khoản MB: nhãn + ô nhập xếp dọc gọn, không đè lên viền */
+.edit .tx-fields{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;align-items:end}
+.edit .tx-fields label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;color:var(--muted);font-size:var(--fs-sm)}
+.edit .tx-fields label:first-child{flex:0 1 164px}
+.edit .tx-fields .dwrap{justify-content:space-between}
+.edit .tx-fields label:last-child{flex:1 1 224px}
+.edit .tx-fields :is(.dwrap,select){box-sizing:border-box;width:100%;min-width:0;height:40px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink);background:var(--surface);font:inherit;font-size:var(--fs-md);text-overflow:ellipsis}
+.edit .tx-fields :is(input.date,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:520px){.edit .tx-fields label:first-child{flex:1 1 100%}.edit .tx-fields :is(.dwrap,select){font-size:16px;height:44px}}
 .edit .fcard>label:not([style]){display:block;font-size:var(--fs-sm);color:var(--muted);margin:6px 0 0}
 .edit .fcard>label:not([style]) input.ed{display:block;width:100%;margin-top:4px}
 .ghim-b{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px;color:var(--c-amber)}
@@ -13045,12 +13053,12 @@ function payDebt(d,amt){
   debtSettle(d);d.upd=Date.now();reconcileBills();
 }
 function debtSelect(b){
-  var h='<label>Gắn với khoản vay / nợ<select id="billDebt" style="display:block;width:100%;padding:10px;color:inherit;background:var(--card)"><option value="">Không gắn</option>';
+  var h='<label>Khoản vay / nợ<select id="billDebt"><option value="">Không gắn</option>';
   fins().forEach(function(d){
     if(d.k!=="debt"||b.t!==(d.dir==="owe"?"out":"in"))return;
     var rem=debtRem(d),current=b.debtId===d.id;
     if(!current&&rem<b.amt&&!debtCover(d,b))return;
-    h+='<option value="'+d.id+'"'+(editDebt==d.id?' selected':'')+'>'+esc((d.desc||"Không tên")+" · "+d.day+" · "+(rem?"còn "+money(rem):"đã xong"))+'</option>';
+    h+='<option value="'+d.id+'"'+(editDebt==d.id?' selected':'')+'>'+esc((d.desc||"Không tên")+" · "+(rem?"còn "+money(rem):"đã xong")+" · "+d.day.split("-").reverse().join("/"))+'</option>';
   });
   return h+'</select></label>';
 }
@@ -13934,19 +13942,20 @@ function editForm(x){
   h+='<div class="fcard">';if(x.source==="mb")h+='<label>Tên giao dịch<input class="ed" data-ef="1" data-mbname="1" type="text" value="'+esc(editVal)+'" autocomplete="off"></label><label>Số tiền (đ)<input class="ed" data-mbamount="1" inputmode="numeric" value="'+esc(mbAmount)+'"></label>';
   else if(x.fin)h+='<input class="ed" data-ef="1" type="text" autocomplete="off" enterkeyhint="done" aria-label="Sửa" value="'+esc(editVal)+'">';
   if(!x.fin)h+='<div class="nlw"><textarea class="ed" data-ef="1" rows="3" aria-label="Sửa ghi chú">'+esc(editVal)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>';
-  if(tx)h+=(x.mbCard?"":mbEditHint(x))+debtSelect(x);
+  if(tx&&!x.mbCard)h+=mbEditHint(x);
   var noteH='<div class="nlw s" style="margin-top:8px"><textarea class="ed" data-enote="1" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú thêm" placeholder="Ghi chú thêm (không bắt buộc)" >'+esc(editNote)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>',camH=camBtn("edit"),thumbH='<div class="thumbs" id="ph-ed">'+pendStrip(editImgs,"edit")+'</div>';
   if(food){var lkOpen=editLkFor===x.id||!!(editLink||"").trim()||editBr.length>0,pinBtn='<button type="button" class="chip lkpin" data-lkopen="1" aria-label="Thêm link vị trí" title="Thêm link vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>';tools=(lkOpen?'<button type="button" class="chip" data-bradd="1">＋ Chi nhánh</button>':pinBtn)+camH;h+=noteH+(lkOpen?'<div class="lkw"><button type="button" class="lkgps" data-brgps="1" aria-label="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'" title="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M12 13v9"/></svg></button><input class="ed" data-elink="1" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Link vị trí" placeholder="Link vị trí (Google Maps), có thể để trống" value="'+esc(editLink)+'"></div>':'')+(lkOpen?'<div class="lkw"><span class="lkgps" aria-hidden="true" style="pointer-events:none;color:var(--muted)">'+IC_TEL+'</span><input class="ed" data-etel="1" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" aria-label="Hotline" placeholder="Hotline (tự lấy theo bản đồ, có thể sửa)" value="'+esc(editTel)+'"></div>':'')+'</div>'+brEditor()+thumbH}
   else{tools=camH;h+=noteH+'</div>'+thumbH}
   if(debt)h+='<div class="meta" style="gap:6px">Lãi suất <input class="ed" data-erate="1" type="text" inputmode="text" autocomplete="off" placeholder="0" aria-label="Lãi suất" value="'+esc(editRate)+'" style="width:70px;text-align:right"> % <select class="ed" data-eper="1" aria-label="Kỳ tính lãi" style="width:auto"><option value="m"'+(editPer==="m"?" selected":"")+'>/ tháng</option><option value="y"'+(editPer==="y"?" selected":"")+'>/ năm</option></select></div><div class="meta" style="gap:6px">Hạn trả <input type="date" class="date" data-eddy="1" value="'+esc(editDueDay)+'" aria-label="Hạn trả nợ"></div>';
   if(debt)h+='<div class="meta"><button class="chip" data-edir="owe" aria-pressed="'+(editDir==="owe")+'">Mình nợ</button><button class="chip" data-edir="lent" aria-pressed="'+(editDir==="lent")+'">Họ nợ mình</button></div>';
-  if(x.fin)h+='<div class="meta"><input type="date" class="date" data-ed="1" value="'+esc(editDay||"")+'" aria-label="Ngày">'+(tx?'<span>Thêm + đầu số nếu là khoản thu</span>':'')+'</div>';
+  if(tx)h+='<div class="tx-fields"><label>Ngày giao dịch<input type="date" class="date" data-ed="1" value="'+esc(editDay||"")+'"></label>'+debtSelect(x)+'</div>';
+  else if(x.fin)h+='<div class="meta"><input type="date" class="date" data-ed="1" value="'+esc(editDay||"")+'" aria-label="Ngày"></div>';
   if(!x.fin)h+='<div class="meta starrow"><span>Điểm</span><input type="range" class="scr" data-escore="1" min="1" max="10" step="0.5" value="'+(editScore||5)+'" aria-label="Điểm đánh giá trên 10"><span class="scv" style="'+(editScore?'color:'+scCol(editScore)+';font-weight:700':'')+'">'+(editScore?scTxt(editScore):'Chưa chấm')+'</span>'+(editScore?'<button type="button" class="chip" data-escoreclr="1">Bỏ</button>':'')+'</div>';
   if(!x.fin)h+='<div class="pick" style="margin-top:8px">'+KEYS.map(function(k){var c=CATS[k];return '<button type="button" class="tag" data-ecat="'+k+'" aria-pressed="'+(ec===k)+'" style="background:var(--c-'+c.c+'-bg);color:var(--c-'+c.c+')">'+esc(c.n)+'</button>'}).join('')+'<button type="button" class="tag ghost" data-addtag="1" data-addfrom="edit" aria-label="Tạo tag mới" style="background:transparent;color:var(--muted);border:1px solid var(--line)">＋ Tag</button></div>';
   if(tx){var fl=x.t==="in"?INC:OUT,fc=editFcat||x.cat;h+='<div class="pick">'+fl.map(function(c,i){var col=x.t==="in"?"var(--good)":"var(--k"+i+")";return '<button type="button" class="tag ftag" data-efcat="'+c.k+'" aria-pressed="'+(fc===c.k)+'" style="color:'+col+';background:color-mix(in srgb,currentColor 14%,transparent);border:1px solid color-mix(in srgb,currentColor 38%,transparent)">'+c.n+'</button>'}).join('')+'</div>'}
   if(!x.fin&&tagHas(ec,"d"))h+='<div class="meta"><span>Hạn chót</span><input type="datetime-local" class="date" data-edue="1" value="'+esc(editDue||"")+'" aria-label="Hạn chót">'+(editDue?'<button type="button" class="chip" data-edueclear="1">Xóa hạn</button>':'')+'</div>';
   if(editErr)h+='<div class="meta bad">'+esc(editErr)+'</div>';
-  var hint=!x.fin?"":(debt?"Ví dụ: 500k Nam tiền ăn.":"Ví dụ: 45k phở bò hoặc +15tr lương.");
+  var hint=!x.fin?"":(debt?"Ví dụ: 500k Nam tiền ăn.":tx?"Thêm dấu + trước số tiền để ghi khoản thu. Ví dụ +24500.":"");
   if(hint)h+='<div class="hint nh" style="margin-top:6px">'+esc(hint)+'</div>';
   return h+'<div class="meta eact"><div class="etools">'+tools+'</div><button class="add alt sm" data-ecancel="1">Hủy</button><button class="add sm" data-esave="'+x.id+'">Lưu</button></div></div>';
 }
