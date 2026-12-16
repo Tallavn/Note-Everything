@@ -2,7 +2,7 @@
 <title>Note · Kết nối Gmail MB</title>
 <style>body{max-width:660px;margin:5vh auto;padding:20px;background:#f5f7fa;color:#152747;font:16px/1.6 system-ui}h1{line-height:1.2}li{margin:16px 0}button,a{color:#174fbd;font-weight:650}button{background:#174fbd;color:white;border:none;border-radius:12px;font-size:16px;padding:12px;cursor:pointer}code{background:#e1e8f3;padding:2px 5px}textarea{width:100%;height:180px}aside{background:white;padding:16px;border-radius:14px}</style>
 <h1>Nhập chi tiêu từ Gmail MB</h1>
-<p>Chạy trên tài khoản Google nhận thư MB. Không cần mở Note liên tục. Chỉ áp dụng cho thư chuyển tiền thành công theo mẫu MB đã kiểm tra.</p>
+<p>Chạy trên tài khoản Google nhận thư MB. Không cần mở Note liên tục. Nhận chuyển tiền đi từ mbebanking@mbbank.com.vn và thông báo giao dịch VND có dấu + hoặc - từ mbcard@mbbank.com.vn. Thư thẻ áp dụng cho mọi thẻ trong hộp thư, không lọc theo MB_ACCOUNT.</p>
 <aside><b>Đã dùng Note?</b> Sao chép mã, thay toàn bộ Code.gs trong dự án cũ, lưu và chạy <code>batMB</code> một lần. Giữ nguyên cấu hình. Script sẽ bổ sung người nhận và đối soát từ 01/12/2026. Khoản nhập tay có thể trùng.</aside>
 <ul><li><code>batMB</code> bật lịch 5 phút, đối soát và bổ sung tên người nhận.</li><li><code>dongBoMB</code> đồng bộ ngay và tiếp tục lượt quét đang dở.</li><li><code>tatMB</code> dừng lịch tự động, giữ nguyên dữ liệu.</li></ul>
 <ol><li>Bật đồng bộ trên Note. Giữ kín mã đồng bộ vì mã này xác định nơi lưu dữ liệu. Dùng mã ngẫu nhiên và chỉ dùng dự án Apps Script riêng tư.</li>
@@ -21,7 +21,7 @@ function dongBoMB(){return MB.syncNow()}
 function tatMB(){return MB.stop()}
 
 const MB = (() =&gt; {
-  const MB_FROM = 'mbebanking@mbbank.com.vn';
+  const MB_FROM = '{from:mbebanking@mbbank.com.vn from:mbcard@mbbank.com.vn}';
   const MB_DB = 'https://note-everything-65971-default-rtdb.asia-southeast1.firebasedatabase.app/ghichu/';
 
   const beneficiary = text =&gt; {
@@ -43,12 +43,22 @@ const MB = (() =&gt; {
     return {recipient:number,recipientName:name};
   }
 
-  const parseMB = (html, account) =&gt; {
+  const parseMB = (html, account, card) =&gt; {
     const text = html.replace(/&lt;(script|style)\b[^&gt;]*&gt;[\s\S]*?&lt;\/\1&gt;/gi,' ')
       .replace(/&lt;[^&gt;]*&gt;/g,' ').replace(/&amp;nbsp;|&amp;#160;|&amp;#xa0;/gi,' ')
       .replace(/&amp;#(x[\da-f]+|\d+);/gi,(_,n)=&gt;String.fromCharCode(parseInt(n.replace(/^x/i,''),/^x/i.test(n)?16:10)))
       .replace(/&amp;amp;/gi,'&amp;').normalize('NFC').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
     const get = re =&gt; (text.match(re)||[])[1]||'';
+    if(card){
+      if((text.match(/Giao dịch gần nhất/gi)||[]).length!==1)return;
+      const m=text.match(/Thông tin thẻ\s*:?\s*(\d{6}\s*[.*…xX]+\s*\d{4})\s*Giao dịch gần nhất\s*:?\s*([+-])\s*(\d{1,3}(?:,\d{3})+|\d+)\s*VND\s*Ngày,\s*giờ giao dịch\s*:?\s*(\d{4}-\d\d-\d\d)\s+(\d\d:\d\d:\d\d)\s*Nội dung\s*:?\s*(.+?)(?=\s*Nếu không thực hiện giao dịch|$)/i);
+      if(!m)return;
+      const amt=Number(m[3].replace(/,/g,'')),day=m[4],local=day+'T'+m[5],ts=Date.parse(local+'+07:00');
+      if(!Number.isSafeInteger(amt)||amt&lt;=0||!Number.isFinite(ts)||new Date(ts+25200000).toISOString().slice(0,19)!==local)return;
+      const ref=['card',m[1].replace(/\D/g,''),local,m[2],amt,m[6]].join('|');
+      const memo=m[6].replace(/\d{7,}/g,'…').replace(/[&lt;&gt;]/g,'').trim().slice(0,120);
+      return {ref,ts,day,amt,memo,incoming:m[2]==='+',card:true};
+    }
     if ((text.match(/Số tham chiếu/gi)||[]).length!==1 ||
         !/Tình trạng\s*:?\s*Giao dịch thành công(?:\s|$)/i.test(text) ||
         !/Loại giao dịch\s*:?\s*Chuyển tiền/i.test(text)) return;
@@ -68,7 +78,7 @@ const MB = (() =&gt; {
   }
 
   const verifiedMB = (msg) =&gt; {
-    if(!/^(?:[^&lt;&gt;]*&lt;mbebanking@mbbank\.com\.vn&gt;|mbebanking@mbbank\.com\.vn)$/i.test(msg.getFrom().trim()))return false;
+    if(!/^(?:[^&lt;&gt;]*&lt;(?:mbebanking|mbcard)@mbbank\.com\.vn&gt;|(?:mbebanking|mbcard)@mbbank\.com\.vn)$/i.test(msg.getFrom().trim()))return false;
     const headers=msg.getRawContent().split(/\r?\n\r?\n/,1)[0].replace(/\r?\n[ \t]+/g,' ');
     const auth=(headers.match(/^Authentication-Results:\s*mx\.google\.com;[^\r\n]*/im)||[])[0]||'';
     return /\bdmarc=pass\b[^;]*\bheader\.from=mbbank\.com\.vn(?=[;\s]|$)/i.test(auth);
@@ -103,7 +113,8 @@ const MB = (() =&gt; {
   const writeMB = (tx,code,repair) =&gt; {
     const id=mbTxId(tx);
     const desc='MB · '+(tx.memo||'Chuyển tiền');
-    const row={id,fin:1,k:'tx',t:'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:guessCat(tx.memo,false),source:'mb'};
+    const row={id,fin:1,k:'tx',t:tx.incoming?'in':'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:tx.incoming?'thukhac':guessCat(tx.memo,false),source:'mb'};
+    if(tx.card)row.mbCard=true;
     const meta=mbRecipient(tx,code);
     if(meta)row.mb=meta;
     if(tx.recipientName)row.mbName=tx.recipientName;
@@ -116,7 +127,7 @@ const MB = (() =&gt; {
         const res=UrlFetchApp.fetch(url,{headers:{'X-Firebase-ETag':'true'},muteHttpExceptions:true,followRedirects:false});
         if(res.getResponseCode()!==200)throw Error();
         const old=JSON.parse(res.getContentText());
-        if(!old||old.del||old.source!=='mb'||(old.mb&amp;&amp;(old.mbName||!tx.recipientName))||old.amt!==tx.amt||old.t!=='out')return false;
+        if(!old||old.del||old.source!=='mb'||(old.mb&amp;&amp;(old.mb.key||!meta.key)&amp;&amp;(old.mbName||!tx.recipientName))||old.amt!==tx.amt||old.t!=='out')return false;
         const headers=res.getHeaders(), tag=headers.ETag||headers.Etag||headers.etag;
         if(!tag)throw Error();
         if(!old.mb||(!old.mb.key&amp;&amp;meta.key))old.mb=meta;
@@ -145,7 +156,7 @@ const MB = (() =&gt; {
     if(!start)throw Error('Chạy batMB trước.');
     const recon=p.getProperty('MB_RECON_FROM')===String(MB_FROM_DEC);
     const since=Math.max(start,recon?Math.max(MB_FROM_DEC,now-3600000):0,(Number(p.getProperty('MB_LAST'))||start)-600000);
-    const query='from:'+MB_FROM+' after:'+Math.floor(since/1000);
+    const query=MB_FROM+' after:'+Math.floor(since/1000);
     let found=0,added=0,skipped=0;
     const seen=new Set();
     for(let offset=0;;offset+=30){
@@ -153,7 +164,7 @@ const MB = (() =&gt; {
       for(const thread of threads)for(const msg of thread.getMessages()){
         if(msg.getDate().getTime()&lt;since)continue;
         if(!verifiedMB(msg)){skipped++;continue}
-        const tx=parseMB(msg.getBody(),account);
+        const tx=parseMB(msg.getBody(),account,/(?:^|&lt;)mbcard@/i.test(msg.getFrom().trim()));
         if(!tx||tx.ts&gt;now){skipped++;continue}
         if(seen.has(tx.ref)||(!recon&amp;&amp;tx.ts&lt;start))continue;
         seen.add(tx.ref);found++;
@@ -181,7 +192,7 @@ const MB = (() =&gt; {
     if(day&lt;MB_FROM_DEC||day&gt;today)throw Error('Mốc đối soát không hợp lệ. Chạy lại batMB.');
     const end=day+MB_DAY_MS, offset=Number(p.getProperty('MB_RECON_OFFSET'))||0;
     const date=new Date(day+25200000).toISOString().slice(0,10);
-    const query='from:'+MB_FROM+' after:'+(day/1000-1)+' before:'+end/1000;
+    const query=MB_FROM+' after:'+(day/1000-1)+' before:'+end/1000;
     console.log('Đối soát thư ngày '+date+' | Bắt đầu từ nhóm '+(offset+1));
     const threads=GmailApp.search(query,offset,10);
     const keys=threads.length?(readMBResult(MB_DB+code+'.json?shallow=true')||{}):{};
@@ -193,11 +204,11 @@ const MB = (() =&gt; {
         const received=msg.getDate().getTime();
         if(received&lt;day||received&gt;=end)continue;
         if(!verifiedMB(msg)){unverified++;continue}
-        const tx=parseMB(msg.getBody(),account);
+        const tx=parseMB(msg.getBody(),account,/(?:^|&lt;)mbcard@/i.test(msg.getFrom().trim()));
         if(!tx||tx.ts&gt;now){skipped++;continue}
         if(seen.has(tx.ref))continue;
         seen.add(tx.ref);found++;
-        if(!tx.recipientName)missing++;
+        if(!tx.card&amp;&amp;!tx.recipientName)missing++;
         if(Object.prototype.hasOwnProperty.call(keys,mbTxId(tx))){
           if(names&amp;&amp;tx.recipientName&amp;&amp;writeMB(tx,code,true))named++;
           continue;
@@ -238,8 +249,8 @@ const MB = (() =&gt; {
       const now=Date.now();
       if(now&lt;MB_FROM_DEC)throw Error('Chưa đến 01/12/2026.');
       if(!p.getProperty('MB_START'))p.setProperty('MB_START',String(now));
-      if(p.getProperty('MB_NAME_FORMAT')!=='2'||p.getProperty('MB_NAMES')!=='1'||p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC)){
-        p.setProperties({MB_NAME_FORMAT:'2',MB_NAMES:'1',MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
+      if(p.getProperty('MB_NAME_FORMAT')!=='3'||p.getProperty('MB_NAMES')!=='1'||p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC)){
+        p.setProperties({MB_NAME_FORMAT:'3',MB_NAMES:'1',MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
       }
       if(!ScriptApp.getProjectTriggers().some(t=&gt;t.getHandlerFunction()==='dongBoMB')){
         ScriptApp.newTrigger('dongBoMB').timeBased().everyMinutes(5).create();

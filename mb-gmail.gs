@@ -5,7 +5,7 @@ function dongBoMB(){return MB.syncNow()}
 function tatMB(){return MB.stop()}
 
 const MB = (() => {
-  const MB_FROM = 'mbebanking@mbbank.com.vn';
+  const MB_FROM = '{from:mbebanking@mbbank.com.vn from:mbcard@mbbank.com.vn}';
   const MB_DB = 'https://note-everything-65971-default-rtdb.asia-southeast1.firebasedatabase.app/ghichu/';
 
   const beneficiary = text => {
@@ -27,12 +27,22 @@ const MB = (() => {
     return {recipient:number,recipientName:name};
   }
 
-  const parseMB = (html, account) => {
+  const parseMB = (html, account, card) => {
     const text = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
       .replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#xa0;/gi,' ')
       .replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>String.fromCharCode(parseInt(n.replace(/^x/i,''),/^x/i.test(n)?16:10)))
       .replace(/&amp;/gi,'&').normalize('NFC').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
     const get = re => (text.match(re)||[])[1]||'';
+    if(card){
+      if((text.match(/Giao dịch gần nhất/gi)||[]).length!==1)return;
+      const m=text.match(/Thông tin thẻ\s*:?\s*(\d{6}\s*[.*…xX]+\s*\d{4})\s*Giao dịch gần nhất\s*:?\s*([+-])\s*(\d{1,3}(?:,\d{3})+|\d+)\s*VND\s*Ngày,\s*giờ giao dịch\s*:?\s*(\d{4}-\d\d-\d\d)\s+(\d\d:\d\d:\d\d)\s*Nội dung\s*:?\s*(.+?)(?=\s*Nếu không thực hiện giao dịch|$)/i);
+      if(!m)return;
+      const amt=Number(m[3].replace(/,/g,'')),day=m[4],local=day+'T'+m[5],ts=Date.parse(local+'+07:00');
+      if(!Number.isSafeInteger(amt)||amt<=0||!Number.isFinite(ts)||new Date(ts+25200000).toISOString().slice(0,19)!==local)return;
+      const ref=['card',m[1].replace(/\D/g,''),local,m[2],amt,m[6]].join('|');
+      const memo=m[6].replace(/\d{7,}/g,'…').replace(/[<>]/g,'').trim().slice(0,120);
+      return {ref,ts,day,amt,memo,incoming:m[2]==='+',card:true};
+    }
     if ((text.match(/Số tham chiếu/gi)||[]).length!==1 ||
         !/Tình trạng\s*:?\s*Giao dịch thành công(?:\s|$)/i.test(text) ||
         !/Loại giao dịch\s*:?\s*Chuyển tiền/i.test(text)) return;
@@ -52,7 +62,7 @@ const MB = (() => {
   }
 
   const verifiedMB = (msg) => {
-    if(!/^(?:[^<>]*<mbebanking@mbbank\.com\.vn>|mbebanking@mbbank\.com\.vn)$/i.test(msg.getFrom().trim()))return false;
+    if(!/^(?:[^<>]*<(?:mbebanking|mbcard)@mbbank\.com\.vn>|(?:mbebanking|mbcard)@mbbank\.com\.vn)$/i.test(msg.getFrom().trim()))return false;
     const headers=msg.getRawContent().split(/\r?\n\r?\n/,1)[0].replace(/\r?\n[ \t]+/g,' ');
     const auth=(headers.match(/^Authentication-Results:\s*mx\.google\.com;[^\r\n]*/im)||[])[0]||'';
     return /\bdmarc=pass\b[^;]*\bheader\.from=mbbank\.com\.vn(?=[;\s]|$)/i.test(auth);
@@ -87,7 +97,8 @@ const MB = (() => {
   const writeMB = (tx,code,repair) => {
     const id=mbTxId(tx);
     const desc='MB · '+(tx.memo||'Chuyển tiền');
-    const row={id,fin:1,k:'tx',t:'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:guessCat(tx.memo,false),source:'mb'};
+    const row={id,fin:1,k:'tx',t:tx.incoming?'in':'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:tx.incoming?'thukhac':guessCat(tx.memo,false),source:'mb'};
+    if(tx.card)row.mbCard=true;
     const meta=mbRecipient(tx,code);
     if(meta)row.mb=meta;
     if(tx.recipientName)row.mbName=tx.recipientName;
@@ -129,7 +140,7 @@ const MB = (() => {
     if(!start)throw Error('Chạy batMB trước.');
     const recon=p.getProperty('MB_RECON_FROM')===String(MB_FROM_DEC);
     const since=Math.max(start,recon?Math.max(MB_FROM_DEC,now-3600000):0,(Number(p.getProperty('MB_LAST'))||start)-600000);
-    const query='from:'+MB_FROM+' after:'+Math.floor(since/1000);
+    const query=MB_FROM+' after:'+Math.floor(since/1000);
     let found=0,added=0,skipped=0;
     const seen=new Set();
     for(let offset=0;;offset+=30){
@@ -137,7 +148,7 @@ const MB = (() => {
       for(const thread of threads)for(const msg of thread.getMessages()){
         if(msg.getDate().getTime()<since)continue;
         if(!verifiedMB(msg)){skipped++;continue}
-        const tx=parseMB(msg.getBody(),account);
+        const tx=parseMB(msg.getBody(),account,/(?:^|<)mbcard@/i.test(msg.getFrom().trim()));
         if(!tx||tx.ts>now){skipped++;continue}
         if(seen.has(tx.ref)||(!recon&&tx.ts<start))continue;
         seen.add(tx.ref);found++;
@@ -165,7 +176,7 @@ const MB = (() => {
     if(day<MB_FROM_DEC||day>today)throw Error('Mốc đối soát không hợp lệ. Chạy lại batMB.');
     const end=day+MB_DAY_MS, offset=Number(p.getProperty('MB_RECON_OFFSET'))||0;
     const date=new Date(day+25200000).toISOString().slice(0,10);
-    const query='from:'+MB_FROM+' after:'+(day/1000-1)+' before:'+end/1000;
+    const query=MB_FROM+' after:'+(day/1000-1)+' before:'+end/1000;
     console.log('Đối soát thư ngày '+date+' | Bắt đầu từ nhóm '+(offset+1));
     const threads=GmailApp.search(query,offset,10);
     const keys=threads.length?(readMBResult(MB_DB+code+'.json?shallow=true')||{}):{};
@@ -177,11 +188,11 @@ const MB = (() => {
         const received=msg.getDate().getTime();
         if(received<day||received>=end)continue;
         if(!verifiedMB(msg)){unverified++;continue}
-        const tx=parseMB(msg.getBody(),account);
+        const tx=parseMB(msg.getBody(),account,/(?:^|<)mbcard@/i.test(msg.getFrom().trim()));
         if(!tx||tx.ts>now){skipped++;continue}
         if(seen.has(tx.ref))continue;
         seen.add(tx.ref);found++;
-        if(!tx.recipientName)missing++;
+        if(!tx.card&&!tx.recipientName)missing++;
         if(Object.prototype.hasOwnProperty.call(keys,mbTxId(tx))){
           if(names&&tx.recipientName&&writeMB(tx,code,true))named++;
           continue;
@@ -222,8 +233,8 @@ const MB = (() => {
       const now=Date.now();
       if(now<MB_FROM_DEC)throw Error('Chưa đến 01/12/2026.');
       if(!p.getProperty('MB_START'))p.setProperty('MB_START',String(now));
-      if(p.getProperty('MB_NAME_FORMAT')!=='2'||p.getProperty('MB_NAMES')!=='1'||p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC)){
-        p.setProperties({MB_NAME_FORMAT:'2',MB_NAMES:'1',MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
+      if(p.getProperty('MB_NAME_FORMAT')!=='3'||p.getProperty('MB_NAMES')!=='1'||p.getProperty('MB_RECON_FROM')!==String(MB_FROM_DEC)){
+        p.setProperties({MB_NAME_FORMAT:'3',MB_NAMES:'1',MB_RECON_FROM:String(MB_FROM_DEC),MB_RECON_DAY:String(mbMidnight(now)),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
       }
       if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='dongBoMB')){
         ScriptApp.newTrigger('dongBoMB').timeBased().everyMinutes(5).create();
