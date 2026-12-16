@@ -247,6 +247,10 @@ const MB = (() => {
     if(!lock.tryLock(1000))return;
     try{
       const {p}=mbConfig();
+      // Lịch đang chạy tự quét lại thư thẻ một lần khi nâng cấp từ bản 2.
+      if(p.getProperty('MB_NAME_FORMAT')==='2'&&p.getProperty('MB_RECON_FROM')===String(MB_FROM_DEC)){
+        p.setProperties({MB_NAME_FORMAT:'3',MB_RECON_DAY:String(mbMidnight(Date.now())),MB_RECON_OFFSET:'0',MB_RECON_DONE:'0'});
+      }
       try{scanMB()}finally{tiepTucDoiSoatMB_(p,45000)}
     }finally{lock.releaseLock()}
   }
