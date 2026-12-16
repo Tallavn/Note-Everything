@@ -10541,7 +10541,12 @@ html body main #notesView #list .swrap>.note.swcard>.nmain{flex:1 1 0;min-width:
 .edit .tx-fields label:last-child{flex:1 1 224px}
 .edit .tx-fields :is(.dwrap,select){box-sizing:border-box;width:100%;min-width:0;height:40px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink);background:var(--surface);font:inherit;font-size:var(--fs-md);text-overflow:ellipsis}
 .edit .tx-fields :is(input.date,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:520px){.edit .tx-fields label:first-child{flex:1 1 100%}.edit .tx-fields :is(.dwrap,select){font-size:16px;height:44px}}
+@media(max-width:520px){.edit .tx-fields label:first-child{flex:1 1 100%}.edit .tx-fields :is(.dwrap,select){height:44px}}
+.edit.tx-editor{--tx-main:var(--fs-md);--tx-secondary:var(--fs-sm)}
+@media(max-width:520px),(pointer:coarse){.edit.tx-editor{--tx-main:16px}}
+.edit.tx-editor :is(.fcard .ed,.tx-fields .dwrap,.tx-fields .dtx,.tx-fields select,.pick .ftag,.eact .add){font-size:var(--tx-main)}
+.edit.tx-editor :is(.fcard label,.tx-fields label,.hint,.meta.bad){font-size:var(--tx-secondary)}
+.edit.tx-editor .ed::placeholder{font-size:inherit}
 .edit .fcard>label:not([style]){display:block;font-size:var(--fs-sm);color:var(--muted);margin:6px 0 0}
 .edit .fcard>label:not([style]) input.ed{display:block;width:100%;margin-top:4px}
 .ghim-b{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px;color:var(--c-amber)}
@@ -13937,7 +13942,7 @@ function subAnim(from,to){
 var editTel="",editScore=0,editLkFor=null,editing=null,editVal="",editAddr="",editCat="",editFcat="",editNote="",editLink="",editDue="",editDay="",editDir="",editRate="",editPer="m",editDueDay="",editErr="";
 function amtStr(n){if(n<1000)return n+"d";if(n%1e6===0)return n/1e6+"tr";if(n%1000===0)return n/1000+"k";return String(n)}
 function editForm(x){
-  var tx=x.fin&&x.k==="tx",debt=x.fin&&x.k==="debt",tools="",h='<div class="edit">';
+  var tx=x.fin&&x.k==="tx",debt=x.fin&&x.k==="debt",tools="",h='<div class="edit'+(tx?' tx-editor':'')+'">';
   var ec=x.fin?x.cat:(editCat||x.cat),food=!x.fin&&(tagHas(ec,"l")||x.area||x.link||MAPRE.test(x.text||""));var hasLoc=!!((editLink||"").trim()||(editAddr||"").trim());
   h+='<div class="fcard">';if(x.source==="mb")h+='<label>Tên giao dịch<input class="ed" data-ef="1" data-mbname="1" type="text" value="'+esc(editVal)+'" autocomplete="off"></label><label>Số tiền (đ)<input class="ed" data-mbamount="1" inputmode="numeric" value="'+esc(mbAmount)+'"></label>';
   else if(x.fin)h+='<input class="ed" data-ef="1" type="text" autocomplete="off" enterkeyhint="done" aria-label="Sửa" value="'+esc(editVal)+'">';
