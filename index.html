@@ -10549,6 +10549,31 @@ html body main #notesView #list .swrap>.note.swcard>.nmain{flex:1 1 0;min-width:
 .edit.tx-editor .ed::placeholder{font-size:inherit}
 .edit .fcard>label:not([style]){display:block;font-size:var(--fs-sm);color:var(--muted);margin:6px 0 0}
 .edit .fcard>label:not([style]) input.ed{display:block;width:100%;margin-top:4px}
+.edit.tx-editor .fcard{
+  --tx-pad:16px;
+  padding:14px var(--tx-pad) 6px;
+  border-radius:16px;
+  background:color-mix(in srgb,var(--surface) 96%,var(--ink));
+  box-shadow:inset 0 0 0 1px var(--line);
+  container-type:inline-size
+}
+.edit.tx-editor .fcard:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.tx-editor .tx-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,28%);gap:var(--tx-pad)}
+.tx-editor .tx-pair label{display:block;min-width:0;color:var(--muted);line-height:1.4}
+.tx-editor .tx-pair label:focus-within{color:var(--accent);font-weight:600}
+.edit.tx-editor .fcard .ed:focus{outline:none!important}
+.edit.tx-editor .fcard .nlw.s:focus-within{border-top-color:var(--accent)}
+.edit.tx-editor .fcard [data-mbname]{font-weight:400}
+.tx-editor .tx-pair label+label{border-left:1px solid var(--line);padding-left:var(--tx-pad)}
+.edit.tx-editor .fcard input.ed{display:block;width:100%;min-width:0;padding:4px 0;margin:2px 0 0;line-height:1.5;height:auto;color:var(--ink)}
+.edit.tx-editor .fcard [data-mbamount]{font-variant-numeric:tabular-nums;font-weight:600}
+.edit.tx-editor .fcard .nlw.s{border-top:1px solid var(--line);margin-top:10px;padding:0}
+.edit.tx-editor .fcard .nlw.s textarea.ed{resize:none;padding:10px 40px 8px 0;line-height:1.5;min-height:42px}
+.edit.tx-editor .fcard .nlw.s .nlb{right:0}
+@container (max-width:400px){
+  .tx-editor .tx-pair{grid-template-columns:minmax(0,1fr);gap:8px}
+  .tx-editor .tx-pair label+label{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
+}
 .ghim-b{display:inline-flex;align-items:center;vertical-align:-2px;margin-right:5px;color:var(--c-amber)}
 .ghim-b svg{width:13px;height:13px;fill:currentColor}
 .dgrp.ghim-hd{display:flex;align-items:center;gap:6px;color:var(--c-amber)}
@@ -13944,11 +13969,11 @@ function amtStr(n){if(n<1000)return n+"d";if(n%1e6===0)return n/1e6+"tr";if(n%10
 function editForm(x){
   var tx=x.fin&&x.k==="tx",debt=x.fin&&x.k==="debt",tools="",h='<div class="edit'+(tx?' tx-editor':'')+'">';
   var ec=x.fin?x.cat:(editCat||x.cat),food=!x.fin&&(tagHas(ec,"l")||x.area||x.link||MAPRE.test(x.text||""));var hasLoc=!!((editLink||"").trim()||(editAddr||"").trim());
-  h+='<div class="fcard">';if(x.source==="mb")h+='<label>Tên giao dịch<input class="ed" data-ef="1" data-mbname="1" type="text" value="'+esc(editVal)+'" autocomplete="off"></label><label>Số tiền (đ)<input class="ed" data-mbamount="1" inputmode="numeric" value="'+esc(mbAmount)+'"></label>';
+  h+='<div class="fcard">';if(x.source==="mb")h+='<div class="tx-pair"><label>Tên giao dịch<input class="ed" data-ef="1" data-mbname="1" type="text" value="'+esc(editVal)+'" autocomplete="off"></label><label>Số tiền (đ)<input class="ed" data-mbamount="1" inputmode="numeric" value="'+esc(mbAmount)+'"></label></div>';
   else if(x.fin)h+='<input class="ed" data-ef="1" type="text" autocomplete="off" enterkeyhint="done" aria-label="Sửa" value="'+esc(editVal)+'">';
   if(!x.fin)h+='<div class="nlw"><textarea class="ed" data-ef="1" rows="3" aria-label="Sửa ghi chú">'+esc(editVal)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>';
   if(tx&&!x.mbCard)h+=mbEditHint(x);
-  var noteH='<div class="nlw s" style="margin-top:8px"><textarea class="ed" data-enote="1" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú thêm" placeholder="Ghi chú thêm (không bắt buộc)" >'+esc(editNote)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>',camH=camBtn("edit"),thumbH='<div class="thumbs" id="ph-ed">'+pendStrip(editImgs,"edit")+'</div>';
+  var noteH='<div class="nlw s" style="margin-top:8px"><textarea class="ed" data-enote="1" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú thêm" placeholder="'+(tx?"Thêm ghi chú":"Ghi chú thêm (không bắt buộc)")+'" >'+esc(editNote)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>',camH=camBtn("edit"),thumbH='<div class="thumbs" id="ph-ed">'+pendStrip(editImgs,"edit")+'</div>';
   if(food){var lkOpen=editLkFor===x.id||!!(editLink||"").trim()||editBr.length>0,pinBtn='<button type="button" class="chip lkpin" data-lkopen="1" aria-label="Thêm link vị trí" title="Thêm link vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>';tools=(lkOpen?'<button type="button" class="chip" data-bradd="1">＋ Chi nhánh</button>':pinBtn)+camH;h+=noteH+(lkOpen?'<div class="lkw"><button type="button" class="lkgps" data-brgps="1" aria-label="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'" title="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M12 13v9"/></svg></button><input class="ed" data-elink="1" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Link vị trí" placeholder="Link vị trí (Google Maps), có thể để trống" value="'+esc(editLink)+'"></div>':'')+(lkOpen?'<div class="lkw"><span class="lkgps" aria-hidden="true" style="pointer-events:none;color:var(--muted)">'+IC_TEL+'</span><input class="ed" data-etel="1" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" aria-label="Hotline" placeholder="Hotline (tự lấy theo bản đồ, có thể sửa)" value="'+esc(editTel)+'"></div>':'')+'</div>'+brEditor()+thumbH}
   else{tools=camH;h+=noteH+'</div>'+thumbH}
   if(debt)h+='<div class="meta" style="gap:6px">Lãi suất <input class="ed" data-erate="1" type="text" inputmode="text" autocomplete="off" placeholder="0" aria-label="Lãi suất" value="'+esc(editRate)+'" style="width:70px;text-align:right"> % <select class="ed" data-eper="1" aria-label="Kỳ tính lãi" style="width:auto"><option value="m"'+(editPer==="m"?" selected":"")+'>/ tháng</option><option value="y"'+(editPer==="y"?" selected":"")+'>/ năm</option></select></div><div class="meta" style="gap:6px">Hạn trả <input type="date" class="date" data-eddy="1" value="'+esc(editDueDay)+'" aria-label="Hạn trả nợ"></div>';
