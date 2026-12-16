@@ -13268,16 +13268,10 @@ function mbPanel(){
 }
 function mbEditHint(x){
   if(x.source!=="mb")return "";
-  var ek=mbEligible(x),nk=!!mbNameKey(x);
-  if(!ek&&!nk)return "";
-  var mode=mbMode(x);
-  function opt(v,t){return '<label style="display:flex;align-items:center;gap:8px"><input type="radio" name="mbremember" style="width:18px;height:18px" data-mbremember="'+v+'" '+(mode===v?'checked':'')+'>'+t+'</label>'}
-  return (x.mbAI&&!x.mbManual&&!x.mbAuto?'<div class="hint">Gemini · '+esc(catName(x))+'</div>':'')+
-    (nk?opt("name","Nhớ tên cho mọi lần chuyển đến "+esc(mbName(x))):'')+
-    (ek&&!nk?opt("key","Nhớ tên khi chuyển "+money(x.amt)+" đến •••• "+esc(String(x.mb.tail))):'')+
-    opt("off","Không nhớ");
+  if(!mbEligible(x)&&!mbNameKey(x))return "";
+  /* Đổi tên là tự nhớ theo người nhận (mọi số tiền), không hỏi. */
+  return x.mbAI&&!x.mbManual&&!x.mbAuto?'<div class="hint">Gemini · '+esc(catName(x))+'</div>':'';
 }
-document.addEventListener("change",function(e){if(e.target.dataset.mbremember)mbRemember=e.target.dataset.mbremember});
 function balance(month){
   var current=today(),key=month||current.slice(0,7);
   var through=key===current.slice(0,7)?current:key+"-31";
