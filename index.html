@@ -12656,7 +12656,7 @@ function searchExtras(){
   if(!xr)return;
   if(!q||filter!=="all"){xr.innerHTML="";return}
   function has(s){return sfold(s).indexOf(q)>-1}
-  var txs=fins().filter(function(x){return(x.k==="tx"||x.k==="debt")&&has((x.desc||"")+" "+mbName(x)+" "+(x.note||"")+" "+(x.k==="tx"?catName(x):""))}).sort(function(a,b){return(b.ts||0)-(a.ts||0)});
+  var txs=fins().filter(function(x){return(x.k==="tx"||x.k==="debt")&&has(mbTitle(x)+" "+mbNote(x)+" "+(x.k==="tx"?catName(x):""))}).sort(function(a,b){return(b.ts||0)-(a.ts||0)});
   var pls=plList().filter(function(p){return has((p.name||"")+" "+(p.note||"")+" "+(p.items||[]).map(function(it){return it.t+" "+(it.note||"")}).join(" ")+" "+(p.acts||[]).map(function(a){return a.t+" "+(a.note||"")}).join(" "))});
   var h="";
   if(txs.length){
@@ -13144,16 +13144,32 @@ function mbRenamed(x){
   if(x.mb&&typeof x.mb.original==="string")return d!==x.mb.original.trim();
   return !/^MB\s*·\s*/.test(d);
 }
+function hasOwner(value){
+  // So khớp từng nhóm 10 chữ cái, không ghi tên chủ tài khoản vào mã công khai.
+  const text=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z]/g,'');
+  let key=0;
+  for(let i=0;i<text.length;i++){
+    key=(key%7625597484987)*27+text.charCodeAt(i)-96;
+    if(key===34754785851306)return true;
+  }
+  return false;
+}
+function mbTransfer(x){return x.source==="mb"&&!x.mbCard&&x.k==="tx"}
+function mbDefaultTitle(x){return mbTransfer(x)&&!mbRenamed(x)}
 function mbTitle(x){
-  var n=mbName(x);
-  if(!n)return x.desc||"";
-  return mbRenamed(x)?x.desc:n;
+  return mbDefaultTitle(x)?"Chuyển khoản MB":x.desc||"";
 }
 function mbNote(x){
-  var note=(x.note||"").trim(),n=mbRenamed(x)?mbName(x):"";
-  if(!n)return note;
-  if(!note)return n;
-  return norm(note).indexOf(norm(n).trim())>-1?note:n+"\n"+note;
+  var note=(x.note||"").trim();
+  if(!mbTransfer(x)||x.mbNoteEdited)return note;
+  var original=x.mb&&x.mb.original||(!mbRenamed(x)?x.desc:"");
+  var memo=String(original||"").replace(/^MB\s*·\s*/i,"").trim();
+  if(memo==="Chuyển tiền"||hasOwner(memo))memo="";
+  var lines=note?note.split("\n"):[];
+  [memo,mbName(x)].forEach(function(value){
+    if(value&&!lines.some(function(line){return sfold(line.trim())===sfold(value)}))lines.unshift(value);
+  });
+  return lines.join("\n");
 }
 function mbAIKey(){
   try{var k=JSON.parse(localStorage.getItem("ne_gym_key")||'""');return typeof k==="string"&&k&&!/^sk-ant-/.test(k)?k:""}catch(e){return ""}
@@ -13230,8 +13246,8 @@ function mbPanel(){
 }
 function mbEditHint(x){
   if(x.source!=="mb")return "";
-  if(!mbEligible(x))return '<p class="hint">'+(mbName(x)?'Người nhận · '+esc(mbName(x))+'<br>Chưa có số tài khoản để nhớ tên.':'Chưa đọc được người nhận. Cập nhật script Gmail MB và chạy batMB.')+'</p>';
-  return '<div class="hint" style="margin:8px 0;overflow-wrap:anywhere">' +(mbName(x)?'Người nhận · '+esc(mbName(x))+'<br>':'')+(x.mbAI&&!x.mbManual&&!x.mbAuto?'Gemini · '+esc(catName(x))+'<br>':'')+'Mail gốc · '+esc(x.mb.original)+'</div><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:18px;height:18px" data-mbremember="1" '+(mbRemember?'checked':'')+'>Nhớ tên khi chuyển '+money(x.amt)+' đến •••• '+esc(String(x.mb.tail))+'</label>';
+  if(!mbEligible(x))return "";
+  return (x.mbAI&&!x.mbManual&&!x.mbAuto?'<div class="hint">Gemini · '+esc(catName(x))+'</div>':'')+'<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:18px;height:18px" data-mbremember="1" '+(mbRemember?'checked':'')+'>Nhớ tên khi chuyển '+money(x.amt)+' đến •••• '+esc(String(x.mb.tail))+'</label>';
 }
 document.addEventListener("change",function(e){if(e.target.dataset.mbremember)mbRemember=e.target.checked});
 function balance(month){
@@ -13480,7 +13496,7 @@ var tagMode=false,tagFocus="",tagOpen={};try{tagMode=localStorage.getItem("ghich
 /* Chế độ xếp theo tag: các khoản cùng tên trong một tag gộp thành 1 dòng (tổng tiền, ×số lần); bấm dòng gộp để xem từng khoản */
 function tagRowsHtml(gk,arr){
   var bk={},bo=[];
-  arr.forEach(function(y){var nd=norm(mbTitle(y)).replace(/\s+/g," ").trim(),k=nd||("#"+y.id);if(!bk[k]){bk[k]=[];bo.push(k)}bk[k].push(y)});
+  arr.forEach(function(y){var nd=mbDefaultTitle(y)?"":norm(mbTitle(y)).replace(/\s+/g," ").trim(),k=nd||("#"+y.id);if(!bk[k]){bk[k]=[];bo.push(k)}bk[k].push(y)});
   function dl(y){var d2=y.day.split("-");return(+d2[2])+"/"+(+d2[1])}
   return bo.map(function(k){
     var g=bk[k];
@@ -13973,7 +13989,7 @@ function editForm(x){
   else if(x.fin)h+='<input class="ed" data-ef="1" type="text" autocomplete="off" enterkeyhint="done" aria-label="Sửa" value="'+esc(editVal)+'">';
   if(!x.fin)h+='<div class="nlw"><textarea class="ed" data-ef="1" rows="3" aria-label="Sửa ghi chú">'+esc(editVal)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>';
   if(tx&&!x.mbCard)h+=mbEditHint(x);
-  var noteH='<div class="nlw s" style="margin-top:8px"><textarea class="ed" data-enote="1" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú thêm" placeholder="'+(tx?"Thêm ghi chú":"Ghi chú thêm (không bắt buộc)")+'" >'+esc(editNote)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>',camH=camBtn("edit"),thumbH='<div class="thumbs" id="ph-ed">'+pendStrip(editImgs,"edit")+'</div>';
+  var noteH='<div class="nlw s" style="margin-top:8px"><textarea class="ed" data-enote="1" rows="'+(mbTransfer(x)?Math.min(5,editNote.split("\n").length):1)+'" maxlength="'+(mbTransfer(x)?600:200)+'" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú thêm" placeholder="'+(tx?"Thêm ghi chú":"Ghi chú thêm (không bắt buộc)")+'" >'+esc(editNote)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>',camH=camBtn("edit"),thumbH='<div class="thumbs" id="ph-ed">'+pendStrip(editImgs,"edit")+'</div>';
   if(food){var lkOpen=editLkFor===x.id||!!(editLink||"").trim()||editBr.length>0,pinBtn='<button type="button" class="chip lkpin" data-lkopen="1" aria-label="Thêm link vị trí" title="Thêm link vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>';tools=(lkOpen?'<button type="button" class="chip" data-bradd="1">＋ Chi nhánh</button>':pinBtn)+camH;h+=noteH+(lkOpen?'<div class="lkw"><button type="button" class="lkgps" data-brgps="1" aria-label="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'" title="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M12 13v9"/></svg></button><input class="ed" data-elink="1" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Link vị trí" placeholder="Link vị trí (Google Maps), có thể để trống" value="'+esc(editLink)+'"></div>':'')+(lkOpen?'<div class="lkw"><span class="lkgps" aria-hidden="true" style="pointer-events:none;color:var(--muted)">'+IC_TEL+'</span><input class="ed" data-etel="1" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" aria-label="Hotline" placeholder="Hotline (tự lấy theo bản đồ, có thể sửa)" value="'+esc(editTel)+'"></div>':'')+'</div>'+brEditor()+thumbH}
   else{tools=camH;h+=noteH+'</div>'+thumbH}
   if(debt)h+='<div class="meta" style="gap:6px">Lãi suất <input class="ed" data-erate="1" type="text" inputmode="text" autocomplete="off" placeholder="0" aria-label="Lãi suất" value="'+esc(editRate)+'" style="width:70px;text-align:right"> % <select class="ed" data-eper="1" aria-label="Kỳ tính lãi" style="width:auto"><option value="m"'+(editPer==="m"?" selected":"")+'>/ tháng</option><option value="y"'+(editPer==="y"?" selected":"")+'>/ năm</option></select></div><div class="meta" style="gap:6px">Hạn trả <input type="date" class="date" data-eddy="1" value="'+esc(editDueDay)+'" aria-label="Hạn trả nợ"></div>';
@@ -14007,7 +14023,7 @@ function startEdit0(id){
   mbRemember=true;
   var x=findFin(id);if(!x||x.del)return;
   editDebt=String(x.debtId||"");mbAmount=(x.t==="in"?"+":"")+String(x.amt||"");
-  editing=x.id;editScore=x.score>0?x.score:0;editLkFor=null;swipedId=null;editErr="";openId=null;openTx=null;editDay=x.day||today();editDue=x.due||"";editDir=x.dir||"";editRate=x.rate>0?String(x.rate).replace(".",","):"";editPer=x.per==="y"?"y":"m";editDueDay=x.dueDay||"";editLink=x.link||"";editAddr=x.addr||"";editTel=x.tel?telFmt(x.tel):"";editBr=JSON.parse(JSON.stringify(x.br||[]));brMsg="";editNote=x.note||"";editImgs=(x.img||[]).slice();editCat=x.fin?"":x.cat;editFcat=x.fin?x.cat:"";prepEdit();
+  editing=x.id;editScore=x.score>0?x.score:0;editLkFor=null;swipedId=null;editErr="";openId=null;openTx=null;editDay=x.day||today();editDue=x.due||"";editDir=x.dir||"";editRate=x.rate>0?String(x.rate).replace(".",","):"";editPer=x.per==="y"?"y":"m";editDueDay=x.dueDay||"";editLink=x.link||"";editAddr=x.addr||"";editTel=x.tel?telFmt(x.tel):"";editBr=JSON.parse(JSON.stringify(x.br||[]));brMsg="";editNote=mbNote(x);editImgs=(x.img||[]).slice();editCat=x.fin?"":x.cat;editFcat=x.fin?x.cat:"";prepEdit();
   if(!x.fin)editVal=String(x.text!=null?x.text:"");
   else if(x.source==="mb")editVal=mbTitle(x);
   else if(x.k==="tx")editVal=(x.t==="in"?"+":"")+amtStr(x.amt)+(x.desc?" "+x.desc:"");
@@ -14052,7 +14068,8 @@ function saveEdit0(id){
       }
       if(!same&&(target||x.debtId))setDebtBill(x,target,target&&debtCover(target,{amt:r.amt,ts:x.ts}));
       var wasMB=mbEligible(x),oldName=x.desc,oldCat=x.cat,wasRenamed=mbRenamed(x),oldTitle=mbTitle(x);
-      if(!wasRenamed&&mbName(x)&&r.desc===oldTitle)r.desc=oldName;
+      if(!wasRenamed&&mbTransfer(x)&&r.desc===oldTitle)r.desc=oldName;
+      if(mbTransfer(x)&&!x.mb&&!wasRenamed&&r.desc!==oldName)x.mb={original:oldName,amt:x.amt,cat:x.cat};
       var inc=r.inc,chg=r.desc!==(x.desc||"")||(inc?"in":"out")!==x.t;
       x.t=inc?"in":"out";x.amt=r.amt;x.desc=r.desc;x.day=day;
       if(editFcat&&editFcat!==x.cat&&(inc?INC:OUT).some(function(c){return c.k===editFcat}))x.cat=editFcat;else if(chg)x.cat=guessCat(r.desc,inc);
@@ -14072,7 +14089,8 @@ function saveEdit0(id){
       x.paid=Math.min(x.paid||0,debtTot(x));debtSettle(x);
     }
   }
-  x.note=(editNote||"").trim().slice(0,200);if(!x.note)delete x.note;if(editImgs.length)x.img=editImgs.slice();else delete x.img;
+  if(mbTransfer(x)&&(editNote||"").trim()!==mbNote(x))x.mbNoteEdited=true;
+  x.note=(editNote||"").trim().slice(0,mbTransfer(x)?600:200);if(!x.note)delete x.note;if(editImgs.length)x.img=editImgs.slice();else delete x.img;
   x.upd=Date.now();editing=null;save();sync();endEditAnim(render);
 }
 /* ĐỊA CHỈ WORKER CLOUDFLARE: dùng chung cho đổi link rút gọn (GET ?u=) và quét chữ trong ảnh (POST). Nếu sai địa chỉ thì sửa ở đây. */

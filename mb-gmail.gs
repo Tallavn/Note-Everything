@@ -27,6 +27,17 @@ const MB = (() => {
     return {recipient:number,recipientName:name};
   }
 
+  function hasOwner(value){
+    // So khớp từng nhóm 10 chữ cái, không ghi tên chủ tài khoản vào mã công khai.
+    const text=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z]/g,'');
+    let key=0;
+    for(let i=0;i<text.length;i++){
+      key=(key%7625597484987)*27+text.charCodeAt(i)-96;
+      if(key===34754785851306)return true;
+    }
+    return false;
+  }
+
   const parseMB = (html, account, card) => {
     const text = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
       .replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;|&#xa0;/gi,' ')
@@ -55,8 +66,9 @@ const MB = (() => {
     const day=m[3]+'-'+m[2]+'-'+m[1], local=day+'T'+m[4];
     const ts=Date.parse(local+'+07:00');
     if(!Number.isFinite(ts)||new Date(ts+25200000).toISOString().slice(0,19)!==local)return;
-    const memo=get(/Nội dung chuyển tiền\s*:?\s*(.*?)\s*Cách thức lệnh/i)
-      .replace(/\d{7,}/g,'…').replace(/[<>]/g,'').slice(0,120);
+    const rawMemo=get(/Nội dung chuyển tiền\s*:?\s*(.*?)\s*Cách thức lệnh/i)
+      .replace(/\d{7,}/g,'…').replace(/[<>]/g,'').trim();
+    const memo=hasOwner(rawMemo)?'':rawMemo.slice(0,120);
     const {recipient,recipientName}=beneficiary(text);
     return {ref,ts,day,amt,memo,recipient,recipientName};
   }
@@ -99,6 +111,10 @@ const MB = (() => {
     const desc='MB · '+(tx.memo||'Chuyển tiền');
     const row={id,fin:1,k:'tx',t:tx.incoming?'in':'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:tx.incoming?'thukhac':guessCat(tx.memo,false),source:'mb'};
     if(tx.card)row.mbCard=true;
+    else{
+      const parts=[tx.recipientName,tx.memo].filter(Boolean);
+      if(parts.length)row.note=Array.from(new Set(parts)).join('\n');
+    }
     const meta=mbRecipient(tx,code);
     if(meta)row.mb=meta;
     if(tx.recipientName)row.mbName=tx.recipientName;
