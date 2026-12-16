@@ -13099,19 +13099,38 @@ function debtDays(x){if(!x.dueDay||debtRem(x)<=0)return null;return Math.round((
 function debtDueList(){return fins().filter(function(x){if(x.k!=="debt")return false;var d=debtDays(x);return d!==null&&d<=DEBT_SOON})}
 function debtSettle(x){if(x.rate>0){if(debtPaid(x)>=debtTot(x)){if(!x.end)x.end=today()}else delete x.end}else delete x.end}
 function rateTxt(x){return String(x.rate).replace(".",",")+"%/"+(x.per==="y"?"năm":"tháng")}
-var mbAmount="",mbRemember=true,mbExpanded=false;
+var mbAmount="",mbRemember="name",mbExpanded=false;
 function mbEligible(x){
   return x.source==="mb"&&x.mb&&x.mb.amt===x.amt&&x.t==="out"&&Number.isSafeInteger(x.mb.key)&&x.mb.key>=5000000000000000&&x.mb.key<5300000000000000;
+}
+/* Nhớ theo tên người nhận (mọi số tiền): dùng khi mail che số tài khoản (vd PMC261XXXXXXXXX0057) nên không có mb.key. */
+function mbNameKey(x){
+  if(x.source!=="mb"||x.mbCard||x.k!=="tx"||x.t!=="out"||!x.mb)return "";
+  return sfold(mbName(x)).replace(/[^a-z0-9]+/g," ").trim();
+}
+function mbNameId(n){
+  var a=2166136261,b=5381;
+  for(var i=0;i<n.length;i++){var c=n.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)^c)>>>0}
+  return 5300000000000000+(a>>>8)*16777216+(b>>>8);
+}
+function mbMode(x){
+  var ek=mbEligible(x),nk=!!mbNameKey(x);
+  if(mbRemember==="name")return nk?"name":ek?"key":"";
+  if(mbRemember==="key")return ek?"key":nk?"name":"";
+  return "";
 }
 function mbRules(){
   return notes.filter(function(x){return x.fin&&x.k==="mbRule"&&!x.del});
 }
 function applyMBRules(){
-  var rules={};
-  mbRules().forEach(function(r){rules[r.id]=r});
+  var byKey={},byName={};
+  mbRules().forEach(function(r){if(r.by==="name"){if(r.name)byName[r.name]=r}else byKey[r.id]=r});
   notes.forEach(function(x){
-    if(x.del||!mbEligible(x)||x.mbManual)return;
-    var r=rules[x.mb.key];
+    if(x.del||x.mbManual)return;
+    var ek=mbEligible(x),nk=mbNameKey(x);
+    if(!ek&&!nk)return;
+    var r=nk&&byName[nk];
+    if(!(r&&x.ts>=r.since))r=ek&&byKey[x.mb.key];
     if(r&&x.ts>=r.since){
       x.desc=r.label;x.cat=r.cat;x.mbAuto=true;
     }else if(x.mbAuto){
@@ -13119,12 +13138,15 @@ function applyMBRules(){
     }
   });
 }
-function learnMB(x){
-  var m=x.mb,r=findFin(m.key);
+function learnMB(x,by){
+  var m=x.mb,nk=by==="name"?mbNameKey(x):"";
+  if(by==="name"&&!nk)return;
+  var id=by==="name"?mbNameId(nk):m.key,r=findFin(id);
   if(r&&r.k!=="mbRule")return;
-  if(!r){r={id:m.key,k:"mbRule",fin:1,ts:Date.now(),since:x.ts};notes.push(r)}
+  if(!r){r={id:id,k:"mbRule",fin:1,ts:Date.now(),since:x.ts};notes.push(r)}
   r.since=r.del?x.ts:Math.min(r.since,x.ts);
-  r.del=false;r.label=x.desc;r.cat=x.cat;r.amt=x.amt;r.tail=m.tail;r.upd=Date.now();
+  r.del=false;r.label=x.desc;r.cat=x.cat;r.upd=Date.now();
+  if(by==="name"){r.by="name";r.name=nk;r.who=mbName(x)}else{r.amt=x.amt;r.tail=m.tail}
   delete x.mbManual;
   applyMBRules();
 }
@@ -13231,25 +13253,31 @@ async function mbClassify(){
   }
 }
 function mbPanel(){
-  var rows=mbRules().sort(function(a,b){return a.label.localeCompare(b.label,"vi")||a.amt-b.amt});
+  var rows=mbRules().sort(function(a,b){return a.label.localeCompare(b.label,"vi")||(a.amt||0)-(b.amt||0)});
   var h='<button type="button" class="lnk" data-mbpanel="1" aria-expanded="'+mbExpanded+'">Tên tự động MB ('+rows.length+')</button>';
   if(!mbExpanded)return h;
   h+='<div style="flex-basis:100%;overflow-wrap:anywhere">';
-  if(!rows.length)h+='<p class="hint">Sửa tên khoản chi MB để ghi nhớ theo tài khoản nhận và số tiền.</p>';
+  if(!rows.length)h+='<p class="hint">Sửa tên khoản chi MB để ghi nhớ theo người nhận (mọi số tiền).</p>';
   var last="";
   rows.forEach(function(r){
     if(last!==r.label)h+='<div style="margin-top:10px"><b>'+esc(r.label)+'</b></div>';
     last=r.label;
-    h+='<div style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>•••• '+esc(String(r.tail))+' · '+money(r.amt)+'</span><button type="button" class="lnk" data-mbforget="'+r.id+'">Gỡ và hoàn tác</button></div>';
+    h+='<div style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>'+(r.by==="name"?esc(r.who||r.name)+' · mọi số tiền':'•••• '+esc(String(r.tail))+' · '+money(r.amt))+'</span><button type="button" class="lnk" data-mbforget="'+r.id+'">Gỡ và hoàn tác</button></div>';
   });
   return h+'</div>';
 }
 function mbEditHint(x){
   if(x.source!=="mb")return "";
-  if(!mbEligible(x))return "";
-  return (x.mbAI&&!x.mbManual&&!x.mbAuto?'<div class="hint">Gemini · '+esc(catName(x))+'</div>':'')+'<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:18px;height:18px" data-mbremember="1" '+(mbRemember?'checked':'')+'>Nhớ tên khi chuyển '+money(x.amt)+' đến •••• '+esc(String(x.mb.tail))+'</label>';
+  var ek=mbEligible(x),nk=!!mbNameKey(x);
+  if(!ek&&!nk)return "";
+  var mode=mbMode(x);
+  function opt(v,t){return '<label style="display:flex;align-items:center;gap:8px"><input type="radio" name="mbremember" style="width:18px;height:18px" data-mbremember="'+v+'" '+(mode===v?'checked':'')+'>'+t+'</label>'}
+  return (x.mbAI&&!x.mbManual&&!x.mbAuto?'<div class="hint">Gemini · '+esc(catName(x))+'</div>':'')+
+    (nk?opt("name","Nhớ tên cho mọi lần chuyển đến "+esc(mbName(x))):'')+
+    (ek&&!nk?opt("key","Nhớ tên khi chuyển "+money(x.amt)+" đến •••• "+esc(String(x.mb.tail))):'')+
+    opt("off","Không nhớ");
 }
-document.addEventListener("change",function(e){if(e.target.dataset.mbremember)mbRemember=e.target.checked});
+document.addEventListener("change",function(e){if(e.target.dataset.mbremember)mbRemember=e.target.dataset.mbremember});
 function balance(month){
   var current=today(),key=month||current.slice(0,7);
   var through=key===current.slice(0,7)?current:key+"-31";
@@ -14020,7 +14048,7 @@ function startEdit(id){
   if(_why){try{toast("Không mở được Sửa: "+_why)}catch(_){}}
 }
 function startEdit0(id){
-  mbRemember=true;
+  mbRemember="name";
   var x=findFin(id);if(!x||x.del)return;
   editDebt=String(x.debtId||"");mbAmount=(x.t==="in"?"+":"")+String(x.amt||"");
   editing=x.id;editScore=x.score>0?x.score:0;editLkFor=null;swipedId=null;editErr="";openId=null;openTx=null;editDay=x.day||today();editDue=x.due||"";editDir=x.dir||"";editRate=x.rate>0?String(x.rate).replace(".",","):"";editPer=x.per==="y"?"y":"m";editDueDay=x.dueDay||"";editLink=x.link||"";editAddr=x.addr||"";editTel=x.tel?telFmt(x.tel):"";editBr=JSON.parse(JSON.stringify(x.br||[]));brMsg="";editNote=mbNote(x);editImgs=(x.img||[]).slice();editCat=x.fin?"":x.cat;editFcat=x.fin?x.cat:"";prepEdit();
@@ -14067,7 +14095,7 @@ function saveEdit0(id){
         editErr="Kiểm tra chiều tiền và số dư nợ. Gỡ liên kết trước khi đổi số tiền.";render();return
       }
       if(!same&&(target||x.debtId))setDebtBill(x,target,target&&debtCover(target,{amt:r.amt,ts:x.ts}));
-      var wasMB=mbEligible(x),oldName=x.desc,oldCat=x.cat,wasRenamed=mbRenamed(x),oldTitle=mbTitle(x);
+      var wasMB=mbEligible(x)||!!mbNameKey(x),oldName=x.desc,oldCat=x.cat,wasRenamed=mbRenamed(x),oldTitle=mbTitle(x);
       if(!wasRenamed&&mbTransfer(x)&&r.desc===oldTitle)r.desc=oldName;
       if(mbTransfer(x)&&!x.mb&&!wasRenamed&&r.desc!==oldName)x.mb={original:oldName,amt:x.amt,cat:x.cat};
       var inc=r.inc,chg=r.desc!==(x.desc||"")||(inc?"in":"out")!==x.t;
@@ -14075,8 +14103,9 @@ function saveEdit0(id){
       if(editFcat&&editFcat!==x.cat&&(inc?INC:OUT).some(function(c){return c.k===editFcat}))x.cat=editFcat;else if(chg)x.cat=guessCat(r.desc,inc);
       if(!x.desc)x.desc=catName(x);
       if(!wasMB&&mbName(x)&&(oldName!==x.desc||oldCat!==x.cat))x.mbManual=true;
-      if(wasMB&&(oldName!==x.desc||oldCat!==x.cat||!mbEligible(x))){
-        if(mbRemember&&mbEligible(x)&&r.desc&&oldName!==x.desc&&x.desc!==x.mb.original)learnMB(x);
+      if(wasMB&&(oldName!==x.desc||oldCat!==x.cat||(!mbEligible(x)&&!mbNameKey(x)))){
+        var how=mbMode(x);
+        if(how&&r.desc&&oldName!==x.desc&&x.desc!==x.mb.original)learnMB(x,how);
         else{x.mbManual=true;delete x.mbAuto}
       }
       var dd=day.split("-");ym={y:+dd[0],m:+dd[1]};fcat="";
@@ -14239,7 +14268,7 @@ document.addEventListener("click",function(e){
   if(d.mbpanel){mbExpanded=!mbExpanded;renderFin();return}
   if(d.mbforget){
     var rule=findFin(d.mbforget);
-    if(rule&&rule.k==="mbRule"&&!rule.del)dlgYes({title:"Gỡ tên tự động?",msg:"Khôi phục nội dung mail cho các khoản "+money(rule.amt)+" đến •••• "+rule.tail+" đã gán tên này. Giữ nguyên các lần sửa riêng.",ok:"Gỡ và hoàn tác"},function(){forgetMB(rule)});
+    if(rule&&rule.k==="mbRule"&&!rule.del)dlgYes({title:"Gỡ tên tự động?",msg:"Khôi phục nội dung mail cho các khoản "+(rule.by==="name"?"chuyển đến "+(rule.who||rule.name):money(rule.amt)+" đến •••• "+rule.tail)+" đã gán tên này. Giữ nguyên các lần sửa riêng.",ok:"Gỡ và hoàn tác"},function(){forgetMB(rule)});
     return;
   }
   if(d.walletedit){editWallet(d.walletedit);return}
