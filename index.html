@@ -13504,7 +13504,7 @@ function tagRowsHtml(gk,arr){
     var sm=0,key=gk+"|"+k,i;g.forEach(function(y){sm+=y.amt});
     var open=!!tagOpen[key]||g.some(function(y){return isEd(y)||swipedId==y.id}),
         lo=g[g.length-1],hi=g[0],rg=lo.day===hi.day?dl(hi):dl(lo)+" – "+dl(hi),x0=g[0];
-    var h='<div class="tmg" data-tmg="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><div><div class="tdesc"><span class="tmgc0">'+(open?"▾":"▸")+'</span>'+esc(mbTitle(x0))+'<span class="hint" style="margin:0 0 0 8px;font-weight:400">×'+g.length+' · '+rg+'</span></div></div><div class="tamt '+(x0.t==="in"?"good":"bad")+'">'+(x0.t==="in"?"+":"")+money(sm)+'</div></div>';
+    var h='<div class="tmg" data-tmg="'+esc(key)+'" role="button" tabindex="0" aria-expanded="'+open+'"><div><div class="tdesc"><span class="tmgc0">'+(open?"▾":"▸")+'</span><span class="hint" style="margin:0 8px 0 0;font-weight:400;white-space:nowrap">'+rg+'</span>'+esc(mbTitle(x0))+'<span class="hint" style="margin:0 0 0 8px;font-weight:400">×'+g.length+'</span></div></div><div class="tamt '+(x0.t==="in"?"good":"bad")+'">'+(x0.t==="in"?"+":"")+money(sm)+'</div></div>';
     if(open)h+='<div class="tmgc">'+g.map(function(y){return txRowHtml(y,dl(y))}).join("")+'</div>';
     return h})
   .join("")}
