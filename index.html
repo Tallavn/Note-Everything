@@ -13165,10 +13165,10 @@ function mbNote(x){
   var original=x.mb&&x.mb.original||(!mbRenamed(x)?x.desc:"");
   var memo=String(original||"").replace(/^MB\s*·\s*/i,"").trim();
   if(memo==="Chuyển tiền"||hasOwner(memo))memo="";
-  var lines=note?note.split("\n"):[];
-  [memo,mbName(x)].forEach(function(value){
-    if(value&&!lines.some(function(line){return sfold(line.trim())===sfold(value)}))lines.unshift(value);
-  });
+  var lines=note?note.split(/\r?\n/):[],recipient=mbName(x);
+  // Bản cũ tự chèn người nhận ở dòng đầu. Giữ nguyên nội dung chuyển khoản và ghi chú sửa tay.
+  if(recipient&&lines[0]===recipient&&recipient!==memo)lines.shift();
+  if(memo&&!lines.some(function(line){return sfold(line.trim())===sfold(memo)}))lines.unshift(memo);
   return lines.join("\n");
 }
 function mbAIKey(){

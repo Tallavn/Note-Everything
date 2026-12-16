@@ -127,10 +127,7 @@ const MB = (() =&gt; {
     const desc='MB · '+(tx.memo||'Chuyển tiền');
     const row={id,fin:1,k:'tx',t:tx.incoming?'in':'out',amt:tx.amt,day:tx.day,ts:tx.ts,upd:Date.now(),desc,cat:tx.incoming?'thukhac':guessCat(tx.memo,false),source:'mb'};
     if(tx.card)row.mbCard=true;
-    else{
-      const parts=[tx.recipientName,tx.memo].filter(Boolean);
-      if(parts.length)row.note=Array.from(new Set(parts)).join('\n');
-    }
+    else if(tx.memo)row.note=tx.memo;
     const meta=mbRecipient(tx,code);
     if(meta)row.mb=meta;
     if(tx.recipientName)row.mbName=tx.recipientName;
