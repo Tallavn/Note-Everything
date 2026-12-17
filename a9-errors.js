@@ -103,7 +103,6 @@
       dot = document.createElement("span");
       dot.className = "a9e-dot";
       dot.setAttribute("aria-hidden", "true");
-      if (getComputedStyle(driveBtn).position === "static") driveBtn.style.position = "relative";
       driveBtn.append(dot);
     }
     dot.textContent = String(items.length);
