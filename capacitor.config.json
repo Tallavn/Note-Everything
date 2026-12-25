@@ -1,0 +1,11 @@
+{
+  "appId": "com.tallavn.noteeverything",
+  "appName": "NoteEverything",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

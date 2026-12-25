@@ -14333,7 +14333,7 @@ document.getElementById("fin-in").addEventListener("keydown",function(e){if(e.ke
 document.getElementById("fin-note").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();addFin()}});
 document.getElementById("fin-date").value=today();
 defMsg();
-if("serviceWorker" in navigator)window.addEventListener("load",function(){
+if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&"serviceWorker" in navigator)window.addEventListener("load",function(){
   var had=!!navigator.serviceWorker.controller,rl=false;
   navigator.serviceWorker.register("sw.js").then(function(r){try{r.update()}catch(e){}}).catch(function(){});
   navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||rl)return;rl=true;location.reload()})});

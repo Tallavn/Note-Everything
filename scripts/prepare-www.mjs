@@ -1,0 +1,31 @@
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = process.cwd();
+const webDir = resolve(root, "www");
+
+const runtimeFiles = [
+  "index.html",
+  "drive-photos.html",
+  "mb-gmail.html",
+  "tasker-a9.js",
+  "a9-errors.js",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "apple-touch-icon.png",
+];
+
+rmSync(webDir, { recursive: true, force: true });
+mkdirSync(webDir, { recursive: true });
+
+for (const file of runtimeFiles) {
+  const src = resolve(root, file);
+  if (!existsSync(src)) {
+    throw new Error(`Missing required runtime file: ${file}`);
+  }
+  cpSync(src, resolve(webDir, file));
+}
+
+console.log(`Prepared ${runtimeFiles.length} runtime files in ${webDir}`);
