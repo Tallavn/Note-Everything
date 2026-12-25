@@ -18449,6 +18449,355 @@ window.addEventListener("click",function(e){
 },true);
 </script>
 <script src="./a9-errors.js?v=20261216" defer></script>
+<style id="ne-mobile-app">
+  .tabs .mb-ic {
+    display: none
+  }
+
+  @media (max-width: 700px) {
+    :root {
+      --ne-ease: cubic-bezier(0.23, 1, 0.32, 1)
+    }
+
+    main {
+      padding: 8px 14px 0 !important
+    }
+
+    /* 1. Header gọn, 3 nút góc trên đồng bộ 38x38 bo 12px */
+    .hdr {
+      margin: 0 0 10px !important;
+      padding: 2px 0 4px !important;
+      align-items: center !important;
+      gap: 10px !important
+    }
+
+    h1.logo {
+      margin: 0 !important
+    }
+
+    .hr {
+      gap: 8px !important;
+      align-items: center !important
+    }
+
+    .hdr .hsearch .search:not(:focus):not(.has) {
+      width: 38px !important;
+      min-width: 38px !important;
+      height: 38px !important;
+      padding: 0 !important;
+      border-radius: 12px !important;
+      background-color: var(--surface) !important;
+      background-position: center !important;
+      border: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .05) !important
+    }
+
+    .hdr .hsearch .search:focus,
+    .hdr .hsearch .search.has {
+      height: 38px !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--accent) !important;
+      background-color: var(--surface) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .06) !important
+    }
+
+    .hr>.dv-btn {
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 12px !important
+    }
+
+    .hr>.dv-btn .dv-ic {
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 12px !important;
+      background: var(--surface) !important;
+      color: var(--ink) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .05) !important
+    }
+
+    .hr>.dv-btn[aria-expanded="true"] .dv-ic {
+      background: var(--accent) !important;
+      color: var(--accent-ink) !important;
+      border-color: transparent !important
+    }
+
+    #setBtn {
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      padding: 0 !important;
+      border-radius: 12px !important;
+      background: var(--surface) !important;
+      color: var(--ink) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .05) !important;
+      display: grid !important;
+      place-items: center !important
+    }
+
+    /* 2. Thanh 3 tab xuống đáy (Bottom Navigation Bar) */
+    .tabs {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      z-index: 30 !important;
+      margin: 0 !important;
+      padding: 6px 12px calc(8px + var(--sab)) !important;
+      display: flex !important;
+      gap: 6px !important;
+      background: color-mix(in srgb, var(--surface) 88%, transparent) !important;
+      backdrop-filter: blur(20px) saturate(1.4) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+      border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent) !important;
+      border-radius: 0 !important;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, .05) !important
+    }
+
+    body.composing .tabs,
+    body.editing .tabs,
+    body.gym .tabs {
+      display: none !important
+    }
+
+    .tabs .chip[data-tab] {
+      flex: 1 1 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      height: 48px !important;
+      padding: 4px 6px !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 14px !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: var(--muted) !important;
+      font-size: 11px !important;
+      font-weight: 500 !important;
+      line-height: 1.1 !important;
+      position: relative !important
+    }
+
+    .tabs .chip[data-tab]::after,
+    .tabs .chip[data-tab]::before {
+      display: none !important
+    }
+
+    .tabs .chip[data-tab][aria-pressed="true"] {
+      color: var(--accent) !important;
+      background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+      font-weight: 600 !important
+    }
+
+    .tabs .mb-ic {
+      display: grid !important;
+      place-items: center !important;
+      width: 20px !important;
+      height: 20px !important
+    }
+
+    .tabs .mb-ic svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .tabs .chip[data-tab] .tbadge {
+      position: absolute !important;
+      top: 4px !important;
+      right: calc(50% - 20px) !important;
+      margin: 0 !important
+    }
+
+    .fab {
+      bottom: calc(74px + var(--sab)) !important;
+      right: 16px !important;
+      width: 54px !important;
+      height: 54px !important;
+      border-radius: 18px !important;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 32%, rgba(0, 0, 0, .18)) !important
+    }
+
+    /* 3. Thanh lọc Tag đưa lên đầu danh sách dạng pill ngang */
+    #filters {
+      position: static !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      z-index: auto !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 2px 0 12px !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important
+    }
+
+    #filters::-webkit-scrollbar {
+      display: none
+    }
+
+    #filters .chip {
+      flex: none !important;
+      border-radius: 999px !important;
+      padding: 6px 13px !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      background: var(--surface) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 65%, transparent) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .03) !important
+    }
+
+    #filters .chip[aria-pressed="true"] {
+      background: var(--ink) !important;
+      color: var(--surface) !important;
+      border-color: transparent !important;
+      font-weight: 600 !important
+    }
+
+    /* 4. Thẻ ghi chú & Tiêu đề nhóm phong cách Apple Notes / Things 3 */
+    #notesView,
+    #finView,
+    #planView {
+      padding-bottom: calc(96px + var(--sab)) !important
+    }
+
+    .cgrp {
+      padding: 14px 4px 8px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: var(--muted) !important;
+      letter-spacing: .01em !important
+    }
+
+    .note {
+      border-radius: 18px !important;
+      padding: 15px 16px !important;
+      margin-bottom: 11px !important;
+      background: var(--surface) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .025) !important
+    }
+
+    .note .txt {
+      font-size: 15px !important;
+      line-height: 1.48 !important;
+      letter-spacing: -.01em !important
+    }
+
+    .note .hint {
+      font-size: 13px !important;
+      line-height: 1.45 !important
+    }
+
+    .note .thumbs img {
+      border-radius: 12px !important
+    }
+
+    .note .meta {
+      gap: 6px !important;
+      margin-top: 10px !important
+    }
+
+    /* 5. Đồng bộ Chi tiêu, Dự án & Chuyển động xúc giác */
+    .wallet,
+    .card,
+    .pc {
+      border-radius: 18px !important;
+      padding: 16px !important;
+      border: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .025) !important
+    }
+
+    #finView .seg {
+      border-radius: 14px !important;
+      padding: 3px !important;
+      background: color-mix(in srgb, var(--ink) 6%, transparent) !important
+    }
+
+    #finView .seg .chip[aria-pressed="true"] {
+      border-radius: 11px !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, .1) !important
+    }
+
+    #notesView>.box,
+    .edit,
+    #finSheet .box,
+    #gSheet .box {
+      border-radius: 22px !important
+    }
+
+    .tabs .chip,
+    #filters .chip,
+    .hr>.dv-btn,
+    #setBtn,
+    .fab,
+    .mnav button,
+    .note,
+    .pc {
+      transition: transform 160ms var(--ne-ease), background-color 180ms ease, box-shadow 180ms ease
+    }
+
+    .tabs .chip:active,
+    #filters .chip:active,
+    .hr>.dv-btn:active,
+    #setBtn:active,
+    .fab:active,
+    .mnav button:active {
+      transform: scale(0.96) !important
+    }
+
+    .note:active,
+    .pc:active {
+      transform: scale(0.985)
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tabs .chip,
+    #filters .chip,
+    .hr>.dv-btn,
+    #setBtn,
+    .fab,
+    .mnav button,
+    .note,
+    .pc {
+      transition: none !important
+    }
+  }
+</style>
+<script id="ne-mobile-tabs">
+(function () {
+  var icons = {
+    notes: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    fin: '<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7l12-3v3M16 13.5h.01"/>',
+    plan: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+  };
+  var buttons = document.querySelectorAll('.tabs .chip[data-tab]');
+  for (var i = 0; i < buttons.length; i++) {
+    var b = buttons[i], k = b.getAttribute('data-tab');
+    if (!icons[k] || b.querySelector('.mb-ic')) continue;
+    var ic = document.createElement('span');
+    ic.className = 'mb-ic';
+    ic.setAttribute('aria-hidden', 'true');
+    ic.innerHTML = '<svg viewBox="0 0 24 24">' + icons[k] + '</svg>';
+    b.insertBefore(ic, b.firstChild);
+  }
+})();
+</script>
 </body>
 
 </html>
