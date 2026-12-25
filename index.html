@@ -10678,7 +10678,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
 })();
 </script>
   
-<body>
+<body data-my="notes">
   <div class="cbd" id="cbd"></div>
   <main>
     <div class="hdr">
@@ -15707,7 +15707,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   var pp=document.createElement("div");pp.className="my-pop";pp.hidden=true;pp.setAttribute("role","menu");B.appendChild(pp);
   function cur(){return B.classList.contains("gym")?"gym":tab}
   function mark(){var m=cur();if(B.dataset.my!==m){B.dataset.my=m;hide();scr();balQ()}logo.setAttribute("aria-label",FLM.matches?({notes:"note",fin:"money",plan:"plans",gym:"gym"})[m]+". everything":"Note Everything");q.placeholder=FLM.matches?"Tìm kiếm...":PH}
-  function scr(){if(!FLM.matches)return;var d=B.dataset.my==="notes"?138:82,y=window.scrollY||D.scrollTop||0,p=Math.max(0,Math.min(1,y/d));if(document.activeElement===q||q.value)p=B.dataset.my==="notes"?0:p;D.style.setProperty("--p",p.toFixed(3));B.classList.toggle("my-c",p>.6);balS()}
+  function scr(){if(!FLM.matches)return;var d=B.dataset.my==="notes"?56:40,y=window.scrollY||D.scrollTop||0,p=Math.max(0,Math.min(1,y/d));if(document.activeElement===q||q.value)p=B.dataset.my==="notes"?0:p;D.style.setProperty("--p",p.toFixed(3));B.classList.toggle("my-c",p>.6);balS()}
   function hide(){pp.hidden=true}
   function show(btn,h){if(!pp.hidden&&pp.by===btn){hide();return}pp.by=btn;pp.innerHTML=h;pp.hidden=false;pp.style.top=(btn.getBoundingClientRect().bottom+6)+"px"}
   function go(m){var c=cur(),v,a;if(m===c)return;a=OD.indexOf(m)>OD.indexOf(c)?"tabin-r":"tabin-l";
@@ -19524,26 +19524,9 @@ window.addEventListener("click",function(e){
     html:root:root[data-skin] body main { padding: 0 14px !important; background: none !important }
     html:root:root[data-skin] body main::before, html:root:root[data-skin] body::before { display: none !important }
 
-    /* đầu trang: nút mở tag, logo giữa, tìm kiếm */
-    html:root:root[data-skin] body .hdr { position: sticky !important; top: 0 !important; z-index: 20 !important; height: 58px !important; margin: 0 -14px 4px !important; padding: 0 8px !important; display: flex !important; align-items: center !important; justify-content: center !important; background: var(--bg) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important }
-    html:root:root body .fl-menu { display: grid; place-items: center; position: absolute; left: 8px; top: 7px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer }
-    .fl-menu svg { width: 22px; height: 22px }
-    .hdr:has(#setBtn.dot) .fl-menu::after, #flDr .dot::after { content: ""; position: absolute; right: 8px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad, #c81e3a) }
-    html:root:root[data-skin] body .hdr h1.logo { margin: 0 !important; display: block !important; line-height: 1 !important }
-    html:root:root body .hdr h1.logo .lg-l, html:root:root body .hdr h1.logo .lg-e { display: none !important }
-    html:root:root body .hdr h1.logo .lg-n svg { --lgh: 30px }
-    body.fl-filtered:not([data-dock="fin"]):has(#notesView:not([hidden])) .hdr h1.logo { display: none !important }
-    body.fl-filtered:has(#notesView:not([hidden])) .hdr .fl-title { display: block; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 17px; color: var(--ink) }
-    html:root:root[data-skin] body .hdr .hr { position: absolute !important; inset: 0 8px 0 auto !important; width: 44px !important; margin: 0 !important; display: block !important; pointer-events: none }
+    /* đầu trang cũ (logo giữa) đã bỏ hẳn để không chớp khi tải; dùng đầu trang 1 hàng của #ne-my */
+    html:root:root body :is(.fl-menu, .fl-title) { display: none !important }
     html:root:root[data-skin] body .hr > .dv-btn { display: none !important }
-    html:root:root[data-skin] body .hr > .setw { position: absolute !important; right: 4px !important; top: 6px !important; left: auto !important; width: 0 !important; pointer-events: auto }
-    html:root:root[data-skin] body #setBtn { visibility: hidden !important }
-    html:root:root[data-skin] body .hdr .hsearch { position: absolute !important; right: 0 !important; left: auto !important; top: 7px !important; width: 44px !important; height: 44px !important; margin: 0 !important; pointer-events: auto; display: block !important }
-    html:root:root[data-skin] body .hdr .hsearch[hidden] { display: none !important }
-    html:root:root[data-skin] body .hdr .hsearch:has(.search:focus, .search.has) { width: calc(100vw - 68px) !important }
-    html:root:root[data-skin] body .hdr .hsearch .search { position: absolute !important; inset: 0 !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: 44px !important; margin: 0 !important; transition: none !important; box-shadow: none !important; border: 0 !important; font-size: 16px !important }
-    html:root:root[data-skin] body .hdr .hsearch .search:not(:focus):not(.has) { background-color: transparent !important; min-width: 0 !important; border: 0 !important; box-shadow: none !important; padding: 0 !important }
-    html:root:root[data-skin] body .hdr .hsearch .search:is(:focus, .has) { background-color: var(--surface) !important; border-radius: 10px !important }
 
     /* lọc tag và sắp xếp nằm trong ngăn kéo */
     html:root:root[data-skin] body #notesView .frow { display: none !important }
@@ -19667,44 +19650,44 @@ window.addEventListener("click",function(e){
     html:root[data-skin="studio"] { --accent: #365efb !important; --accent-ink: #fff !important; --font: Inter, "Be Vietnam Pro", system-ui, sans-serif }
     html:root:root:root[data-skin="studio"]:not([data-theme="dark"]) { --bg: #fff; --surface: #fff; --line: #e3e3e7; --ink: #080a10; --muted: #525560; --fl-tag: #ebf1ff; --fl-tagc: #3b60e8; --on: #515765 }
     html:root:root:root[data-skin="studio"][data-theme="dark"] { --bg: #141414; --surface: #141414; --line: #2f3036; --ink: #ececee; --muted: #a2a5ad; --accent: #7896ff !important; --accent-ink: #10131c !important; --fl-tag: #1d2333; --fl-tagc: #8fa6ff; --on: #b5b9c4 }
-    html:root { --on: var(--ink); --st: env(safe-area-inset-top, 0px); --E: 136px; --C: 54px }
-    html:root:has(body[data-my="notes"]) { --E: 192px }
+    html:root { --on: var(--ink); --st: env(safe-area-inset-top, 0px); --E: 58px; --C: 58px }
+    html:root:has(body[data-my="notes"]) { --E: 114px }
     html:root[data-skin="studio"] body, html:root[data-skin="studio"] body :is(button, input, textarea, select) { font-family: Inter, "Be Vietnam Pro", system-ui, sans-serif !important; letter-spacing: -.012em }
     html:root:root:root[data-skin] body main { padding: var(--E) 20px 0 !important }
 
-    /* đầu trang */
+    /* đầu trang: logo trái ngang hàng với 2 nút phải, không chớp bản cũ, không nhảy dọc */
     html:root:root:root[data-skin] body .hdr { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; padding: 0 !important; height: calc(var(--st) + var(--E) - var(--p, 0) * (var(--E) - var(--C))) !important; display: block !important; z-index: 40 !important; background: var(--bg) !important; overflow: visible !important; transform: none !important }
-    html:root:root:root body .hdr :is(.fl-menu, .fl-title, .lg-n) { display: none !important }
+    html:root:root:root body .hdr :is(.fl-menu, .fl-title, .lg-n, .lg-l, .lg-e) { display: none !important }
     html:root:root:root:root[data-skin] body[data-my] main .hdr::after, html:root:root:root:root[data-skin] body[data-my] main .hdr::before { display: none !important }
     html:root:root:root:root[data-skin] body[data-my].fl-filtered main .hdr .fl-title { display: none !important }
     html:root:root:root:root[data-skin] body.setopen .hdr { z-index: 65 !important }
-    html:root:root:root:root:root[data-skin] body[data-my] main .hdr h1#logo.logo { display: block !important; position: absolute !important; left: 20px; top: calc(var(--st) + 72px); width: 150px !important; height: 50px !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important; transform-origin: 0 0; transform: translateY(calc(var(--p, 0) * -61px)) scale(calc(1 - var(--p, 0) * .16)) !important; color: var(--ink) !important }
-    .my-lg { position: absolute; left: 0; top: 0; line-height: 0; color: var(--ink) } .my-lg svg { display: none; width: 138px; height: 50.6px; overflow: visible }
-    .my-lg .ev { fill: #5d6370; opacity: calc(1 - var(--p, 0) * 1.6) }
+    html:root:root:root:root:root[data-skin] body main .hdr h1#logo.logo { display: block !important; position: absolute !important; left: 20px !important; right: auto !important; top: calc(var(--st) + 8px) !important; width: 132px !important; height: 44px !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important; transform: none !important; color: var(--ink) !important }
+    .my-lg { position: absolute; left: 0; top: 0; line-height: 0; color: var(--ink) } .my-lg svg { display: none; width: 122px; height: 44.7px; overflow: visible }
+    .my-lg .ev { fill: #5d6370; opacity: calc(1 - var(--p, 0) * .8) }
     body[data-my="notes"] .my-lg .m-notes, body[data-my="fin"] .my-lg .m-fin, body[data-my="plan"] .my-lg .m-plan, body[data-my="gym"] .my-lg .m-gym { display: block }
     body[data-my] .my-lg { display: block }
     html:root:root:root[data-skin] body .hdr .hr { position: static !important; width: auto !important; height: 0 !important; pointer-events: auto; transform: none !important }
-    html:root:root:root[data-skin] body .hr > .setw { transform: translateY(calc((1 - var(--p, 0)) * 19px)) !important; position: absolute !important; right: 14px !important; top: calc(var(--st) + 6px) !important; width: 42px !important; height: 42px !important; z-index: 9 !important }
-    html:root:root:root[data-skin] body #setBtn { visibility: visible !important; display: grid !important; place-items: center !important; position: relative !important; inset: auto !important; width: 42px !important; height: 42px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--on) !important; transform: none !important }
+    html:root:root:root[data-skin] body .hr > .setw { transform: none !important; position: absolute !important; right: 14px !important; top: calc(var(--st) + 7px) !important; width: 44px !important; height: 44px !important; z-index: 9 !important }
+    html:root:root:root[data-skin] body #setBtn { visibility: visible !important; display: grid !important; place-items: center !important; position: relative !important; inset: auto !important; width: 44px !important; height: 44px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--on) !important; transform: none !important }
     html:root:root:root body #setBtn svg { width: 24px !important; height: 24px !important; stroke-width: 1.7 !important }
-    html:root:root:root[data-skin] body .hdr .hsearch { z-index: 1 !important; position: absolute !important; left: 20px !important; right: auto !important; top: calc(var(--st) + 138px) !important; width: calc(100% - 96px) !important; max-width: none !important; min-width: 0 !important; height: 46px !important; opacity: calc(1 - var(--p, 0) * 2); transform: translateY(calc(var(--p, 0) * -40px)) !important }
+    html:root:root:root[data-skin] body .hdr .hsearch { z-index: 1 !important; position: absolute !important; left: 20px !important; right: auto !important; top: calc(var(--st) + 60px) !important; width: calc(100% - 96px) !important; max-width: none !important; min-width: 0 !important; height: 46px !important; opacity: calc(1 - var(--p, 0) * 1.8); transform: translateY(calc(var(--p, 0) * -20px)) !important }
     html:root:root:root[data-skin] body .hdr .hsearch[hidden] { display: none !important }
     html:root:root:root[data-skin] body .hdr .hsearch:has(.search:focus, .search.has) { width: calc(100% - 96px) !important }
     html:root:root:root[data-skin] body .hdr .hsearch .search:is(:focus, .has, :not(:focus):not(.has)) { width: 100% !important; min-width: 0 !important; height: 46px !important; box-sizing: border-box !important; padding: 0 14px 0 42px !important; border: 1px solid var(--line) !important; border-radius: 12px !important; background-color: var(--surface) !important; background-position: 13px 50% !important; font-size: 16px !important; color: var(--ink) !important }
     html:root:root:root[data-skin] body .hdr .hsearch .search:focus { border-color: var(--accent) !important }
     html:root:root:root[data-skin] body .hdr .hsearch .search::placeholder { color: color-mix(in srgb, var(--muted) 92%, transparent) !important; opacity: 1 !important }
     body.my-c .hdr .hsearch { visibility: hidden }
-    html:root:root body .hdr > .my-bal { display: block; position: absolute; left: 148px; top: calc(var(--st) + 11px); height: 34px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--on); font-weight: 600; line-height: 34px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s .22s }
+    html:root:root body .hdr > .my-bal { display: block; position: absolute; left: 146px; top: calc(var(--st) + 12px); height: 34px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--on); font-weight: 600; line-height: 34px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s .22s }
     html:root:root body .hdr > .my-bal.on { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s cubic-bezier(.2, .8, .2, 1) }
     html:root:root body .hdr > .my-bal.neg { color: var(--danger, #e01c3f) }
     @media (prefers-reduced-motion: reduce) { html:root:root body .hdr > .my-bal { transition: none !important } }
     .my-b { display: contents }
-    html:root:root body .my-b > button { position: absolute; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 11px; background: none; color: var(--on); cursor: pointer }
+    html:root:root body .my-b > button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 11px; background: none; color: var(--on); cursor: pointer }
     .my-b svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
-    html:root:root body .my-b > .my-mode { transform: translateY(calc((1 - var(--p, 0)) * 19px)) !important; right: 60px; top: calc(var(--st) + 8px); width: 38px; height: 38px; background: var(--accent); color: var(--accent-ink) }
+    html:root:root body .my-b > .my-mode { transform: none !important; right: 64px; top: calc(var(--st) + 9px); width: 40px; height: 40px; background: var(--accent); color: var(--accent-ink) }
     body:has(#tabBadge:not([hidden])) .my-mode::after { content: ""; position: absolute; right: -4px; top: -4px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--bg); background: #e01c3f }
-    html:root:root body .my-b > .my-sort { right: 20px; top: calc(var(--st) + 138px); width: 46px; height: 46px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) calc(100% - var(--p, 0) * 100%), transparent); transform: translate(calc(var(--p, 0) * -84px), calc(var(--p, 0) * -134px)) }
-    html:root:root body .my-b > .my-find { right: 144px; top: calc(var(--st) + 6px); opacity: 0; visibility: hidden }
+    html:root:root body .my-b > .my-sort { right: 20px; top: calc(var(--st) + 60px); width: 46px; height: 46px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) calc(100% - var(--p, 0) * 100%), transparent); transform: translate(calc(var(--p, 0) * -92px), calc(var(--p, 0) * -54px)) }
+    html:root:root body .my-b > .my-find { right: 160px; top: calc(var(--st) + 7px); opacity: 0; visibility: hidden }
     body.my-c[data-my="notes"] .my-find { opacity: 1 !important; visibility: visible !important; transition: opacity .15s }
     body:not([data-my="notes"]) .my-b > :is(.my-sort, .my-find) { display: none !important }
     .my-pop:not([hidden]) { display: block; position: fixed; z-index: 90; right: 20px; min-width: 196px; padding: 6px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: 0 10px 34px rgba(8, 10, 16, .16) }
