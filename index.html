@@ -8,7 +8,7 @@
   <title>NoteEverything</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f6b5c">
-  <script>try { var _s = localStorage.getItem("ghichu_skin"); if (_s === null) _s = "kinh"; var _k = { vo: ["light", "#f6f3ea"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"], kinh: ["light", "#e6eaf5"] }; if (_k[_s]) { var _r = document.documentElement; _r.dataset.skin = _s; _r.dataset.theme = _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _k[_s][1]) } } catch (e) { }</script>
+  <script>try { var _s = localStorage.getItem("ghichu_skin"); if (_s === null) _s = "studio"; var _k = { studio: ["light", "#f3f4f7"], vo: ["light", "#f6f3ea"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"], kinh: ["light", "#e6eaf5"] }; if (_k[_s]) { var _r = document.documentElement; _r.dataset.skin = _s; _r.dataset.theme = _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _k[_s][1]) } } catch (e) { }</script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="NoteEverything">
@@ -10682,7 +10682,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
       </h1>
       <div class="hr">
         <div class="hsearch sbar" id="hsearch"><input class="search" id="q" type="search"
-            placeholder="Tìm ghi chú, chi tiêu, dự án"></div>
+            aria-label="Tìm ghi chú, chi tiêu, dự án" placeholder="Tìm ghi chú, chi tiêu, dự án"></div>
         <div class="setw"><button type="button" class="fbtn sbtn" id="setBtn" aria-label="Cài đặt" aria-haspopup="true"
             aria-expanded="false" title="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -10699,7 +10699,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
             <div class="sm-row"><span>Ngôn ngữ</span><span class="zc nolang"><button type="button" id="lgVi">Tiếng
                   Việt</button><button type="button" id="lgEn">English</button></span></div>
             <div class="sm-row themes"><span>Màu sắc</span><span class="zc" id="skinBtns"><button type="button"
-                  data-skin="kinh">Mặc định</button><button type="button" data-skin="vo">Vở</button><button type="button"
+                  data-skin="studio">Studio</button><button type="button" data-skin="kinh">Kính</button><button type="button" data-skin="vo">Vở</button><button type="button"
                   data-skin="cham">Chàm</button><button type="button" data-skin="phodem">Phố đêm</button><button
                   type="button" data-skin="than">Than</button></span></div><button type="button" class="sm-btn"
               id="theme">Đổi giao diện</button><button type="button" class="sm-btn" id="copy">Sao chép tất cả</button>
@@ -10712,7 +10712,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
             <div class="smx">
               <details class="syncmenu" id="syncmenu">
                 <summary>Đồng bộ</summary>
-                <div class="sync"><input id="code" placeholder="Mã đồng bộ" autocomplete="off"
+                <div class="sync"><input id="code" aria-label="Mã đồng bộ" placeholder="Mã đồng bộ" autocomplete="off"
                     spellcheck="false"><button id="conn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                       stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
@@ -10728,7 +10728,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
                       <path d="M12 2v10" />
                     </svg><span>Ngắt</span></button><span id="st" class="hint"></span><span class="aik hint">Khoá AI
                     (Gemini) · lưu riêng trên máy này</span><input id="aiKey" type="password"
-                    placeholder="Khoá API Gemini (AIza…) hoặc Claude (sk-ant-…)" autocomplete="off"
+                    placeholder="Khoá API Gemini (AIza…) hoặc Claude (sk-ant-…)" aria-label="Khóa API AI" autocomplete="off"
                     spellcheck="false"><button id="aiKeySave" type="button"><span>Lưu khoá</span></button><button
                     id="aiKeyClr" type="button"><span>Xoá khoá</span></button><span id="aiKeyMsg" class="hint"></span>
                 </div>
@@ -10782,7 +10782,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
         </div>
         <div class="cpane">
           <button type="button" class="cclose" id="cclose" aria-label="Xóa văn bản">×</button>
-          <textarea id="in" rows="1" placeholder="Gõ gì cũng được, vd: bún chả ngon"></textarea>
+          <textarea id="in" rows="1" aria-label="Nhập ghi chú hoặc chi tiêu" placeholder="Gõ gì cũng được, vd: bún chả ngon"></textarea>
           <div class="nlw s"><textarea id="in-note" rows="1" class="fin-in" autocomplete="off" enterkeyhint="done"
               maxlength="200" aria-label="Ghi chú thêm" placeholder="Ghi chú thêm (không bắt buộc)"
               style="font-size:var(--fs-sm);border-top:1px solid var(--line);margin-top:2px;padding:6px 2px"></textarea><button
@@ -15206,8 +15206,8 @@ setZ(Z);
   document.addEventListener("visibilitychange",back);
 })();
 (function(){
-var SK={vo:["light","#f6f3ea"],cham:["light","#f1f2f4"],phodem:["dark","#141414"],than:["dark","#000000"],kinh:["light","#e6eaf5"]},r=document.documentElement,btns=document.querySelectorAll("#skinBtns button"),cur="";
-cur="kinh";try{var _g=localStorage.getItem("ghichu_skin");if(_g!==null)cur=_g}catch(e){}
+var SK={studio:["light","#f3f4f7"],vo:["light","#f6f3ea"],cham:["light","#f1f2f4"],phodem:["dark","#141414"],than:["dark","#000000"],kinh:["light","#e6eaf5"]},r=document.documentElement,btns=document.querySelectorAll("#skinBtns button"),cur="";
+cur="studio";try{var _g=localStorage.getItem("ghichu_skin");if(_g!==null)cur=_g}catch(e){}
 if(!SK[cur])cur="";
 function mark(){Array.prototype.forEach.call(btns,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-skin")===cur)})}
 function apply(k,save){cur=SK[k]?k:"";
@@ -18449,6 +18449,183 @@ window.addEventListener("click",function(e){
 },true);
 </script>
 <script src="./a9-errors.js?v=20261216" defer></script>
+<style id="ne-pc-unslop">
+  :root[data-skin="studio"] {
+    --bg: #f3f4f7;
+    --surface: #ffffff;
+    --ink: #14161f;
+    --muted: #64748b;
+    --line: #e2e6ee;
+    --accent: #1f3a8a;
+    --accent-ink: #ffffff;
+    --k-good: #15803d;
+    --k-bad: #c81e3a
+  }
+
+  :root[data-skin="studio"][data-theme="dark"] {
+    --bg: #0e1116;
+    --surface: #161a22;
+    --ink: #eef2f6;
+    --muted: #8b95a5;
+    --line: #262c38;
+    --accent: #4f8ff7;
+    --accent-ink: #ffffff;
+    --k-good: #4ade80;
+    --k-bad: #f87171
+  }
+
+  html:root[data-skin="studio"] body {
+    background: var(--bg) !important
+  }
+
+  @media (min-width: 1000px) and (pointer: fine) {
+    :root {
+      --ne-pc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+      --ne-pc-shadow: 0 2px 10px rgba(15, 23, 42, .035), 0 1px 2px rgba(15, 23, 42, .02);
+      --ne-pc-shadow-lg: 0 8px 26px rgba(15, 23, 42, .06), 0 2px 6px rgba(15, 23, 42, .03)
+    }
+
+    /* 1. Chất liệu Craft + Copilot cho skin Studio (Kính giữ nguyên bản gốc) */
+    html:root[data-skin="studio"] body:not(.gym) main #notesView>.box,
+    html:root[data-skin="studio"] body:not(.gym) main #notesView>.box:hover,
+    html:root[data-skin="studio"] body[data-dock="fin"] #finSheet.sheet>.box,
+    html:root[data-skin="studio"] body[data-dock="fin"] #finSheet.sheet>.box:hover {
+      background-image: none !important;
+      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
+      border-radius: 16px !important;
+      box-shadow: var(--ne-pc-shadow-lg) !important;
+      transition: border-color 160ms var(--ne-pc-ease), box-shadow 160ms var(--ne-pc-ease)
+    }
+
+    html:root[data-skin="studio"] body:not(.gym) main #notesView>.box:focus-within,
+    html:root[data-skin="studio"] body:not(.gym) main #notesView>.box:focus-within:hover,
+    html:root[data-skin="studio"] body[data-dock="fin"] #finSheet.sheet>.box:focus-within,
+    html:root[data-skin="studio"] body[data-dock="fin"] #finSheet.sheet>.box:focus-within:hover {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), var(--ne-pc-shadow-lg) !important
+    }
+
+    html:root[data-skin="studio"] body #list .swrap,
+    html:root[data-skin="studio"] body #finBody .swrap {
+      border-radius: 16px !important;
+      margin-bottom: 12px !important
+    }
+
+    html:root[data-skin="studio"] body .swcard,
+    html:root[data-skin="studio"] body .note,
+    html:root[data-skin="studio"] body .wallet,
+    html:root[data-skin="studio"] body .card,
+    html:root[data-skin="studio"] body .pc,
+    html:root[data-skin="studio"] body .tgc {
+      border-radius: 16px !important;
+      border: 1px solid color-mix(in srgb, var(--line) 68%, transparent) !important;
+      box-shadow: var(--ne-pc-shadow) !important
+    }
+
+    html:root[data-skin="studio"] body .tgc .swcard {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important
+    }
+
+    html:root[data-skin="studio"] body #list .swcard,
+    html:root[data-skin="studio"] body .wallet,
+    html:root[data-skin="studio"] body .card,
+    html:root[data-skin="studio"] body .pc {
+      padding: 16px 18px !important
+    }
+
+    html:root[data-skin="studio"] body .note .thumbs img {
+      border-radius: 10px !important
+    }
+
+    /* 2. Sidebar, khoảng cách, icon nét mảnh 1.75px & phân vùng kiểu Linear + Capacities */
+    html:root[data-skin="studio"] body #neNav .ne-lbl {
+      font-size: 11.5px !important;
+      font-weight: 600 !important;
+      letter-spacing: .01em !important
+    }
+
+    html:root[data-skin="studio"] body #neNav .ne-ic svg {
+      stroke-width: 1.75 !important
+    }
+
+    html:root[data-skin="studio"] body #neNav .ne-it {
+      height: 34px !important;
+      border-radius: 10px !important;
+      transition: background-color 150ms var(--ne-pc-ease), color 150ms var(--ne-pc-ease), transform 140ms var(--ne-pc-ease)
+    }
+
+    html:root[data-skin="studio"] body #neNav .ne-it[aria-current="true"] {
+      background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+      color: var(--accent) !important;
+      font-weight: 600 !important
+    }
+
+    html:root[data-skin="studio"] body #neNav .ne-it:active {
+      transform: scale(0.985)
+    }
+
+    /* Thanh tìm kiếm Ctrl K sắc nét */
+    html:root[data-skin="studio"] body .hdr .hsearch .search,
+    html:root[data-skin="studio"] body .hdr .hsearch .search:focus,
+    html:root[data-skin="studio"] body .hdr .hsearch .search.has {
+      border-radius: 12px !important;
+      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
+      box-shadow: var(--ne-pc-shadow) !important;
+      transition: border-color 150ms var(--ne-pc-ease), box-shadow 150ms var(--ne-pc-ease)
+    }
+
+    html:root[data-skin="studio"] body .hdr .hsearch .search:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent), var(--ne-pc-shadow) !important
+    }
+
+    /* Tab phụ Thu chi / Nợ / Ngân sách + Số liệu tabular */
+    html:root[data-skin="studio"] body #finView .seg {
+      border-radius: 12px !important;
+      padding: 3px !important;
+      background: color-mix(in srgb, var(--ink) 5%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 65%, transparent) !important
+    }
+
+    html:root[data-skin="studio"] body #finView .seg .chip {
+      border-radius: 9px !important;
+      transition: background-color 150ms var(--ne-pc-ease), color 150ms var(--ne-pc-ease), box-shadow 150ms var(--ne-pc-ease)
+    }
+
+    html:root[data-skin="studio"] body #finView .seg .chip[aria-pressed="true"] {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .08) !important
+    }
+
+    .tamt,
+    .big,
+    .dh span:last-child {
+      font-variant-numeric: tabular-nums
+    }
+
+    /* 3. Accessibility floor: Focus ring rõ nét trên PC */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent) !important;
+      outline-offset: 2px !important
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #neNav .ne-it,
+    .hdr .hsearch .search,
+    #finView .seg .chip,
+    main #notesView>.box,
+    #finSheet.sheet>.box {
+      transition: none !important
+    }
+  }
+</style>
 <style id="ne-mobile-app">
   .tabs .mb-ic {
     display: none
