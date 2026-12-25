@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -26,6 +26,15 @@ for (const file of runtimeFiles) {
     throw new Error(`Missing required runtime file: ${file}`);
   }
   cpSync(src, resolve(webDir, file));
+}
+
+for (const htmlFile of ["index.html", "drive-photos.html"]) {
+  const target = resolve(webDir, htmlFile);
+  const content = readFileSync(target, "utf8");
+  const updated = content.replace(/,?\s*viewport-fit=cover/gi, "");
+  if (updated !== content) {
+    writeFileSync(target, updated, "utf8");
+  }
 }
 
 console.log(`Prepared ${runtimeFiles.length} runtime files in ${webDir}`);
