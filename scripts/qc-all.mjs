@@ -313,12 +313,41 @@ try {
       const issues = [];
       for (const card of cards) {
         const rt = card.querySelector('.rt');
-        const hint = card.querySelector('.nmain > .hint');
-        if (!rt || !hint) continue;
+        if (!rt) continue;
         const r1 = rt.getBoundingClientRect();
-        const r2 = hint.getBoundingClientRect();
-        if (r2.right > r1.left - 4) {
-          issues.push({ hintRight: Math.round(r2.right), rtLeft: Math.round(r1.left) });
+        for (const el of card.querySelectorAll('.nmain > .txt, .nmain > .hint')) {
+          const r2 = el.getBoundingClientRect();
+          const overlapX = r2.right > r1.left - 4 && r2.left < r1.right + 4;
+          const overlapY = r2.bottom > r1.top - 2 && r2.top < r1.bottom + 2;
+          if (overlapX && overlapY) {
+            issues.push({ cls: el.className, hintRight: Math.round(r2.right), rtLeft: Math.round(r1.left) });
+          }
+        }
+      }
+      const listItems = [...document.querySelectorAll('#list > .swrap, #list > .cgrp')].map(el => {
+        const cs = getComputedStyle(el);
+        return {
+          cls: el.className,
+          r: el.getBoundingClientRect(),
+          h: cs.height,
+          pos: cs.position,
+          tr: cs.transform,
+          gr: cs.gridRow,
+          gc: cs.gridColumn
+        };
+      });
+      for (let i = 0; i < listItems.length; i++) {
+        for (let j = i + 1; j < listItems.length; j++) {
+          const a = listItems[i].r, b = listItems[j].r;
+          const ox = a.right > b.left + 2 && a.left < b.right - 2;
+          const oy = a.bottom > b.top + 2 && a.top < b.bottom - 2;
+          if (ox && oy) {
+            issues.push({
+              cardOverlap: [listItems[i].cls, listItems[j].cls],
+              a: { t: Math.round(a.top), b: Math.round(a.bottom), h: listItems[i].h, gr: listItems[i].gr, gc: listItems[i].gc, tr: listItems[i].tr },
+              b: { t: Math.round(b.top), b: Math.round(b.bottom), h: listItems[j].h, gr: listItems[j].gr, gc: listItems[j].gc, tr: listItems[j].tr }
+            });
+          }
         }
       }
       return { ok: issues.length === 0, msg: JSON.stringify(issues), info: 'checked=' + cards.length };

@@ -18453,6 +18453,7 @@ window.addEventListener("click",function(e){
   :root[data-skin="studio"] {
     --bg: #f3f4f7;
     --sb-bg: #f9fafb;
+    --shell-bg: #e8ecf2;
     --surface: #ffffff;
     --ink: #14161f;
     --muted: #64748b;
@@ -18466,6 +18467,7 @@ window.addEventListener("click",function(e){
   :root[data-skin="studio"][data-theme="dark"] {
     --bg: #0e1116;
     --sb-bg: #101319;
+    --shell-bg: #080a0e;
     --surface: #161a22;
     --ink: #eef2f6;
     --muted: #8b95a5;
@@ -18477,14 +18479,22 @@ window.addEventListener("click",function(e){
   }
 
   html:root[data-skin="studio"] body {
-    background: var(--bg) !important
+    background: var(--shell-bg) !important
   }
 
   @media (min-width: 1000px) and (pointer: fine) {
     :root {
       --ne-pc-ease: cubic-bezier(0.23, 1, 0.32, 1);
-      --ne-pc-shadow: 0 2px 10px rgba(15, 23, 42, .035), 0 1px 2px rgba(15, 23, 42, .02);
-      --ne-pc-shadow-lg: 0 8px 26px rgba(15, 23, 42, .06), 0 2px 6px rgba(15, 23, 42, .03)
+      --ne-pc-shadow: 0 2px 10px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .025);
+      --ne-pc-shadow-lg: 0 10px 28px rgba(15, 23, 42, .08), 0 2px 6px rgba(15, 23, 42, .03)
+    }
+
+    :root[data-skin="studio"] {
+      --sbw: 228px;
+      --desk-left: 20px;
+      --desk-top: 14px;
+      --desk-right: 20px;
+      --desk-bottom: 14px
     }
 
     /* Vá lỗi checkbox .ck đè lên icon .nic-g trên mọi skin PC (Studio, Kính...) */
@@ -18508,19 +18518,237 @@ window.addEventListener("click",function(e){
       margin-left: 0 !important
     }
 
-    html:root[data-skin] body main #notesView #list .swcard:has(.rt) .nmain {
+    html:root[data-skin="kinh"] body main #notesView #list .swcard:has(.rt) .nmain {
       margin-right: 54px !important
     }
 
-    /* 1. Phân vùng Sidebar & Canvas + Chất liệu Craft + Copilot cho skin Studio */
+    /* 1. Khung cửa sổ & Phân vùng Sidebar (#f9fafb) / Canvas (#f3f4f7) khớp bản demo */
+    html:root[data-skin="studio"] body {
+      background: var(--shell-bg) !important;
+      overflow: hidden
+    }
+
+    html:root[data-skin="studio"] body main {
+      background: var(--bg) !important;
+      margin: var(--desk-top) var(--desk-right) var(--desk-bottom) var(--desk-left) !important;
+      height: calc(100vh - 28px) !important;
+      min-height: 580px !important;
+      padding: 78px 28px 110px calc(var(--sbw) + 28px) !important;
+      border-radius: 22px !important;
+      border: 1px solid var(--line) !important;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, .08) !important
+    }
+
+    html:root[data-skin="studio"] body:not(.gym) main:has(#notesView:not([hidden])) {
+      padding-top: 78px !important
+    }
+
     html:root[data-skin="studio"] body main::before {
+      display: block !important;
+      position: fixed !important;
+      left: calc(var(--desk-left) + 1px) !important;
+      top: calc(var(--desk-top) + 1px) !important;
+      bottom: calc(var(--desk-bottom) + 1px) !important;
+      width: var(--sbw) !important;
       background: var(--sb-bg) !important;
-      border-right: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important
+      border-right: 1px solid var(--line) !important;
+      border-radius: 21px 0 0 21px !important;
+      z-index: 20 !important;
+      pointer-events: none !important
     }
 
     html:root[data-skin="studio"] body:not(.gym):has(#notesView:not([hidden]))::before {
-      background: color-mix(in srgb, var(--bg) 92%, transparent) !important;
-      backdrop-filter: blur(10px)
+      display: block !important;
+      position: fixed !important;
+      left: calc(var(--desk-left) + var(--sbw) + 1px) !important;
+      right: calc(var(--desk-right) + 1px) !important;
+      top: calc(var(--desk-top) + 1px) !important;
+      height: 58px !important;
+      background: color-mix(in srgb, var(--bg) 94%, transparent) !important;
+      border-bottom: 1px solid var(--line) !important;
+      border-radius: 0 21px 0 0 !important;
+      backdrop-filter: blur(10px);
+      z-index: 21 !important;
+      pointer-events: none !important
+    }
+
+    html:root[data-skin="studio"] body .hdr {
+      left: calc(var(--desk-left) + 20px) !important;
+      top: calc(var(--desk-top) + 18px) !important
+    }
+
+    html:root[data-skin="studio"] body .hdr .hsearch {
+      left: calc(var(--desk-left) + var(--sbw) + 28px) !important;
+      top: calc(var(--desk-top) + 12px) !important;
+      width: 340px !important
+    }
+
+    html:root[data-skin="studio"] body #neNav {
+      left: calc(var(--desk-left) + 12px) !important;
+      width: calc(var(--sbw) - 24px) !important;
+      top: calc(var(--desk-top) + 84px) !important;
+      bottom: calc(var(--desk-bottom) + 52px) !important
+    }
+
+    /* 2. Lưới thẻ Craft 2 cột có dải 3 ảnh thumbnail */
+    html:root[data-skin="studio"] body main #notesView #list {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-auto-rows: max-content !important;
+      gap: 14px !important;
+      align-items: start !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView.ne-open #list {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 12px !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView.ne-open #list>* {
+      flex: 0 0 auto !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list>.cgrp,
+    html:root[data-skin="studio"] body main #notesView #list>.dgrp,
+    html:root[data-skin="studio"] body main #notesView #list>.pinhd,
+    html:root[data-skin="studio"] body main #notesView #list>.empty {
+      grid-column: 1 / -1 !important;
+      margin: 10px 2px 2px !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list>.pinhd:first-child,
+    html:root[data-skin="studio"] body main #notesView #list>.cgrp:first-child {
+      margin-top: 0 !important
+    }
+
+    html:root[data-skin="studio"] body #list .swrap {
+      margin-bottom: 0 !important;
+      border-radius: 16px !important;
+      height: auto !important
+    }
+
+    html:root[data-skin="studio"] body #finBody .swrap {
+      border-radius: 16px !important;
+      margin-bottom: 12px !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      padding: 16px 18px !important;
+      height: auto !important;
+      position: relative !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck))>.nic-g {
+      display: none !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck))>.nmain {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      gap: 5px !important;
+      margin-right: 0 !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.thumbs {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      order: -3 !important;
+      margin: 0 0 6px !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.thumbs .thumb {
+      width: 100% !important;
+      height: 88px !important;
+      border-radius: 10px !important;
+      object-fit: cover !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.meta {
+      order: -2 !important;
+      margin: 0 !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.txt {
+      order: -1 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 1.35 !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.hint {
+      order: 0 !important;
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+      margin-top: 2px !important;
+      -webkit-line-clamp: 2
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.rt):not(:has(.ck)) .nmain>.meta,
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.rt):not(:has(.ck)) .nmain>.txt {
+      padding-right: 0 !important;
+      margin-right: 54px !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.rt):not(:has(.ck))>.rt {
+      position: absolute !important;
+      right: 18px !important;
+      top: 16px !important;
+      z-index: 3
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.thumbs):has(.rt):not(:has(.ck))>.rt {
+      top: 118px !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.ck) {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 10px !important;
+      padding: 14px 18px 14px 48px !important
+    }
+
+    html:root[data-skin="studio"] body .swcard,
+    html:root[data-skin="studio"] body .note,
+    html:root[data-skin="studio"] body .wallet,
+    html:root[data-skin="studio"] body .card,
+    html:root[data-skin="studio"] body .pc,
+    html:root[data-skin="studio"] body .tgc {
+      background: var(--surface) !important;
+      border-radius: 16px !important;
+      border: 1px solid color-mix(in srgb, var(--line) 82%, transparent) !important;
+      box-shadow: var(--ne-pc-shadow) !important;
+      transition: border-color 150ms var(--ne-pc-ease), background-color 150ms var(--ne-pc-ease), box-shadow 150ms var(--ne-pc-ease)
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:hover {
+      border-color: color-mix(in srgb, var(--accent) 32%, var(--line)) !important;
+      box-shadow: var(--ne-pc-shadow-lg) !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView.ne-open #list .swrap.ne-selected>.note.swcard {
+      background: color-mix(in srgb, var(--accent) 5%, var(--surface)) !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), var(--ne-pc-shadow) !important
+    }
+
+    /* 3. Split View dạng cột Inspector phẳng bên phải khớp demo */
+    html:root[data-skin="studio"] body main #notesView>.ne-detail {
+      background: var(--sb-bg) !important;
+      border-left: 1px solid var(--line) !important;
+      border-radius: 0 !important;
+      box-shadow: -8px 0 24px rgba(15, 23, 42, .05) !important;
+      width: 380px !important
     }
 
     html:root[data-skin="studio"] body:not(.gym) main #notesView>.box,
@@ -18535,6 +18763,12 @@ window.addEventListener("click",function(e){
       transition: border-color 160ms var(--ne-pc-ease), box-shadow 160ms var(--ne-pc-ease)
     }
 
+    html:root[data-skin="studio"] body:not(.gym) main #notesView>.box {
+      width: auto !important;
+      max-width: 100% !important;
+      margin-right: 64px !important
+    }
+
     html:root[data-skin="studio"] body:not(.gym) main #notesView>.box:focus-within,
     html:root[data-skin="studio"] body:not(.gym) main #notesView>.box:focus-within:hover,
     html:root[data-skin="studio"] body[data-dock="fin"] #finSheet.sheet>.box:focus-within,
@@ -18543,62 +18777,19 @@ window.addEventListener("click",function(e){
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), var(--ne-pc-shadow-lg) !important
     }
 
-    html:root[data-skin="studio"] body #list .swrap,
-    html:root[data-skin="studio"] body #finBody .swrap {
-      border-radius: 16px !important;
-      margin-bottom: 12px !important
-    }
-
-    html:root[data-skin="studio"] body .swcard,
-    html:root[data-skin="studio"] body .note,
-    html:root[data-skin="studio"] body .wallet,
-    html:root[data-skin="studio"] body .card,
-    html:root[data-skin="studio"] body .pc,
-    html:root[data-skin="studio"] body .tgc {
-      background: var(--surface) !important;
-      border-radius: 16px !important;
-      border: 1px solid color-mix(in srgb, var(--line) 75%, transparent) !important;
-      box-shadow: var(--ne-pc-shadow) !important;
-      transition: border-color 150ms var(--ne-pc-ease), background-color 150ms var(--ne-pc-ease), box-shadow 150ms var(--ne-pc-ease)
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:hover {
-      border-color: color-mix(in srgb, var(--accent) 30%, var(--line)) !important;
-      box-shadow: var(--ne-pc-shadow-lg) !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView.ne-open #list .swrap.ne-selected>.note.swcard {
-      background: color-mix(in srgb, var(--accent) 6%, var(--surface)) !important;
-      border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), var(--ne-pc-shadow) !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView>.ne-detail {
-      background: var(--surface) !important;
-      border-left: 1px solid var(--line) !important;
-      border-radius: 18px 0 0 18px !important;
-      box-shadow: -12px 0 36px rgba(15, 23, 42, .08) !important
-    }
-
     html:root[data-skin="studio"] body .tgc .swcard {
       border: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important
     }
 
-    html:root[data-skin="studio"] body #list .swcard,
     html:root[data-skin="studio"] body .wallet,
     html:root[data-skin="studio"] body .card,
     html:root[data-skin="studio"] body .pc {
       padding: 16px 18px !important
     }
 
-    html:root[data-skin="studio"] body .note .thumbs img {
-      border-radius: 10px !important;
-      object-fit: cover
-    }
-
-    /* 2. Sidebar, khoảng cách, icon nét mảnh 1.75px & phân vùng kiểu Linear + Capacities */
+    /* 4. Sidebar, khoảng cách, icon nét mảnh 1.75px */
     html:root[data-skin="studio"] body #neNav .ne-lbl {
       font-size: 11.5px !important;
       font-weight: 600 !important;
@@ -18630,7 +18821,7 @@ window.addEventListener("click",function(e){
     html:root[data-skin="studio"] body .hdr .hsearch .search:focus,
     html:root[data-skin="studio"] body .hdr .hsearch .search.has {
       border-radius: 12px !important;
-      border: 1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
       box-shadow: var(--ne-pc-shadow) !important;
       transition: border-color 150ms var(--ne-pc-ease), box-shadow 150ms var(--ne-pc-ease)
     }
@@ -18663,7 +18854,7 @@ window.addEventListener("click",function(e){
       font-variant-numeric: tabular-nums
     }
 
-    /* 3. Accessibility floor: Focus ring rõ nét trên PC */
+    /* 5. Accessibility floor: Focus ring rõ nét trên PC */
     button:focus-visible,
     a:focus-visible,
     input:focus-visible,
