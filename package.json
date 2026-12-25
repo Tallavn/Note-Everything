@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "prepare:www": "node scripts/prepare-www.mjs",
-    "cap:sync": "npm run prepare:www && npx cap sync android"
+    "cap:sync": "npm run prepare:www && npx cap sync android",
+    "qc:mobile": "npm run prepare:www && node scripts/qc-mobile.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
