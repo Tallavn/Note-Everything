@@ -10840,6 +10840,8 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
             <div class="fgrp">Theo thời gian</div>
             <button type="button" class="fopt" data-sort="new" aria-pressed="true">Mới nhất trước</button>
             <button type="button" class="fopt" data-sort="old" aria-pressed="false">Cũ nhất trước</button>
+            <div class="fgrp">Theo loại</div>
+            <button type="button" class="fopt" data-sort="dish" aria-pressed="false">Gom món giống nhau</button>
             <div class="fgrp">Theo vị trí</div>
             <button type="button" class="fopt" data-sort="near" aria-pressed="false">Gần tôi nhất</button>
             <button type="button" class="fopt" data-sort="area" aria-pressed="false">Nhóm theo khu vực</button>
@@ -11980,6 +11982,8 @@ function distKm(a,b){var r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,h=Math.
 function noteDist(x){if(!userPos)return null;var best=null;[coords(x)].concat((x.br||[]).map(function(b){return b.link?coords({link:b.link,text:""}):null})).forEach(function(c){if(c){var d=distKm(userPos,c);if(best==null||d<best)best=d}});return best}
 function fmtKm(d){return d<1?Math.round(d*10)*100+" m":(d<10?d.toFixed(1):Math.round(d))+" km"}
 function areaLabel(x){return x.area||prov(x)||"Chưa rõ khu vực"}
+function icKeyOf(x){return(x.ic&&IC_MAP[x.ic])?x.ic:(icAuto(x)||IC_DEF[x.cat]||"the")}
+function groupByDish(arr){var ord=[],map={};arr.forEach(function(x){var k=icKeyOf(x);if(!map[k]){map[k]=[];ord.push(k)}map[k].push(x)});var out=[];ord.forEach(function(k){out=out.concat(map[k])});return out}
 function sortNotes(list){
   if(sortBy==="near"){return list.map(function(x){return{x:x,d:noteDist(x)}}).sort(function(a,b){if(a.d==null&&b.d==null)return(b.x.ts||0)-(a.x.ts||0);if(a.d==null)return 1;if(b.d==null)return -1;return a.d-b.d}).map(function(o){return o.x})}
   if(sortBy==="area"){return list.slice().sort(function(a,b){var la=areaLabel(a),lb=areaLabel(b),ua=la==="Chưa rõ khu vực",ub=lb==="Chưa rõ khu vực";if(ua!==ub)return ua?1:-1;return la.localeCompare(lb,"vi")||(b.ts||0)-(a.ts||0)})}
@@ -12715,7 +12719,10 @@ function renderNotes(){
   var sl=f.scrollLeft;f.innerHTML=h;f.scrollLeft=sl;
   var q=norm(query).trim(),list=sortNotes(vis().filter(function(x){return(filter==="all"?inAll(x):x.cat===filter)&&(!q||norm(x.text+" "+x.area+" "+(x.note||"")+" "+(x.br||[]).map(function(b){return(b.l||"")+" "+(b.addr||"")}).join(" ")).indexOf(q)>-1)}));
   if(tagHas(filter,"d")&&(sortBy==="new"||sortBy==="old")){list=list.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){var da=dueInfo(a.x),db=dueInfo(b.x);if(da&&db)return da.t-db.t||a.i-b.i;if(da)return -1;if(db)return 1;return a.i-b.i}).map(function(o){return o.x})}
-  if(filter!=="all"){list=list.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){return(isDone(a.x)-isDone(b.x))||(a.i-b.i)}).map(function(o){return o.x})}
+  if(filter!=="all"){
+    if((tagHas(filter,"l")&&sortBy==="new")||sortBy==="dish")list=groupByDish(list);
+    list=list.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){return(isDone(a.x)-isDone(b.x))||(a.i-b.i)}).map(function(o){return o.x});
+  }
   var L=document.getElementById("list");
   if(!list.length){L.innerHTML='<div class="empty">'+(vis().length?(filter==="all"&&!q?"Đã xong hết rồi 🎉":"Không có ghi chú nào khớp."):"Chưa có ghi chú. Gõ vào ô phía trên để bắt đầu.")+'</div>';return}
   var bycat=sortBy!=="area";
@@ -12724,6 +12731,10 @@ function renderNotes(){
   if(filter==="all"&&bycat){
     var ord=function(x){var i=KEYS.indexOf(x.cat);return i<0?KEYS.length:i};
     list=list.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){return(ord(a.x)-ord(b.x))||(a.i-b.i)}).map(function(o){return o.x});
+    var buckets={},bOrd=[];
+    list.forEach(function(x){var k=CATS[x.cat]?x.cat:"other";if(!buckets[k]){buckets[k]=[];bOrd.push(k)}buckets[k].push(x)});
+    list=[];
+    bOrd.forEach(function(k){var arr=buckets[k];if((tagHas(k,"l")&&sortBy==="new")||sortBy==="dish")arr=groupByDish(arr);list=list.concat(arr)});
     list.forEach(function(x){if(x.pin)return;var k=CATS[x.cat]?x.cat:"other";cnt[k]=(cnt[k]||0)+1});
     gks=KEYS.filter(function(k){return cnt[k]});
   }
