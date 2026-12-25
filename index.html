@@ -11465,7 +11465,7 @@ function tagSheetOpen(k,from){
   var f=k?(FEAT[k]||""):"";
   if(!tagSh){
     var sty=document.createElement("style");
-    sty.textContent='#tagSheet{padding-bottom:calc(12px + var(--kb,0px))}#tagSheet>.box{display:flex;flex-direction:column;max-height:calc(100dvh - var(--kb,0px) - 28px);overflow:hidden;padding:0}#tagSheet .shead{flex:none;padding:16px 18px 10px;margin:0}#tagSheet .tgbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px 12px}'+
+    sty.textContent='#tagSheet{padding-bottom:calc(12px + var(--kb,0px))}#tagSheet>.box{display:flex;flex-direction:column;max-height:calc(100vh - var(--kb,0px) - env(safe-area-inset-top,0px) - 28px);overflow:hidden;padding:0}#tagSheet .shead{flex:none;padding:16px 18px 8px;margin:0}#tagSheet .tgtop{flex:none;padding:0 18px 10px}#tagSheet .tgbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px 12px}'+
       '#tagSheet .fin-in{margin-inline:0;width:100%;height:44px;padding:0 14px;box-sizing:border-box;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--bg)!important;box-shadow:none!important;font-size:15.5px}'+
       '#tagSheet .fin-in:focus{border-color:var(--accent)!important;outline:0}'+
       '#tagSheet .tgopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:12px;padding:9px 12px;margin-top:7px;border:1px solid var(--line);background:var(--bg)}'+
@@ -11480,7 +11480,7 @@ function tagSheetOpen(k,from){
       '#tagSheet .tgacts{flex:none;display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:0;padding:12px 18px max(16px,var(--sab,0px));background:var(--surface);border-top:1px solid var(--line)}'+
       '#tagSheet .tgdel{display:inline-flex;align-items:center;justify-content:center;margin-right:auto;height:40px;border:1px solid color-mix(in srgb,var(--bad,#c0392b) 45%,transparent);border-radius:999px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--bad,#c0392b)}'+
       '#tagSheet .tgsave{display:inline-flex;align-items:center;justify-content:center;height:42px;border:0;border-radius:999px;padding:0 22px;font:inherit;font-size:14.5px;font-weight:700;background:var(--accent);color:var(--accent-ink)}'+
-      '@media(max-width:700px){#tagSheet{align-items:flex-end!important;padding:0!important;background:rgba(0,0,0,.4)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}#tagSheet>.box{max-width:none!important;border-radius:20px 20px 0 0!important;background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 calc(16px + var(--sab,0px)) 0 var(--surface)!important;border:0!important;translate:0 calc(-1 * var(--kb,0px));transition:translate .2s cubic-bezier(.2,.8,.2,1);max-height:calc(100dvh - var(--kb,0px) - 24px)!important}}';
+      '@media(max-width:700px){#tagSheet{align-items:flex-end!important;padding:0!important;background:rgba(0,0,0,.4)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}#tagSheet>.box{max-width:none!important;border-radius:20px 20px 0 0!important;background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 calc(16px + var(--sab,0px)) 0 var(--surface)!important;border:0!important;translate:0 calc(-1 * var(--kb,0px));transition:translate .2s cubic-bezier(.2,.8,.2,1);max-height:calc(100vh - var(--kb,0px) - env(safe-area-inset-top,0px) - 20px)!important}}';
     document.head.appendChild(sty);
     tagSh=document.createElement("div");tagSh.id="tagSheet";tagSh.className="sheet";tagSh.style.zIndex="65";tagSh.hidden=true;
     document.body.appendChild(tagSh);
@@ -11503,8 +11503,8 @@ function tagSheetOpen(k,from){
       else if(e.key==="Escape"){e.preventDefault();tagSheetClose()}
     });
   }
-  var h='<div class="box"><div class="shead"><b>'+(k?"Sửa tag":"Tạo tag mới")+'</b><button type="button" class="x" data-tg="close" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tgbody">'+
-    '<input id="tgName" class="fin-in" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Tên tag" placeholder="Tên tag (tối đa 20 ký tự)" value="'+esc(k?CATS[k].n:"")+'">'+
+  var h='<div class="box"><div class="shead"><b>'+(k?"Sửa tag":"Tạo tag mới")+'</b><button type="button" class="x" data-tg="close" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tgtop">'+
+    '<input id="tgName" class="fin-in" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Tên tag" placeholder="Tên tag (tối đa 20 ký tự)" value="'+esc(k?CATS[k].n:"")+'"></div><div class="tgbody">'+
     '<div class="hint nh" style="margin-top:8px">Màu của tag</div>';
   var curCol=k?CATS[k].c:PAL[((((tagStore()||{}).list)||[]).length)%PAL.length];
   h+='<div class="tgcols" role="group" aria-label="Chọn màu">';
