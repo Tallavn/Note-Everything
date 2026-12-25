@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 492 150" fill="none">
+  <title>NoteEverything Logo</title>
+  <!-- Left squircle folded-note icon -->
+  <g id="icon-mark">
+    <rect x="8" y="12" width="124" height="124" rx="32" fill="#2F5BFF" />
+    <path d="M 47 47 H 93 A 5 5 0 0 1 98 52 V 82 L 78 102 H 47 A 5 5 0 0 1 42 97 V 52 A 5 5 0 0 1 47 47 Z" fill="#FFFFFF" />
+    <path d="M 78 102 V 85 A 3 3 0 0 1 81 82 H 98 Z" fill="#2F5BFF" fill-opacity="0.34" />
+  </g>
+  <!-- NOTE (86% compact, N 100% / OTE 90%) + larger airy right-aligned EVERYTHING -->
+  <g id="note-wordmark" color="#111111" transform="translate(152, 0)">
+    <g transform="translate(0, 4) scale(0.86)">
+      <path d="M 23 110 L 23 33 A 13 13 0 0 1 48.2 28.6 L 69.8 91.4 A 13 13 0 0 0 95 87 L 95 10"
+            stroke="currentColor" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round" fill="none" />
+      <g transform="translate(117, 110) scale(0.9) translate(-117, -110)">
+        <circle cx="168" cy="60" r="40" stroke="currentColor" stroke-width="22" fill="none" />
+        <path d="M 232 10 H 406 V 32 H 288 V 110 H 266 V 32 H 232 Z" fill="currentColor" />
+        <path d="M 328 49 H 400 V 71 H 350 V 88 H 406 V 110 H 328 Z" fill="currentColor" />
+      </g>
+    </g>
+    <text x="325" y="135" text-anchor="end" fill="#6B7280" font-family="'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif" font-size="25" font-weight="600" letter-spacing="4.2">EVERYTHING</text>
+  </g>
+</svg>
