@@ -11982,6 +11982,18 @@ function distKm(a,b){var r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,h=Math.
 function noteDist(x){if(!userPos)return null;var best=null;[coords(x)].concat((x.br||[]).map(function(b){return b.link?coords({link:b.link,text:""}):null})).forEach(function(c){if(c){var d=distKm(userPos,c);if(best==null||d<best)best=d}});return best}
 function fmtKm(d){return d<1?Math.round(d*10)*100+" m":(d<10?d.toFixed(1):Math.round(d))+" km"}
 function areaLabel(x){return x.area||prov(x)||"Chưa rõ khu vực"}
+var DISH_NM={cafe:"Cà phê",mi:"Phở · bún · mì",com:"Cơm · xôi",lau:"Lẩu",thit:"Nướng · thịt",trasua:"Trà sữa",banhmi:"Bánh mì",banh:"Bánh ngọt",banhxeo:"Bánh xèo",banhkem:"Bánh kem",che:"Chè · sữa chua",kem:"Kem · chè",oc:"Ốc · hải sản",ga:"Gà rán",pizza:"Pizza · mì Ý",burger:"Burger",kimbap:"Kimbap · sushi",tok:"Đồ Hàn",dimsum:"Dimsum",cuon:"Gỏi cuốn · nem",sup:"Cháo · súp",xien:"Ăn vặt · xiên",snack:"Ăn vặt",tra:"Trà",sinhto:"Sinh tố · nước ép",nuoc:"Đồ uống",bia:"Bia · nhậu",vang:"Cocktail · rượu",dao:"Quán ăn"};
+function dishLabel(ik){if(DISH_NM[ik])return DISH_NM[ik];var a=IC_MAP[ik],t=a?a[1].split(" ").slice(0,2).join(" "):"Nhóm";return t.charAt(0).toUpperCase()+t.slice(1)}
+var nggCol={};try{nggCol=JSON.parse(localStorage.getItem("nggcol")||"{}")||{}}catch(e){}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-nggt]");if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  var k=b.dataset.nggt,on=!nggCol[k];
+  if(on)nggCol[k]=1;else delete nggCol[k];
+  try{localStorage.setItem("nggcol",JSON.stringify(nggCol))}catch(_){}
+  var box=b.closest(".ngg");if(box)box.classList.toggle("col",on);
+  b.setAttribute("aria-expanded",String(!on));
+});
 function icKeyOf(x){return(x.ic&&IC_MAP[x.ic])?x.ic:(icAuto(x)||IC_DEF[x.cat]||"the")}
 function groupByDish(arr){var ord=[],map={};arr.forEach(function(x){var k=icKeyOf(x);if(!map[k]){map[k]=[];ord.push(k)}map[k].push(x)});var out=[];ord.forEach(function(k){out=out.concat(map[k])});return out}
 function sortNotes(list){
@@ -12744,11 +12756,11 @@ function renderNotes(){
   var grouped=false,lastDay=null,lastArea=null,lastCat=null;
   if(!window.cgCol){window.cgCol={};try{window.cgCol=JSON.parse(localStorage.getItem("cgcol")||"{}")||{}}catch(e){}}
   var out=[],gi=0;
-  function flushDish(buf){
+  function flushDish(buf,catK,icK){
     if(!buf.length)return;
     if(buf.length>=2&&FLM.matches){
-      var f0=buf[0],c0=CATS[f0.cat]||CATS.other;
-      out.push('<div class="ngg"><div class="ngg-ic">'+icBtn(f0,c0,1)+'</div><div class="ngg-rows">'+buf.map(function(it){
+      var f0=buf[0],c0=CATS[f0.cat]||CATS.other,gk0=(catK||f0.cat||"other")+":"+(icK||icKeyOf(f0)),isC=!!nggCol[gk0];
+      out.push('<div class="ngg'+(isC?' col':'')+'"><div class="ngg-ic">'+icBtn(f0,c0,1)+'</div><button type="button" class="ngg-hd" data-nggt="'+esc(gk0)+'" aria-expanded="'+(!isC)+'"><span>'+esc(dishLabel(icK||icKeyOf(f0)))+'</span><b>'+buf.length+'</b><svg class="ngg-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ngg-rows">'+buf.map(function(it){
         if(isEd(it))return'<div class="note">'+editForm(it)+'</div>';
         return noteCard(it,grouped);
       }).join("")+'</div></div>');
@@ -12763,17 +12775,17 @@ function renderNotes(){
   var dBuf=[],dKey="",dCat="",dNoImg=false;
   list.forEach(function(x){
     if(x.pin){
-      flushDish(dBuf);dKey="";dCat="";
+      flushDish(dBuf,dCat,dKey);dKey="";dCat="";
       if(!pinHd){pinHd=true;if(!fl)out.push('<div class="dgrp ghim-hd">'+IC_PUSH+'<span>Đã ghim</span><b>'+pinList.length+'</b></div>')}
       lastCat=null;
       out.push(isEd(x)?'<div class="note">'+editForm(x)+'</div>':noteCard(x,grouped));
       return;
     }
-    if(grouped){var dk=dayStart(x.ts||0);if(dk!==lastDay){flushDish(dBuf);dKey="";lastDay=dk;out.push('<div class="dgrp">'+dayLabelN(x.ts||0)+'</div>')}}
-    if(sortBy==="area"){var al=areaLabel(x);if(al!==lastArea){flushDish(dBuf);dKey="";lastArea=al;out.push('<div class="dgrp">'+esc(al)+'</div>')}}
+    if(grouped){var dk=dayStart(x.ts||0);if(dk!==lastDay){flushDish(dBuf,dCat,dKey);dKey="";lastDay=dk;out.push('<div class="dgrp">'+dayLabelN(x.ts||0)+'</div>')}}
+    if(sortBy==="area"){var al=areaLabel(x);if(al!==lastArea){flushDish(dBuf,dCat,dKey);dKey="";lastArea=al;out.push('<div class="dgrp">'+esc(al)+'</div>')}}
     if(!fl&&filter==="all"&&bycat){
       var gk=CATS[x.cat]?x.cat:"other";var cv=window.cgCol[gk]|0;if(cv===2&&matchMedia('(min-width:1000px) and (pointer:fine)').matches)cv=0;var isCol=cv===1&&!q,noImg=cv===2;
-      if(gk!==lastCat){flushDish(dBuf);dKey="";dCat=gk;out.push('<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var('+(FLM.matches?ICC[icMix().own[gk][0]][0]:"--c-"+CATS[gk].c)+')"></i>'+esc(CATS[gk].n)+'<b>'+cnt[gk]+'</b>'+cgIco(cv)+'</div>')}
+      if(gk!==lastCat){flushDish(dBuf,dCat,dKey);dKey="";dCat=gk;out.push('<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var('+(FLM.matches?ICC[icMix().own[gk][0]][0]:"--c-"+CATS[gk].c)+')"></i>'+esc(CATS[gk].n)+'<b>'+cnt[gk]+'</b>'+cgIco(cv)+'</div>')}
       lastCat=gk;
       if(isCol)return;
       var canGrp=FLM.matches&&((tagHas(gk,"l")&&sortBy==="new")||sortBy==="dish")&&!isEd(x);
@@ -12781,21 +12793,21 @@ function renderNotes(){
       if(canGrp&&ik&&(dBuf.length===0||(dKey===ik&&dCat===gk&&dNoImg===noImg))){
         dKey=ik;dCat=gk;dNoImg=noImg;window.__noImg=noImg;dBuf.push(x);return;
       }
-      window.__noImg=dNoImg;flushDish(dBuf);window.__noImg=noImg;
+      window.__noImg=dNoImg;flushDish(dBuf,dCat,dKey);window.__noImg=noImg;
       if(canGrp&&ik){dKey=ik;dCat=gk;dNoImg=noImg;dBuf.push(x);return}
       dKey="";out.push(isEd(x)?'<div class="note">'+editForm(x)+'</div>':noteCard(x,grouped));window.__noImg=false;
       return;
     }
-    if(!fl&&lastCat!==null&&x.cat!==lastCat){flushDish(dBuf);dKey="";out.push('<div class="tgap"></div>')}
+    if(!fl&&lastCat!==null&&x.cat!==lastCat){flushDish(dBuf,dCat,dKey);dKey="";out.push('<div class="tgap"></div>')}
     lastCat=x.cat;
     var canGrp2=FLM.matches&&filter!=="all"&&((tagHas(filter,"l")&&sortBy==="new")||sortBy==="dish")&&!isEd(x)&&!isDone(x);
     var ik2=canGrp2?icKeyOf(x):"";
-    if(canGrp2&&ik2&&(dBuf.length===0||dKey===ik2)){dKey=ik2;dNoImg=false;dBuf.push(x);return}
-    window.__noImg=dNoImg;flushDish(dBuf);window.__noImg=false;
-    if(canGrp2&&ik2){dKey=ik2;dNoImg=false;dBuf.push(x);return}
+    if(canGrp2&&ik2&&(dBuf.length===0||dKey===ik2)){dKey=ik2;dCat=filter;dNoImg=false;dBuf.push(x);return}
+    window.__noImg=dNoImg;flushDish(dBuf,dCat,dKey);window.__noImg=false;
+    if(canGrp2&&ik2){dKey=ik2;dCat=filter;dNoImg=false;dBuf.push(x);return}
     dKey="";out.push(isEd(x)?'<div class="note">'+editForm(x)+'</div>':noteCard(x,grouped));
   });
-  window.__noImg=dNoImg;flushDish(dBuf);window.__noImg=false;
+  window.__noImg=dNoImg;flushDish(dBuf,dCat,dKey);window.__noImg=false;
   L.innerHTML=out.join("");
 }
 /* ===== Tìm kiếm: tô sáng chữ khớp trong thẻ + gợi ý kết quả ở Chi tiêu/Nợ và Dự án (bấm để nhảy sang tab đó) =====
@@ -20072,12 +20084,20 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body main #notesView #list .note .meta > .tel { padding: 4px 8px !important; justify-content: center }
     html:root:root:root body #list .note .meta > .more { display: none !important }
     .fl-mn { top: 50px; border: 1px solid var(--line); border-radius: 14px }
-    /* Bảng gom các món cùng loại (.ngg): 1 icon tròn bên trái, các quán xếp gọn bên phải ngăn cách bằng đường kẻ mảnh (giống Chi tiêu) */
+    /* Bảng gom các món cùng loại (.ngg): 1 icon tròn bên trái, tiêu đề dropdown co/mở, các quán xếp gọn bên phải (giống Chi tiêu) */
     html:root:root:root[data-skin] body main #notesView #list > .ngg { display: grid !important; grid-template-columns: 44px minmax(0, 1fr) !important; column-gap: 12px !important; align-items: start !important; padding: 2px 10px 2px 12px !important; margin: 0 0 12px !important; border: 1px solid var(--line) !important; border-radius: 14px !important; background: var(--surface) !important; box-shadow: none !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic { grid-column: 1; padding-top: 10px }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg.col { align-items: center !important; padding: 10px 10px 10px 12px !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic { grid-column: 1; grid-row: 1 / span 2; padding-top: 10px }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg.col > .ngg-ic { grid-row: 1; padding-top: 0 }
     html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic > .nic-g { display: grid !important; place-items: center !important; position: static !important; width: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor 11%, var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
     html:root:root:root body #list > .ngg > .ngg-ic > .nic-g svg { width: 24px !important; height: 24px !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-rows { grid-column: 2; min-width: 0 }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-hd { grid-column: 2; grid-row: 1; display: flex !important; align-items: center !important; gap: 6px !important; width: 100%; min-height: 32px; margin: 0; padding: 10px 4px 4px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--muted) !important; font: inherit; font-size: 13.5px !important; font-weight: 500 !important; text-align: left; cursor: pointer }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg.col > .ngg-hd { padding: 4px 4px 4px 0 !important; color: var(--ink) !important; font-size: 16px !important; font-weight: 500 !important }
+    html:root:root:root body #list > .ngg > .ngg-hd > b { font-size: 13px; font-weight: 500; color: var(--muted) }
+    html:root:root:root body #list > .ngg > .ngg-hd > .ngg-ch { margin-left: auto; width: 18px; height: 18px; flex: none; color: var(--muted); transition: transform .18s ease }
+    html:root:root:root body #list > .ngg.col > .ngg-hd > .ngg-ch { transform: rotate(-90deg) }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-rows { grid-column: 2; grid-row: 2; min-width: 0 }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg.col > .ngg-rows { display: none !important }
     html:root:root:root[data-skin] body main #notesView #list > .ngg .swrap { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; contain: none !important; content-visibility: visible !important }
     html:root:root:root body #list > .ngg .swrap::before, html:root:root:root body #list > .ngg .swrap::after, html:root:root:root body #list > .ngg .swact { display: none !important }
     html:root:root:root body #list > .ngg .swrap:has(.fl-open) { position: relative; z-index: 5 }
