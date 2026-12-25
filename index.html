@@ -8002,7 +8002,7 @@
         right: 12px;
         top: 50%;
         transform: translateY(-50%);
-        font-size: 11px;
+        font-size: 12px;
         line-height: 1.5;
         color: var(--muted);
         border: 1px solid var(--line);
@@ -8173,7 +8173,7 @@
         display: block;
         flex: none;
         padding: 10px 12px 6px;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 500;
         letter-spacing: .08em;
         text-transform: uppercase;
@@ -8819,7 +8819,7 @@
       }
 
       .hdr .hsearch::after {
-        font-size: 9px;
+        font-size: 12px;
         border: 0
       }
 
@@ -8860,14 +8860,14 @@
 
       main #notesView .frow #filters::before {
         content: "KHÔNG GIAN";
-        font-size: 9px;
+        font-size: 12px;
         color: var(--muted);
         letter-spacing: 1px;
         padding: 10px 12px
       }
 
       main #notesView .frow #filters .chip {
-        font-size: 11px;
+        font-size: 12px;
         min-height: 32px;
         border-radius: 9px;
         color: var(--muted);
@@ -8886,7 +8886,7 @@
       }
 
       main #notesView .frow #filters .chip[data-addtag]::after {
-        font-size: 11px
+        font-size: 12px
       }
 
       .setw {
@@ -8902,7 +8902,7 @@
       }
 
       #setBtn::before {
-        font-size: 11px
+        font-size: 12px
       }
 
       main #notesView .frow .fwrap {
@@ -8969,7 +8969,7 @@
 
       main #notesView #list>.cgrp,
       main #notesView #list>.dgrp {
-        font-size: 10px;
+        font-size: 12px;
         margin: 12px 6px 5px;
         padding: 0;
         color: var(--muted)
@@ -9016,7 +9016,7 @@
       }
 
       main #notesView #list .note .hint {
-        font-size: 10px;
+        font-size: 12px;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -9030,13 +9030,13 @@
       }
 
       main #notesView #list .meta {
-        font-size: 9px;
+        font-size: 12px;
         gap: 4px;
         margin-top: 10px
       }
 
       main #notesView #list .meta .tag {
-        font-size: 9px
+        font-size: 12px
       }
 
       main #notesView #list .imgstrip,
@@ -9109,7 +9109,7 @@
       }
 
       .ne-detail .meta .tag {
-        font-size: 11px
+        font-size: 12px
       }
 
       .ne-detail .nmain {
@@ -9133,7 +9133,7 @@
         color: var(--ink);
         border-radius: 999px;
         padding: 8px 16px;
-        font-size: 11px
+        font-size: 12px
       }
 
       .ne-detail-actions button:hover {
@@ -9334,7 +9334,7 @@
 
       main #notesView #list>.cgrp,
       main #notesView #list>.dgrp {
-        font-size: 11px;
+        font-size: 12px;
         margin: 18px 3px 8px;
         font-weight: 600
       }
@@ -9375,13 +9375,13 @@
       }
 
       main #notesView #list .note .hint {
-        font-size: 11px;
+        font-size: 12px;
         line-height: 1.6
       }
 
       main #notesView #list .meta {
         margin-top: 7px;
-        font-size: 10px
+        font-size: 12px
       }
 
       main #notesView #list .meta:empty {
@@ -9443,7 +9443,7 @@
       }
 
       .ne-reader-label {
-        font-size: 11px;
+        font-size: 12px;
         color: var(--muted);
         font-weight: 500
       }
@@ -9488,7 +9488,7 @@
       .ne-detail-actions button {
         padding: 6px 11px;
         border-radius: 8px;
-        font-size: 11px;
+        font-size: 12px;
         background: transparent
       }
 
@@ -10193,7 +10193,7 @@
         order: 0;
         flex: 1 1 100%;
         margin: 2px 8px 0 !important;
-        font-size: 11px
+        font-size: 12px
       }
 
       html body main #notesView .inrow>#inTags {
@@ -10273,7 +10273,7 @@
         content: "Enter để tạo";
         display: none;
         padding: 0 12px 0 4px;
-        font-size: 11px;
+        font-size: 12px;
         color: var(--muted);
         white-space: nowrap
       }
@@ -10588,7 +10588,7 @@ html body main #notesView #list .swrap>.note.swcard>.nmain{flex:1 1 0;min-width:
 .dh.dhx.ghim-hd svg{width:16px;height:16px;fill:currentColor}
 .dh .dhpin{display:inline-flex;align-items:center;gap:1px;color:var(--c-amber);margin-right:6px;vertical-align:-2px;font-style:normal;cursor:help}
 .dh .dhpin svg{width:14px;height:14px;fill:currentColor}
-.dh .dhpin b{font-size:11px;font-weight:700}
+.dh .dhpin b{font-size: 12px;font-weight:700}
 .hidecat .ghimd .cattag{display:inline-block}
 </style>
 <style id="dvCss">
@@ -10838,7 +10838,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
             id="subBadgeDebt" hidden></i></button><button class="chip" data-sub="bud" aria-pressed="false">Ngân
           sách</button></div>
       <div id="finTop"></div>
-      <div id="finSheet" class="sheet" hidden>
+      <div id="finSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div class="box">
           <div class="shead"><b id="sheet-title">Thêm khoản mới</b><button class="x" data-sheetclose="1"
               aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -10852,10 +10852,11 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
                 hidden><button class="add" data-dir="owe">Mình nợ</button> <button class="add alt" data-dir="lent">Họ nợ
                   mình</button></span></span></div>
           <div class="cpane"><textarea id="fin-in" class="fin-in" autocomplete="off" enterkeyhint="done"
+              aria-label="Nhập khoản thu chi hoặc nợ"
               placeholder="45k phở bò · 1tr2 tiền điện · +15tr lương" rows="1" maxlength="200" spellcheck="false"
               autocapitalize="sentences"></textarea>
             <div class="nlw s" style="margin-top:8px"><textarea class="fin-in" id="fin-note" rows="1" maxlength="200"
-                autocomplete="off" enterkeyhint="done" placeholder="Ghi chú thêm (không bắt buộc)"
+                autocomplete="off" enterkeyhint="done" aria-label="Ghi chú khoản chi" placeholder="Ghi chú thêm (không bắt buộc)"
                 style="font-size:var(--fs-sm);border-top:1px solid var(--line)"></textarea><button type="button"
                 class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -10921,7 +10922,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
       </section>
       <div class="hint g-foot">Bấm logo để quay lại ghi chú · dữ liệu mode này lưu trên máy này</div>
     </div>
-    <div id="plSheet" class="psh">
+    <div id="plSheet" class="psh" role="dialog" aria-modal="true" aria-labelledby="pl-title">
       <div class="box">
         <div class="shead"><b id="pl-title">Tạo dự án mới</b><button class="x" data-pl="pclose"
             aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -10929,10 +10930,11 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
             style="padding:2px 0 8px;margin-left:0;font-size:var(--fs-sm)">Nhập lịch trình</button><span
             class="sp"></span><button class="add" id="pl-go" data-pl="new2" style="flex:none">Tạo</button></div>
         <div class="cpane"><textarea id="pl-new2" data-plk="new2" class="fin-in" autocomplete="off" enterkeyhint="done"
+            aria-label="Tên dự án và ngân sách"
             placeholder="đà lạt 3 ngày 5tr, hoặc chỉ gõ tên" rows="1" maxlength="200" spellcheck="false"
             autocapitalize="sentences"></textarea>
           <div class="nlw s" style="margin-top:8px"><textarea class="fin-in" id="pl-note" rows="1" maxlength="200"
-              data-plk="note" autocomplete="off" enterkeyhint="done" placeholder="Ghi chú dự án (không bắt buộc)"
+              data-plk="note" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú dự án" placeholder="Ghi chú dự án (không bắt buộc)"
               style="font-size:var(--fs-sm);border-top:1px solid var(--line)"></textarea><button type="button"
               class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -10945,7 +10947,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
       </div>
     </div>
 
-    <div id="rgSheet" class="sheet" hidden>
+    <div id="rgSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Chọn ngày dự án">
       <div class="box">
         <div class="shead"><b>Chọn ngày dự án</b><button class="x" data-rgclose="1" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="mnav"><button type="button" data-rgmo="-1" aria-label="Tháng trước"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b
@@ -10962,7 +10964,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
             class="add" data-rgok="1">Xong</button></div>
       </div>
     </div>
-    <div id="impSheet" class="sheet" hidden>
+    <div id="impSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="impTitle">
       <div class="box" id="impBox">
         <div class="shead"><b id="impTitle">Nhập lịch trình</b><button class="x" data-imp="close"
             aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -11002,8 +11004,8 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
     <div class="box">
       <div class="shead"><b id="icTitle">Chọn icon</b><button type="button" class="x" data-icx="1" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="hint" id="icNote" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-      <button type="button" class="icauto" id="icAuto" data-icset=""></button>
-      <input id="icQ" class="fin-in icq" type="text" placeholder="Tìm icon: xe, cafe, áo, phim…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="icauto" id="icAuto" data-icset="" aria-label="Icon tự động"></button>
+      <input id="icQ" class="fin-in icq" type="text" aria-label="Tìm icon" placeholder="Tìm icon: xe, cafe, áo, phim…" autocomplete="off" enterkeyhint="search">
       <div class="icgrid" id="icGrid"></div>
     </div>
   </div>
@@ -11212,7 +11214,7 @@ function pinHash(pin,salt){
 function pinClose(){if(pinSh)pinSh.hidden=true;try{document.activeElement&&document.activeElement.blur()}catch(e){}pinCb=null;pinTmp=""}
 function pinRender(msg){
   var t={ask:"Nhập PIN",set:"Tạo PIN (4–6 chữ số)",set2:"Nhập lại PIN để xác nhận"}[pinMode]||"PIN";
-  pinSh.innerHTML='<div class="box"><div class="shead"><b>'+t+'</b><button type="button" class="x" data-pn="close" aria-label="Đóng">×</button></div>'+
+  pinSh.innerHTML='<div class="box"><div class="shead"><b>'+t+'</b><button type="button" class="x" data-pn="close" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<input id="pnIn" class="fin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" enterkeyhint="done" aria-label="PIN" placeholder="••••">'+
     '<div class="hint nh" id="pnMsg" style="margin-top:8px;min-height:1.3em;color:var(--bad,#c0392b)">'+(msg||"")+'</div>'+
     '<div class="pnacts"><button type="button" class="pnok" data-pn="ok">OK</button></div></div>';
@@ -11463,7 +11465,7 @@ function tagSheetOpen(k,from){
       else if(e.key==="Escape"){e.preventDefault();tagSheetClose()}
     });
   }
-  var h='<div class="box"><div class="shead"><b>'+(k?"Sửa tag":"Tạo tag mới")+'</b><button type="button" class="x" data-tg="close" aria-label="Đóng">×</button></div>'+
+  var h='<div class="box"><div class="shead"><b>'+(k?"Sửa tag":"Tạo tag mới")+'</b><button type="button" class="x" data-tg="close" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<input id="tgName" class="fin-in" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Tên tag" placeholder="Tên tag (tối đa 20 ký tự)" value="'+esc(k?CATS[k].n:"")+'">'+
     '<div class="hint nh" style="margin-top:8px">Màu của tag</div>';
   var curCol=k?CATS[k].c:PAL[((((tagStore()||{}).list)||[]).length)%PAL.length];
@@ -12051,7 +12053,7 @@ function brEditor(){
     var cl=brCoords(b),val=b.addr||(cl?"":(b.link||""));
     h+='<div class="brrow"><input class="ed brl" data-brl="'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="40" aria-label="Tên chi nhánh" placeholder="Tên chi nhánh" value="'+esc(b.l||"")+'">'+
        '<input class="ed" data-brk="'+i+'" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Link hoặc địa chỉ chi nhánh" placeholder="'+(cl?"📍 Đã lưu vị trí (tự điền địa chỉ)":"Link hoặc địa chỉ")+'" value="'+esc(val)+'">'+
-       '<button type="button" class="brx" data-brdel="'+i+'" aria-label="Xóa chi nhánh">×</button></div>'});
+       '<button type="button" class="brx" data-brdel="'+i+'" aria-label="Xóa chi nhánh"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'});
   var has=!!((editLink||"").trim()||(editAddr||"").trim());
   if(brMsg)h+='<div class="hint nh" style="margin-top:6px">'+esc(brMsg)+'</div>';
   return h;
@@ -12089,15 +12091,15 @@ var inImgs=[],finImgs=[],editImgs=[],carryImg=null,camCtx="",MAXIMG=3;
 var IC_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>';
 function camBtn(ctx,cls){return '<button type="button" class="cam'+(cls?' '+cls:'')+'" data-cam="'+ctx+'" aria-label="Thêm ảnh" title="Thêm ảnh">'+IC_CAM+'</button>'}
 function imgStrip(x){var a=x&&x.img;if(window.__noImg||!a||!a.length)return "";return '<div class="thumbs">'+a.map(function(u,i){return '<img class="thumb" src="'+u+'" alt="Ảnh '+(i+1)+'" data-imgv="'+x.id+':'+i+'">'}).join("")+'</div>'}
-function pendStrip(arr,kind){return arr.map(function(u,i){return '<span class="pth"><img class="thumb" src="'+u+'" alt="" data-imgp="'+kind+':'+i+'"><button type="button" class="pthx" data-imgrm="'+kind+':'+i+'" aria-label="Bỏ ảnh">×</button></span>'}).join("")}
+function pendStrip(arr,kind){return arr.map(function(u,i){return '<span class="pth"><img class="thumb" src="'+u+'" alt="" data-imgp="'+kind+':'+i+'"><button type="button" class="pthx" data-imgrm="'+kind+':'+i+'" aria-label="Bỏ ảnh"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>'}).join("")}
 function pendArr(kind){return kind==="in"?inImgs:kind==="fin"?finImgs:editImgs}
 function renderPend(kind){var el=document.getElementById({in:"ph-in",fin:"ph-fin",edit:"ph-ed"}[kind]);if(el)el.innerHTML=pendStrip(pendArr(kind),kind)}
 function takeImgs(){var a=inImgs;inImgs=[];renderPend("in");return a}
 function openLB(arr,idx){
   if(typeof arr==="string")arr=[arr];if(!arr||!arr.length)return;
   var n=arr.length,cur=Math.max(0,Math.min(n-1,idx|0)),d=document.createElement("div");d.className="lb";
-  var h='<div class="lbt">'+arr.map(function(u){return '<div class="lbs"><img src="'+u+'" alt="" draggable="false"></div>'}).join("")+'</div><button type="button" class="lbx" aria-label="Đóng">×</button>';
-  if(n>1)h+='<div class="lbn"></div><button type="button" class="lbp" aria-label="Ảnh trước">‹</button><button type="button" class="lbnx" aria-label="Ảnh sau">›</button><div class="lbdots">'+arr.map(function(){return '<i></i>'}).join("")+'</div>';
+  var h='<div class="lbt">'+arr.map(function(u){return '<div class="lbs"><img src="'+u+'" alt="" draggable="false"></div>'}).join("")+'</div><button type="button" class="lbx" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  if(n>1)h+='<div class="lbn"></div><button type="button" class="lbp" aria-label="Ảnh trước"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="lbnx" aria-label="Ảnh sau"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><div class="lbdots">'+arr.map(function(){return '<i></i>'}).join("")+'</div>';
   d.innerHTML=h;
   var tr=d.querySelector(".lbt"),cnt=d.querySelector(".lbn"),bp=d.querySelector(".lbp"),bn=d.querySelector(".lbnx"),dots=d.querySelectorAll(".lbdots i");
   function show(dx,anim){tr.classList.toggle("anim",!!anim);tr.style.transform="translate3d(calc("+(-cur*100)+"% + "+(dx||0)+"px),0,0)"}
@@ -13603,8 +13605,8 @@ function renderTx(top,body){
   var pendTxt=(po||pi)?'<div class="hint" style="margin:-6px 0 10px">Chưa tính khoản đến hạn: '+(po?"-"+money(po):"")+(po&&pi?" · ":"")+(pi?"+"+money(pi):"")+'</div>':"";
   var all=fins().filter(function(x){return x.k==="tx"&&x.day&&x.day.indexOf(key)===0});
   var dOwe=0,dLent=0;fins().forEach(function(x){if(x.k==="debt"){var r=debtRem(x);if(x.dir==="owe")dOwe+=r;else dLent+=r}});
-  top.innerHTML='<div class="mnav"><button data-mo="-1" aria-label="Tháng trước">‹</button><b>Tháng '+ym.m+'/'+ym.y+'</b><button data-mo="1" aria-label="Tháng sau">›</button></div>'+
-   '<div class="wallet"><button class="plus" data-add="1" aria-label="Thêm khoản thu chi">+</button><button type="button" class="plus cbtn" data-chart="1" aria-pressed="'+showChart+'" aria-label="Hiện hoặc ẩn biểu đồ" title="Biểu đồ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><div class="hint">'+(key===today().slice(0,7)?"Số dư hiện tại":"Số dư cuối tháng")+'</div><div class="big'+(bl.b<0?' neg':'')+'">'+(bl.b<0?"-":"")+money(bl.b)+' <button type="button" data-walletedit="'+key+'" aria-label="Sửa số dư ví" title="Sửa số dư ví" style="display:inline-grid;place-items:center;vertical-align:middle;width:32px;height:32px;padding:0;color:inherit;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button></div><div class="hint wsub">Đầu tháng: '+(bl.carry<0?"-":"")+money(bl.carry)+(bl.adjust?" · Điều chỉnh: "+(bl.adjust<0?"-":"+")+money(bl.adjust):"")+'</div>'+pendTxt+'<div class="two wstats"><div><span class="hint">Thu</span><b class="good">+'+money(ms["in"])+'</b></div><div><span class="hint">Chi</span><b class="bad">-'+money(ms["out"])+'</b></div></div>'+((dOwe||dLent)?'<div class="two" style="margin-top:10px"><div><span class="hint">Mình đang nợ</span><b class="bad">'+money(dOwe)+'</b></div><div><span class="hint">Họ đang nợ mình</span><b class="good">'+money(dLent)+'</b></div></div>':'')+'<details class="wmore"'+(mbExpanded?' open':'')+'><summary>Tùy chọn ví</summary><div class="wlinks"><button class="lnk" data-open="1">'+(bl.o?"Số dư ban đầu ("+money(bl.o)+")":"Đặt số dư ban đầu")+'</button><button type="button" class="lnk" data-recopen="1">'+(recList().length?"Khoản lặp ("+recList().length+")":"Khoản lặp hàng tháng")+'</button><button type="button" class="lnk" data-kwopen="1">'+(function(){var b=kwNote(),n=b?b.inc.length+b.out.length:0;return n?"Từ khóa +/- ("+n+")":"Từ khóa +/-"})()+'</button>'+mbPanel()+mbAIButton()+'<a class="lnk" href="./mb-gmail.html" target="_blank" rel="noopener">Kết nối Gmail MB</a></div></details></div>';
+  top.innerHTML='<div class="mnav"><button data-mo="-1" aria-label="Tháng trước"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>Tháng '+ym.m+'/'+ym.y+'</b><button data-mo="1" aria-label="Tháng sau"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>'+
+   '<div class="wallet"><button class="plus" data-add="1" aria-label="Thêm khoản thu chi"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="plus cbtn" data-chart="1" aria-pressed="'+showChart+'" aria-label="Hiện hoặc ẩn biểu đồ" title="Biểu đồ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><div class="hint">'+(key===today().slice(0,7)?"Số dư hiện tại":"Số dư cuối tháng")+'</div><div class="big'+(bl.b<0?' neg':'')+'">'+(bl.b<0?"-":"")+money(bl.b)+' <button type="button" data-walletedit="'+key+'" aria-label="Sửa số dư ví" title="Sửa số dư ví" style="display:inline-grid;place-items:center;vertical-align:middle;width:44px;height:44px;padding:0;color:inherit;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg></button></div><div class="hint wsub">Đầu tháng: '+(bl.carry<0?"-":"")+money(bl.carry)+(bl.adjust?" · Điều chỉnh: "+(bl.adjust<0?"-":"+")+money(bl.adjust):"")+'</div>'+pendTxt+'<div class="two wstats"><div><span class="hint">Thu</span><b class="good">+'+money(ms["in"])+'</b></div><div><span class="hint">Chi</span><b class="bad">-'+money(ms["out"])+'</b></div></div>'+((dOwe||dLent)?'<div class="two" style="margin-top:10px"><div><span class="hint">Mình đang nợ</span><b class="bad">'+money(dOwe)+'</b></div><div><span class="hint">Họ đang nợ mình</span><b class="good">'+money(dLent)+'</b></div></div>':'')+'<details class="wmore"'+(mbExpanded?' open':'')+'><summary>Tùy chọn ví</summary><div class="wlinks"><button class="lnk" data-open="1">'+(bl.o?"Số dư ban đầu ("+money(bl.o)+")":"Đặt số dư ban đầu")+'</button><button type="button" class="lnk" data-recopen="1">'+(recList().length?"Khoản lặp ("+recList().length+")":"Khoản lặp hàng tháng")+'</button><button type="button" class="lnk" data-kwopen="1">'+(function(){var b=kwNote(),n=b?b.inc.length+b.out.length:0;return n?"Từ khóa +/- ("+n+")":"Từ khóa +/-"})()+'</button>'+mbPanel()+mbAIButton()+'<a class="lnk" href="./mb-gmail.html" target="_blank" rel="noopener">Kết nối Gmail MB</a></div></details></div>';
   var h="",by={},cs={},tot=0;
   all.forEach(function(x){if(x.t==="out"){by[+x.day.slice(8)]=(by[+x.day.slice(8)]||0)+x.amt;cs[x.cat]=(cs[x.cat]||0)+x.amt;tot+=x.amt}});
   var views={};
@@ -13616,7 +13618,7 @@ function renderTx(top,body){
     var hd=fday;
     if(!hd){hd=hday;if(!hd||hd.indexOf(key)!==0){hd=today();if(hd.indexOf(key)!==0){hd="";all.forEach(function(x){if(x.day>hd)hd=x.day})}}}
     hday=hd;
-    views.day='<div class="mnav" style="margin:0 0 8px"><button data-hnav="-1" aria-label="Ngày trước">‹</button><b>'+dayLabel(hd)+(hd===today()?" · Hôm nay":"")+'</b><button data-hnav="1" aria-label="Ngày sau">›</button></div>'+hourChart(all.filter(function(x){return x.day===hd}));
+    views.day='<div class="mnav" style="margin:0 0 8px"><button data-hnav="-1" aria-label="Ngày trước"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>'+dayLabel(hd)+(hd===today()?" · Hôm nay":"")+'</b><button data-hnav="1" aria-label="Ngày sau"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>'+hourChart(all.filter(function(x){return x.day===hd}));
   }
   var tr=trendChart();
   if(tr)views.trend='<div class="hint" style="margin:0 0 6px"><span class="good">■ Thu</span> <span class="bad">■ Chi</span></div>'+tr;
@@ -13681,7 +13683,7 @@ function renderTx(top,body){
 function renderDebt(top,body){
   var ds=fins().filter(function(x){return x.k==="debt"}),owe=0,lent=0;
   ds.forEach(function(x){var r=debtRem(x);if(x.dir==="owe")owe+=r;else lent+=r});
-  top.innerHTML='<div class="wallet"><button class="plus" data-add="1" aria-label="Thêm khoản nợ">+</button><div class="two"><div><span class="hint">Mình đang nợ</span><b class="bad" style="font-size:19.8px">'+money(owe)+'</b></div><div><span class="hint">Họ đang nợ mình</span><b class="good" style="font-size:19.8px">'+money(lent)+'</b></div></div><div class="hint" style="margin-top:8px">Cho vay thì trừ khỏi Tổng ví, đi vay thì cộng vào. Khi thu hoặc trả lại thì Tổng ví hoàn lại tương ứng. Khoản có lãi thì số nợ gồm cả lãi đơn tích lũy theo ngày.</div></div>';
+  top.innerHTML='<div class="wallet"><button class="plus" data-add="1" aria-label="Thêm khoản nợ"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="two"><div><span class="hint">Mình đang nợ</span><b class="bad" style="font-size:19.8px">'+money(owe)+'</b></div><div><span class="hint">Họ đang nợ mình</span><b class="good" style="font-size:19.8px">'+money(lent)+'</b></div></div><div class="hint" style="margin-top:8px">Cho vay thì trừ khỏi Tổng ví, đi vay thì cộng vào. Khi thu hoặc trả lại thì Tổng ví hoàn lại tương ứng. Khoản có lãi thì số nợ gồm cả lãi đơn tích lũy theo ngày.</div></div>';
   ds.sort(function(a,b){var ad=debtRem(a)<=0,bd=debtRem(b)<=0;if(ad!==bd)return ad?1:-1;var sa=debtDays(a),sb=debtDays(b),fa=sa!==null&&sa<=DEBT_SOON,fb=sb!==null&&sb<=DEBT_SOON;if(fa!==fb)return fa?-1:1;if(fa&&fb&&sa!==sb)return sa-sb;return b.ts-a.ts});
   if(!ds.length){body.innerHTML='<div class="empty">Chưa có khoản nợ nào.</div>';return}
   body.innerHTML=ds.map(function(x){
@@ -14494,7 +14496,7 @@ function plActsHtml(p){
     if(!da.length)h+='<div class="pm" style="padding:6px 0">Chưa có hoạt động</div>';
     da.forEach(function(a){
       var it=plAItem(p,a);
-      h+='<div class="pit pa'+(a.done?' dn':'')+'"><input type="checkbox" data-pl="atick" data-pid="'+pid+'" data-aid="'+a.id+'"'+(a.done?' checked':'')+' aria-label="Đã làm '+esc(a.t)+'"><em class="ptm">'+(a.tm?esc(a.tm):'')+'</em><span class="pbd">'+(a.note?esc(a.t)+'<button type="button" class="pnt" data-pl="anote" data-pid="'+pid+'" data-aid="'+a.id+'">'+esc(a.note)+'</button>':'<i data-pl="anote" data-pid="'+pid+'" data-aid="'+a.id+'">'+esc(a.t)+'</i>')+'</span>'+(it?'<button class="pam '+(plTx(it).length?'real':'est')+'" data-pl="aamt" data-pid="'+pid+'" data-aid="'+a.id+'" aria-label="Sửa số tiền đã chi">'+(plTx(it).length?money(plR(it)):'~'+money(it.a))+'</button>':'')+'<button class="px" data-pl="adel" data-pid="'+pid+'" data-aid="'+a.id+'" aria-label="Xóa hoạt động">×</button></div>'});
+      h+='<div class="pit pa'+(a.done?' dn':'')+'"><input type="checkbox" data-pl="atick" data-pid="'+pid+'" data-aid="'+a.id+'"'+(a.done?' checked':'')+' aria-label="Đã làm '+esc(a.t)+'"><em class="ptm">'+(a.tm?esc(a.tm):'')+'</em><span class="pbd">'+(a.note?esc(a.t)+'<button type="button" class="pnt" data-pl="anote" data-pid="'+pid+'" data-aid="'+a.id+'">'+esc(a.note)+'</button>':'<i data-pl="anote" data-pid="'+pid+'" data-aid="'+a.id+'">'+esc(a.t)+'</i>')+'</span>'+(it?'<button class="pam '+(plTx(it).length?'real':'est')+'" data-pl="aamt" data-pid="'+pid+'" data-aid="'+a.id+'" aria-label="Sửa số tiền đã chi">'+(plTx(it).length?money(plR(it)):'~'+money(it.a))+'</button>':'')+'<button class="px" data-pl="adel" data-pid="'+pid+'" data-aid="'+a.id+'" aria-label="Xóa hoạt động"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'});
   }
   var unc=plUnc(p);
   if(plCfm==pid&&unc.length){
@@ -14569,7 +14571,7 @@ function renderPlan(){
     var h="",sp=0,pl=0;p.items.forEach(function(it){if(plTx(it).length){var r=plR(it);sp+=r;pl+=r}else pl+=it.a});
     var on=planOn(p),q=p.budget?sp/p.budget:0,over=pl-p.budget,pid=p.id;
     var sw='<label class="pm" style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" data-plc="on" data-pid="'+pid+'"'+(on?' checked':'')+'> '+(on?'Đang bật':typeof p.m==="boolean"?'Đã tắt':'Quá hạn · tự tắt')+'</label>';
-    var fs0=plFundSum(p),fq0=p.budget?Math.min(1,fs0/p.budget):0,fFull=p.budget&&fs0>=p.budget,fcol=fFull?'var(--good)':'var(--accent)',tot='<div style="white-space:nowrap;text-align:right"><b>'+money(sp)+'</b> / <span style="display:inline-flex;flex-direction:column;vertical-align:top;text-align:left"><button class="pam" style="font:inherit;color:inherit;text-decoration:underline dotted;text-align:left" data-pl="bud" data-pid="'+pid+'" aria-label="Sửa ngân sách">'+money(p.budget)+'</button><span style="display:flex;align-items:center;gap:5px;margin-top:5px" role="progressbar" aria-label="Gom quỹ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(fq0*100)+'" title="Gom quỹ '+cmp(fs0)+(p.budget?' / '+cmp(p.budget):'')+(fFull?' · đủ quỹ':'')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="'+(fs0?fcol:'var(--muted)')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M15 11v.01"/><path d="M16 3v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-1.342a6.008 6.008 0 0 1-1.658 2.473v2.027a1.5 1.5 0 0 1-3 0v-.583a6.04 6.04 0 0 1-1 .083h-4a6.04 6.04 0 0 1-1-.083v.583a1.5 1.5 0 0 1-3 0v-2.027a6 6 0 0 1 4-10.473h2.5l4.5-3z"/></svg><span style="flex:1;position:relative;height:15px;border-radius:8px;background:var(--line);overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;width:'+Math.round(fq0*100)+'%;background:'+fcol+';opacity:.85"></i><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;font-weight:500;color:var(--ink)">'+cmp(fs0)+'</span></span></span></span></div>';
+    var fs0=plFundSum(p),fq0=p.budget?Math.min(1,fs0/p.budget):0,fFull=p.budget&&fs0>=p.budget,fcol=fFull?'var(--good)':'var(--accent)',tot='<div style="white-space:nowrap;text-align:right"><b>'+money(sp)+'</b> / <span style="display:inline-flex;flex-direction:column;vertical-align:top;text-align:left"><button class="pam" style="font:inherit;color:inherit;text-decoration:underline dotted;text-align:left" data-pl="bud" data-pid="'+pid+'" aria-label="Sửa ngân sách">'+money(p.budget)+'</button><span style="display:flex;align-items:center;gap:5px;margin-top:5px" role="progressbar" aria-label="Gom quỹ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(fq0*100)+'" title="Gom quỹ '+cmp(fs0)+(p.budget?' / '+cmp(p.budget):'')+(fFull?' · đủ quỹ':'')+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="'+(fs0?fcol:'var(--muted)')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M15 11v.01"/><path d="M16 3v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-1.342a6.008 6.008 0 0 1-1.658 2.473v2.027a1.5 1.5 0 0 1-3 0v-.583a6.04 6.04 0 0 1-1 .083h-4a6.04 6.04 0 0 1-1-.083v.583a1.5 1.5 0 0 1-3 0v-2.027a6 6 0 0 1 4-10.473h2.5l4.5-3z"/></svg><span style="flex:1;position:relative;height:15px;border-radius:8px;background:var(--line);overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;width:'+Math.round(fq0*100)+'%;background:'+fcol+';opacity:.85"></i><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size: 12px;line-height:1;font-weight:500;color:var(--ink)">'+cmp(fs0)+'</span></span></span></span></div>';
     var del='<div class="pib-row">'+(on?'<button class="pib" data-pl="finish" data-pid="'+pid+'" aria-label="Xong dự án" title="Xong dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>':'')+'<button class="pib" data-pl="ren" data-pid="'+pid+'" aria-label="Sửa tên" title="Sửa tên"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>'+'<button class="pib'+(p.note?' has':'')+'" data-pl="pnote" data-pid="'+pid+'" aria-label="'+(p.note?"Sửa ghi chú":"Ghi chú")+'" title="'+(p.note?"Sửa ghi chú":"Ghi chú")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></button>'+'<button class="pib" data-pl="dltxt" data-pid="'+pid+'" aria-label="Tải dự án dạng văn bản" title="Tải dự án dạng văn bản (.md)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M5 20h14"/></svg></button>'+'<button class="pib bad" data-pl="delp" data-pid="'+pid+'" aria-label="Xóa dự án" title="Xóa dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></button></div>';
     if(!on&&p.done){h+='<div class="pc" style="padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border-left:3px solid var(--good)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--good)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4.5 12.5l5 5L19.5 7"/></svg><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">'+esc(p.name)+'</span><span class="pm" style="white-space:nowrap">'+money(sp)+'</span><button class="pam" style="text-decoration:underline" data-pl="reopen" data-pid="'+pid+'">Mở lại</button></div>';return h}
     if(!on){h+='<div class="pc off"><div class="pph"><div><h3>'+esc(p.name)+'</h3><div style="margin-top:2px">'+sw+'</div></div>'+tot+'</div>'+del+'</div>';return h}
@@ -14587,7 +14589,7 @@ function renderPlan(){
       var id=pid+"/"+j,done=plTx(it).length>0,r=plR(it),at='data-pid="'+pid+'" data-pj="'+j+'"',am;
       if(done){var df=r-it.a;am='<button class="pam" data-pl="edit" '+at+' aria-label="Sửa số tiền thực tế">'+(df===0?money(r):'<s style="opacity:.6">'+money(it.a)+'</s> <b class="'+(df>0?'bad':'good')+'">'+money(r)+'</b>')+'</button>'}
       else am='<em>'+money(it.a)+'</em>';
-      h+='<div class="pit'+(done?' dn':'')+'"><input type="checkbox" data-pl="tick" '+at+(done?' checked':'')+' aria-label="Đã chi '+esc(it.t)+'"><span>'+(it.note?esc(it.t)+'<button type="button" class="pm" data-pl="inote" '+at+' style="display:block;background:none;border:0;padding:0;margin:0;font:inherit;text-align:left;white-space:pre-wrap;cursor:pointer">'+esc(it.note)+'</button>':'<i data-pl="inote" '+at+' style="font-style:normal;cursor:pointer">'+esc(it.t)+'</i>')+'</span>'+am+'<button class="px" data-pl="idel" '+at+' aria-label="Xóa hạng mục">×</button></div>';
+      h+='<div class="pit'+(done?' dn':'')+'"><input type="checkbox" data-pl="tick" '+at+(done?' checked':'')+' aria-label="Đã chi '+esc(it.t)+'"><span>'+(it.note?esc(it.t)+'<button type="button" class="pm" data-pl="inote" '+at+' style="display:block;background:none;border:0;padding:0;margin:0;font:inherit;text-align:left;white-space:pre-wrap;cursor:pointer">'+esc(it.note)+'</button>':'<i data-pl="inote" '+at+' style="font-style:normal;cursor:pointer">'+esc(it.t)+'</i>')+'</span>'+am+'<button class="px" data-pl="idel" '+at+' aria-label="Xóa hạng mục"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
       if(plAsk===id)h+='<div class="pask"><input class="pin" data-plk="ask" '+at+' value="'+cmp(done?r:it.a)+'" aria-label="Số tiền thực tế"><button class="ok" data-pl="ok">Ghi chi</button><button data-pl="no">Hủy</button></div>'});
     h+='<div class="'+(over>0?'po':'pm')+'" data-bal="1" style="margin-top:8px">Dự báo tổng '+money(pl)+'&nbsp;&nbsp;·&nbsp;&nbsp;'+(over>0?'vượt ':'còn dư ')+money(over)+' so với ngân sách</div>';
     h+='<div style="display:flex;margin-top:10px"><input class="pin" data-plk="item" data-pid="'+pid+'" placeholder="Thêm hạng mục: thuê xe máy 300k" aria-label="Thêm hạng mục" autocomplete="off" style="padding:6px 10px;font-size:var(--fs-sm)"></div>'+del+'</div>';return h}
@@ -14676,7 +14678,7 @@ function openRec(){var sh=document.getElementById("recSheet");if(!sh)return;kwMo
 function openKw(){var sh=document.getElementById("recSheet");if(!sh)return;kwMode=true;kwSetTitle("Từ khóa thu / chi");document.getElementById("recBody").innerHTML=kwHtml();sh.hidden=false}
 function kwHtml(){var b=kwNote()||{inc:[],out:[]};
   function grp(t,title,sub,col,l){return '<div class="pc"><div class="prt"><b style="color:'+col+'">'+title+'</b><button type="button" class="lnk" style="padding:0" data-kw="add" data-t="'+t+'">+ Thêm</button></div><div class="pm" style="margin-top:2px">'+sub+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+
-    (l.length?l.map(function(w,i){return '<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border:1px solid color-mix(in srgb,'+col+' 45%,transparent);color:'+col+';border-radius:999px;font-size:var(--fs-sm)">'+esc(String(w))+'<button type="button" data-kw="del" data-t="'+t+'" data-i="'+i+'" aria-label="Xóa từ khóa" style="background:none;border:0;color:inherit;padding:0 4px;font-size:16px;line-height:1;cursor:pointer">×</button></span>'}).join(""):'<span class="pm">Chưa có từ khóa</span>')+'</div></div>'}
+    (l.length?l.map(function(w,i){return '<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border:1px solid color-mix(in srgb,'+col+' 45%,transparent);color:'+col+';border-radius:999px;font-size:var(--fs-sm)">'+esc(String(w))+'<button type="button" data-kw="del" data-t="'+t+'" data-i="'+i+'" aria-label="Xóa từ khóa" style="background:none;border:0;color:inherit;padding:0 4px;font-size:16px;line-height:1;cursor:pointer"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>'}).join(""):'<span class="pm">Chưa có từ khóa</span>')+'</div></div>'}
   return grp("inc","Từ khóa tiền vào (+)","Câu có từ này sẽ tự tính là khoản thu.","var(--good)",b.inc)+grp("out","Từ khóa tiền ra (−)","Câu có từ này sẽ tự tính là khoản chi.","var(--bad)",b.out)+'<div class="hint">Gõ ví dụ: lì xì 500k, lương 15tr. Có thể gõ nhiều từ cách nhau bằng dấu phẩy, không cần gõ dấu tiếng Việt. Dấu + hoặc − đặt trước số vẫn được ưu tiên hơn từ khóa. Xóa từ nào thì app không còn tự hiểu từ đó nữa.</div>'}
 function closeKwState(){kwMode=false}
 function closeRec(){var sh=document.getElementById("recSheet");if(sh)sh.hidden=true;kwMode=false}
@@ -14753,7 +14755,7 @@ function renderBud(top,body){
     tot+=x.amt}});
   var hid=(b&&Array.isArray(b.hid))?b.hid:[],off=(b&&Array.isArray(b.off))?b.off:[];OUT.forEach(function(c){if(hid.indexOf(c.k)<0&&off.indexOf(c.k)<0)L+=lim[c.k]||0});
   var cus=(b&&Array.isArray(b.cus))?b.cus:[];cus.forEach(function(c){if(off.indexOf("c"+c.id)<0)L+=c.v||0});
-  top.innerHTML='<div class="mnav"><button data-mo="-1" aria-label="Tháng trước">‹</button><b>Tháng '+ym.m+'/'+ym.y+'</b><button data-mo="1" aria-label="Tháng sau">›</button></div>';
+  top.innerHTML='<div class="mnav"><button data-mo="-1" aria-label="Tháng trước"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>Tháng '+ym.m+'/'+ym.y+'</b><button data-mo="1" aria-label="Tháng sau"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>';
   var keep=inc-L,q;
   q=L?tot/L:0;
   var sdo="";for(var si=1;si<=28;si++)sdo+='<option value="'+si+'"'+(si===sd?' selected':'')+'>'+si+'</option>';
@@ -15020,7 +15022,7 @@ function impRead(){
   }).then(function(){impBusy=false;b.disabled=false;b.textContent="Đọc lịch trình"})
 }
 function impRow(r,i){
-  return '<div class="impr'+(impFl(r).length?' wn':'')+'" data-ir="'+i+'"><input class="ed impt" data-impf="tm" data-impi="'+i+'" value="'+esc(r.tm)+'" placeholder="giờ" aria-label="Giờ" autocomplete="off"><input class="ed impn" data-impf="t" data-impi="'+i+'" value="'+esc(r.t)+'" aria-label="Hoạt động" autocomplete="off"><input class="ed impa" data-impf="a" data-impi="'+i+'" value="'+(r.a?amtTxt(r.a):"")+'" placeholder="0" aria-label="Số tiền" autocomplete="off"><button type="button" class="impfx" data-imp="fx" data-impi="'+i+'" aria-label="Đổi giữa theo người và cố định">'+(r.fix?"🔒":"👥")+'</button><button type="button" class="x" data-imp="rm" data-impi="'+i+'" aria-label="Xóa dòng">×</button><div class="impfl" id="impfl-'+i+'"></div>'+(r.note?'<div class="impnt">'+esc(r.note)+'</div>':'')+'</div>'
+  return '<div class="impr'+(impFl(r).length?' wn':'')+'" data-ir="'+i+'"><input class="ed impt" data-impf="tm" data-impi="'+i+'" value="'+esc(r.tm)+'" placeholder="giờ" aria-label="Giờ" autocomplete="off"><input class="ed impn" data-impf="t" data-impi="'+i+'" value="'+esc(r.t)+'" aria-label="Hoạt động" autocomplete="off"><input class="ed impa" data-impf="a" data-impi="'+i+'" value="'+(r.a?amtTxt(r.a):"")+'" placeholder="0" aria-label="Số tiền" autocomplete="off"><button type="button" class="impfx" data-imp="fx" data-impi="'+i+'" aria-label="Đổi giữa theo người và cố định">'+(r.fix?"🔒":"👥")+'</button><button type="button" class="x" data-imp="rm" data-impi="'+i+'" aria-label="Xóa dòng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="impfl" id="impfl-'+i+'"></div>'+(r.note?'<div class="impnt">'+esc(r.note)+'</div>':'')+'</div>'
 }
 function impFlUpd(i){
   var r=imp.rows[i],el=$i("impfl-"+i);if(!r||!el)return;
@@ -16049,7 +16051,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         var es = log[calDay] || [], tk = 0, tp = 0, tc = 0, tf = 0;
         es.forEach(function (e) { tk += e.k || 0; tp += e.p || 0; tc += e.c || 0; tf += e.f || 0 });
         var g = goal.k, over = tk > g, pct = Math.min(100, tk / g * 100), t = todayKey();
-        var h = '<div class="mnav"><button type="button" data-g="day" data-d="-1" aria-label="Ngày trước">‹</button><b>' + esc(dLabel(calDay)) + '</b><button type="button" data-g="day" data-d="1" aria-label="Ngày sau"' + (calDay >= t ? ' disabled style="opacity:.35"' : '') + '>›</button></div>';
+        var h = '<div class="mnav"><button type="button" data-g="day" data-d="-1" aria-label="Ngày trước"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + esc(dLabel(calDay)) + '</b><button type="button" data-g="day" data-d="1" aria-label="Ngày sau"' + (calDay >= t ? ' disabled style="opacity:.35"' : '') + '>›</button></div>';
         h += '<div class="card g-sum"><div class="hint">Đã nạp</div><div class="big' + (over ? ' neg' : '') + '">' + fN(tk) + ' <small>/ ' + fN(g) + ' kcal</small></div>';
         h += '<div class="g-bar' + (over ? ' over' : '') + '"><i style="width:' + pct + '%"></i></div><div class="g-mac"><span class="g-left' + (over ? ' over' : '') + '">' + (over ? 'Vượt ' + fN(tk - g) : 'Còn ' + fN(g - tk)) + ' kcal</span>';
         h += '<span>Protein <b>' + fN(tp) + (goal.p > 0 ? '/' + fN(goal.p) : '') + 'g</b></span><span>Carb <b>' + fN(tc) + 'g</b></span><span>Fat <b>' + fN(tf) + 'g</b></span></div>';
@@ -16058,7 +16060,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         if (!es.length) h += '<div class="g-empty">Chưa ghi gì. Bấm + để chụp ảnh hoặc chọn món ở bảng bên dưới.</div>';
         es.forEach(function (e, i) {
           var sub = [e.l, e.p ? "protein " + fG(e.p) + "g" : ""].filter(Boolean).join(" · ");
-          h += '<div class="g-row"><span class="g-ic" aria-hidden="true">' + ico(e.n, "") + '</span><div class="g-n">' + esc(e.n) + (sub ? '<span class="hint">' + esc(sub) + '</span>' : '') + '</div><div class="g-k">' + fN(e.k) + '<small>kcal</small></div><button type="button" class="x" data-g="del" data-i="' + i + '" aria-label="Xoá ' + esc(e.n) + '">×</button></div>';
+          h += '<div class="g-row"><span class="g-ic" aria-hidden="true">' + ico(e.n, "") + '</span><div class="g-n">' + esc(e.n) + (sub ? '<span class="hint">' + esc(sub) + '</span>' : '') + '</div><div class="g-k">' + fN(e.k) + '<small>kcal</small></div><button type="button" class="x" data-g="del" data-i="' + i + '" aria-label="Xoá ' + esc(e.n) + '"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
         });
         $("gDay").innerHTML = h;
       }
@@ -16075,7 +16077,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         function row(f) {
           var base = f.u === "g" ? "100g" : "1 " + f.u;
           return '<div class="ft-r"><button type="button" class="ft-b" data-g="pick" data-id="' + esc(f.id) + '"><span class="ft-n">' + esc(f.n) + '<span class="hint">' + esc(base) + '</span></span><b class="ft-k">' + fN(f.k) + '</b><span class="ft-m">' + cell(f.p) + '</span><span class="ft-m">' + cell(f.c) + '</span><span class="ft-m">' + cell(f.f) + '</span></button>' +
-            (hasX ? '<span class="ft-x">' + (f.mine ? '<button type="button" class="x" data-g="delc" data-id="' + esc(f.id) + '" aria-label="Xoá món ' + esc(f.n) + '">×</button>' : '') + '</span>' : '') + '</div>';
+            (hasX ? '<span class="ft-x">' + (f.mine ? '<button type="button" class="x" data-g="delc" data-id="' + esc(f.id) + '" aria-label="Xoá món ' + esc(f.n) + '"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : '') + '</span>' : '') + '</div>';
         }
         var h = '<div class="ft" role="group" aria-label="Bảng calo"><div class="ft-h" aria-hidden="true"><div class="ft-hg"><span>Món</span><span>Kcal</span><span>Pro</span><span>Carb</span><span>Fat</span></div>' + (hasX ? '<span class="ft-x"></span>' : '') + '</div>';
         if (fcat === "all") {
@@ -16103,7 +16105,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         }
       }
       function closeSheet() { var a = document.activeElement; if (a && a.blur && sheet.contains(a)) a.blur(); sheet.hidden = true; box.innerHTML = ""; cur = null; scan = null }
-      function head(t, ic) { return '<div class="shead"><b>' + (ic ? '<span aria-hidden="true">' + ic + '</span> ' : '') + esc(t) + '</b><button type="button" class="x" data-g="sx" aria-label="Đóng">×</button></div>' }
+      function head(t, ic) { return '<div class="shead"><b>' + (ic ? '<span aria-hidden="true">' + ic + '</span> ' : '') + esc(t) + '</b><button type="button" class="x" data-g="sx" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' }
       function fld(label, id, val, ph) { return '<label class="g-f"><span>' + label + '</span><input id="' + id + '" class="ed" type="text" inputmode="text" autocomplete="off" value="' + esc(val == null ? "" : val) + '" placeholder="' + esc(ph || "") + '"></label>' }
       function openAdd(f) {
         var isG = f.u === "g", def = isG ? 100 : 1, ch = isG ? [50, 100, 150, 200, 300] : [.5, 1, 1.5, 2, 3];
@@ -16258,7 +16260,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
           var tk = 0; sc.items.forEach(function (x) { tk += x.k });
           if (!sc.items.length) h += '<div class="g-empty">Không thấy món ăn trong ảnh.' + (sc.note ? ' ' + esc(sc.note) : '') + '</div><div class="row"><span></span><button type="button" class="add" data-g="shot">Chụp lại</button></div>';
           else {
-            sc.items.forEach(function (x, i) { h += '<div class="g-ai"><div class="g-n">' + esc(x.n) + (x.l ? '<span class="hint">' + esc(x.l) + (x.p ? ' · protein ' + fG(x.p) + 'g' : '') + '</span>' : '') + '</div><input class="ed" type="text" inputmode="text" data-ai="' + i + '" value="' + x.k + '" aria-label="Kcal của ' + esc(x.n) + '"><small>kcal</small><button type="button" class="x" data-g="airm" data-i="' + i + '" aria-label="Bỏ ' + esc(x.n) + '">×</button></div>' });
+            sc.items.forEach(function (x, i) { h += '<div class="g-ai"><div class="g-n">' + esc(x.n) + (x.l ? '<span class="hint">' + esc(x.l) + (x.p ? ' · protein ' + fG(x.p) + 'g' : '') + '</span>' : '') + '</div><input class="ed" type="text" inputmode="text" data-ai="' + i + '" value="' + x.k + '" aria-label="Kcal của ' + esc(x.n) + '"><small>kcal</small><button type="button" class="x" data-g="airm" data-i="' + i + '" aria-label="Bỏ ' + esc(x.n) + '"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' });
             h += '<div class="g-prev" id="gaT">Tổng <b>' + fN(tk) + ' kcal</b></div><div class="hint" style="margin:2px 2px 0">Ước tính từ ảnh, có thể lệch khá nhiều. Sửa số kcal nếu bạn biết chính xác.' + (sc.note ? ' ' + esc(sc.note) : '') + '</div>' +
               '<div class="row"><span class="hint">' + (calDay === todayKey() ? "Ghi vào hôm nay" : "Ghi vào " + dLabel(calDay)) + '</span><button type="button" class="add" id="gOk" data-g="aiok">Thêm</button></div>';
           }
@@ -18875,7 +18877,7 @@ window.addEventListener("click",function(e){
 
     /* 4. Sidebar, khoảng cách, icon nét mảnh 1.75px */
     html:root[data-skin="studio"] body #neNav .ne-lbl {
-      font-size: 11.5px !important;
+      font-size: 12px !important;
       font-weight: 600 !important;
       letter-spacing: .01em !important
     }
@@ -19108,7 +19110,7 @@ window.addEventListener("click",function(e){
       background: transparent !important;
       box-shadow: none !important;
       color: var(--muted) !important;
-      font-size: 11px !important;
+      font-size: 12px !important;
       font-weight: 500 !important;
       line-height: 1.1 !important;
       position: relative !important
@@ -19309,7 +19311,7 @@ window.addEventListener("click",function(e){
       display: inline-flex !important;
       border-radius: 999px !important;
       padding: 3px 10px !important;
-      font-size: 11px !important;
+      font-size: 12px !important;
       font-weight: 600 !important
     }
 
@@ -19714,8 +19716,8 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body :is(#notesView .frow, #finView > .seg, #gymView > .seg) { display: flex !important; position: sticky !important; top: calc(var(--st) + var(--C)) !important; bottom: auto !important; left: auto !important; right: auto !important; z-index: 15 !important; width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 -20px 4px !important; padding: 4px 20px 8px !important; gap: 8px !important; justify-content: flex-start !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; background: var(--bg) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; backdrop-filter: none !important }
     html:root:root:root body #gymView[hidden] > .seg { display: none !important }
     html:root:root:root body #notesView .frow .fwrap { display: none !important }
-    html:root:root:root[data-skin] body #filters { display: flex !important; height: 36px !important; min-height: 0 !important; flex-wrap: nowrap !important; gap: 8px !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; width: auto !important; mask: none !important; -webkit-mask: none !important; background: none !important; border: 0 !important }
-    html:root:root:root[data-skin] body :is(#filters, #finView > .seg, #gymView > .seg) > .chip { position: relative !important; flex: none !important; width: auto !important; min-width: 0 !important; height: 36px !important; min-height: 0 !important; margin: 0 !important; padding: 0 13px !important; border: 0 !important; border-radius: 9px !important; background: var(--fl-tag) !important; color: var(--fl-tagc) !important; font-size: 14.5px !important; font-weight: 500 !important; line-height: 36px !important; box-shadow: none !important; transform: none !important; white-space: nowrap }
+    html:root:root:root[data-skin] body #filters { display: flex !important; height: 40px !important; min-height: 0 !important; flex-wrap: nowrap !important; gap: 8px !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; width: auto !important; mask: none !important; -webkit-mask: none !important; background: none !important; border: 0 !important }
+    html:root:root:root[data-skin] body :is(#filters, #finView > .seg, #gymView > .seg) > .chip { position: relative !important; flex: none !important; width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 14px !important; border: 0 !important; border-radius: 10px !important; background: var(--fl-tag) !important; color: var(--fl-tagc) !important; font-size: 14.5px !important; font-weight: 500 !important; line-height: 40px !important; box-shadow: none !important; transform: none !important; white-space: nowrap }
     html:root:root:root[data-skin] body :is(#filters, #finView > .seg, #gymView > .seg) > .chip[aria-pressed="true"] { background: var(--on) !important; color: var(--bg) !important }
     html:root:root:root body :is(#finView, #gymView) > .seg::before, html:root:root:root body :is(#finView, #gymView) > .seg::after, html:root:root:root body :is(#filters, .seg) > .chip::before { display: none !important }
     html:root:root:root:root:root[data-skin] body #filters > .chip[data-addtag] { order: -1; font-size: 0 !important } html:root:root:root:root:root[data-skin] body main #filters > .chip[data-addtag]::after { content: "+  Thêm tag" !important; display: inline !important; position: static !important; white-space: pre; font-size: 14.5px !important; background: none !important }
@@ -19742,15 +19744,15 @@ window.addEventListener("click",function(e){
     .iccs { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; min-height: 46px; margin: 6px 0 0 }
     html:root:root:root[data-skin] body .edit > .iccs { order: 5; margin: 8px -18px 0 !important; padding: 0 18px !important }
     .iccs .icpv { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, currentColor 11%, var(--surface)) }
-    html:root:root:root[data-skin] body .iccs button { flex: none; display: grid; place-items: center; width: 36px; min-width: 0; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer }
+    html:root:root:root[data-skin] body .iccs button { flex: none; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer }
     html:root:root:root[data-skin] body .iccs button:not(.icau)::before { content: ""; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; background: var(--sw) }
     html:root:root:root[data-skin] body .iccs button:not(.icau)[aria-pressed="true"]::before { box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--sw) }
-    html:root:root:root[data-skin] body .iccs .icau { width: auto; height: 34px; padding: 0 11px; border-radius: 8px; background: var(--fl-tag); color: var(--fl-tagc); font-size: 13.5px }
+    html:root:root:root[data-skin] body .iccs .icau { width: auto; height: 40px; padding: 0 13px; border-radius: 8px; background: var(--fl-tag); color: var(--fl-tagc); font-size: 13.5px }
     html:root:root:root[data-skin] body .iccs .icau[aria-pressed="true"] { background: var(--on); color: var(--bg) }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .txt { grid-column: 2; grid-row: 1; padding: 1px 0 0 !important; font-size: 16px !important; line-height: 1.4 !important; min-width: 0 }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .txt .tw { font-size: 16px !important; font-weight: 500 !important; line-height: 1.4 !important; letter-spacing: -.018em; overflow-wrap: anywhere }
     html:root:root:root body #list .note.swcard .fl-dt > span { grid-column: 2; grid-row: 2; font-size: 13.5px; line-height: 1.5; color: var(--muted) }
-    html:root:root:root body #list .note.swcard .fl-dt > .fl-more { grid-column: 3; grid-row: 1 / span 2; width: 34px; height: 46px; margin: 0; transform: rotate(90deg); color: var(--on) }
+    html:root:root:root body #list .note.swcard .fl-dt > .fl-more { position: relative; grid-column: 3; grid-row: 1 / span 2; width: 36px; height: 46px; margin: 0; transform: rotate(90deg); color: var(--on) } html:root:root:root body #list .note.swcard .fl-dt > .fl-more::before { content: ""; position: absolute; inset: -4px }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .hint { grid-column: 2 / 4; grid-row: 3; padding: 6px 8px 0 0 !important; font-size: 14.5px !important; line-height: 1.5 !important }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .meta { grid-column: 2 / 4; grid-row: 4; margin: 8px 8px 0 0 !important }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .thumbs { grid-column: 2 / 4; grid-row: 5; margin: 10px 0 0 !important; padding-right: 6px !important; box-sizing: border-box; min-height: 0 !important; height: auto !important }
@@ -19823,8 +19825,11 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body #gymView .g-time { font-weight: 600 !important; letter-spacing: -.04em }
     html:root:root:root body:not(.composing, .editing, .psheet) #toast { bottom: calc(86px + var(--sab)) !important }
   }
-</style>
-<style id="ne-ux-polish">
+  /* Phản hồi chạm tức thì 120ms trên thẻ danh sách & dòng giao dịch */
+  .swcard, .tmg { transition: background-color 120ms cubic-bezier(.2, 0, 0, 1) }
+  @media (max-width: 999px), (pointer: coarse) {
+    .swcard:active, .tmg:active { background-color: color-mix(in srgb, var(--ink) 5%, var(--surface)) !important }
+  }
   /* ===== Hoàn thiện UI/UX chung & một tay mobile (áp lên bản mới nhất, không đổi bố cục) ===== */
   html, body { overscroll-behavior-y: contain }
   .sheet > .box, .psh > .box, .smenu, .fmenu, .my-pop { overscroll-behavior: contain }
