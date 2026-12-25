@@ -11587,8 +11587,10 @@ function mapLink(x){
 function clean(t){return t.replace(/#(quanan|an|nho|ytuong|idea|viec|todo)\b/gi,"").replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim()||t}
 var openId=null,expanded={},swipedId=null,lastDel=null,toastT=null;
 function picker(x){return '<div class="pick">'+KEYS.map(function(k){var c=CATS[k];return '<button class="tag" data-set="'+k+'" data-id="'+x.id+'" aria-pressed="'+(x.cat===k)+'" style="background:var(--c-'+c.c+'-bg);color:var(--c-'+c.c+')">'+c.n+'</button>'}).join('')+'<button class="tag ghost" data-addtag="1" data-addfrom="card:'+x.id+'" aria-label="Tạo tag mới" style="background:transparent;color:var(--muted);border:1px solid var(--line)">＋ Tag</button></div>'}
-var pending=null,pendingOld="";try{var pj=JSON.parse(localStorage.getItem("pendmap")||"null");if(pj&&Date.now()-pj.ts<36e5){pending=pj.id;pendingOld=pj.old||""}}catch(e){}
-function setPending(id,oldLink){pending=id;pendingOld=oldLink||"";try{if(id==null)localStorage.removeItem("pendmap");else localStorage.setItem("pendmap",JSON.stringify({id:id,old:pendingOld,ts:Date.now()}))}catch(e){}}
+var pending=null,pendingOld="",pendAt=0,pendTimer=null;try{var pj=JSON.parse(localStorage.getItem("pendmap")||"null");if(pj&&Date.now()-pj.ts<6e4){pending=pj.id;pendingOld=pj.old||"";pendAt=pj.ts}}catch(e){}
+function setPending(id,oldLink){clearTimeout(pendTimer);pending=id;pendingOld=oldLink||"";pendAt=id==null?0:Date.now();try{if(id==null)localStorage.removeItem("pendmap");else localStorage.setItem("pendmap",JSON.stringify({id:id,old:pendingOld,ts:pendAt}))}catch(e){}}
+function clearPend(){if(pending==null)return;setPending(null);if(!editing)renderNotes()}
+document.addEventListener("click",function(e){if(pending!=null&&Date.now()-pendAt>800&&!e.target.closest("[data-paste],[data-pend]"))clearPend()},true);
 var MAPRE=/https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)[^\s]*/i;
 function attach(id,txt,auto){
   var m=(txt||"").match(MAPRE),n=notes.find(function(x){return x.id==id});
@@ -11602,7 +11604,12 @@ function attach(id,txt,auto){
 }
 function pasteInto(id,manual){
   function ask(){dlgAsk({title:"Dán link Google Maps mới",ph:"https://maps.app.goo.gl/...",ok:"Gắn link"},function(v){if(v&&!attach(id,v,false))return"Đây không phải link Google Maps."})}
-  try{navigator.clipboard.readText().then(function(t){if(!attach(id,t,!manual)&&manual){if(t&&t.trim()&&!MAPRE.test(t))toast("Link vừa sao chép không phải link Google Maps.");else ask()}},function(){if(manual)ask()})}catch(e){if(manual)ask()}
+  if(!manual){clearTimeout(pendTimer);pendTimer=setTimeout(clearPend,20000)}
+  try{navigator.clipboard.readText().then(function(t){
+    if(attach(id,t,!manual))return;
+    if(manual){if(t&&t.trim()&&!MAPRE.test(t)){clearPend();toast("Link vừa sao chép không phải link Google Maps.")}else ask()}
+    else clearPend();
+  },function(){if(manual)ask()})}catch(e){if(manual)ask()}
 }
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')}
@@ -12592,7 +12599,6 @@ function noteCard(x,grouped){
   var tl=(!x.fin&&(ml||tagHas(x.cat,"l")))?telOf(x):"";if(tl)h+='<a class="tel" href="tel:'+tl+'" aria-label="Gọi '+telFmt(tl)+'" title="Gọi '+telFmt(tl)+'">'+IC_TEL+'</a>';
   if(x.score>0&&!FLM.matches)h+='<span class="rt" style="--c:'+scCol(x.score)+'" title="Điểm '+scTxt(x.score)+'/10" aria-label="'+scTxt(x.score)+' điểm trên 10">'+scTxt(x.score)+'</span>';
   if(x.br&&x.br.length)h+='<button type="button" class="tag brchip" data-brt="'+x.id+'" aria-expanded="'+(brOpen!=null&&brOpen==x.id)+'" style="background:var(--c-other-bg);color:var(--c-other)">+'+x.br.length+' chi nhánh '+((brOpen!=null&&brOpen==x.id)?'▴':'▾')+'</button>';
-  if(ml&&pending==x.id)h+='<button class="tag" data-paste="'+x.id+'" style="background:var(--c-other-bg);color:var(--c-other)">'+(has?'Thay link':'Dán link')+'</button>';
   var di=dueInfo(x);if(di)h+='<span class="due '+di.cl+'" title="Hạn chót"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+di.lb+'</span>';
   h+=priceTag(x);
   if(tx0.indexOf("\n")>-1)h+='<span class="more">+'+(tx0.split("\n").length-1)+' dòng</span>';
