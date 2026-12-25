@@ -18459,28 +18459,33 @@ window.addEventListener("click",function(e){
       --ne-ease: cubic-bezier(0.23, 1, 0.32, 1)
     }
 
-    main {
+    html:root[data-skin] body main,
+    html:root body main {
       padding: 8px 14px 0 !important
     }
 
     /* 1. Header gọn, 3 nút góc trên đồng bộ 38x38 bo 12px */
-    .hdr {
+    html:root[data-skin] body .hdr,
+    html:root body .hdr {
       margin: 0 0 10px !important;
       padding: 2px 0 4px !important;
       align-items: center !important;
       gap: 10px !important
     }
 
-    h1.logo {
+    html:root[data-skin] body h1.logo,
+    html:root body h1.logo {
       margin: 0 !important
     }
 
-    .hr {
+    html:root[data-skin] body .hr,
+    html:root body .hr {
       gap: 8px !important;
       align-items: center !important
     }
 
-    .hdr .hsearch .search:not(:focus):not(.has) {
+    html:root[data-skin] body .hdr .hsearch .search:not(:focus):not(.has),
+    html:root body .hdr .hsearch .search:not(:focus):not(.has) {
       width: 38px !important;
       min-width: 38px !important;
       height: 38px !important;
@@ -18492,8 +18497,10 @@ window.addEventListener("click",function(e){
       box-shadow: 0 1px 3px rgba(15, 23, 42, .05) !important
     }
 
-    .hdr .hsearch .search:focus,
-    .hdr .hsearch .search.has {
+    html:root[data-skin] body .hdr .hsearch .search:focus,
+    html:root[data-skin] body .hdr .hsearch .search.has,
+    html:root body .hdr .hsearch .search:focus,
+    html:root body .hdr .hsearch .search.has {
       height: 38px !important;
       border-radius: 12px !important;
       border: 1px solid var(--accent) !important;
@@ -18501,13 +18508,15 @@ window.addEventListener("click",function(e){
       box-shadow: 0 2px 8px rgba(15, 23, 42, .06) !important
     }
 
-    .hr>.dv-btn {
+    html:root[data-skin] body .hr>.dv-btn,
+    html:root body .hr>.dv-btn {
       width: 38px !important;
       height: 38px !important;
       border-radius: 12px !important
     }
 
-    .hr>.dv-btn .dv-ic {
+    html:root[data-skin] body .hr>.dv-btn .dv-ic,
+    html:root body .hr>.dv-btn .dv-ic {
       width: 38px !important;
       height: 38px !important;
       border-radius: 12px !important;
@@ -18517,16 +18526,19 @@ window.addEventListener("click",function(e){
       box-shadow: 0 1px 3px rgba(15, 23, 42, .05) !important
     }
 
-    .hr>.dv-btn[aria-expanded="true"] .dv-ic {
+    html:root[data-skin] body .hr>.dv-btn[aria-expanded="true"] .dv-ic,
+    html:root body .hr>.dv-btn[aria-expanded="true"] .dv-ic {
       background: var(--accent) !important;
       color: var(--accent-ink) !important;
       border-color: transparent !important
     }
 
-    #setBtn {
+    html:root[data-skin] body #setBtn,
+    html:root body #setBtn {
       width: 38px !important;
       height: 38px !important;
       min-width: 38px !important;
+      min-height: 38px !important;
       padding: 0 !important;
       border-radius: 12px !important;
       background: var(--surface) !important;
@@ -18538,11 +18550,14 @@ window.addEventListener("click",function(e){
     }
 
     /* 2. Thanh 3 tab xuống đáy (Bottom Navigation Bar) */
-    .tabs {
+    html:root[data-skin] body .tabs,
+    html:root body .tabs {
       position: fixed !important;
+      top: auto !important;
       left: 0 !important;
       right: 0 !important;
       bottom: 0 !important;
+      height: auto !important;
       z-index: 30 !important;
       margin: 0 !important;
       padding: 6px 12px calc(8px + var(--sab)) !important;
@@ -18551,18 +18566,23 @@ window.addEventListener("click",function(e){
       background: color-mix(in srgb, var(--surface) 88%, transparent) !important;
       backdrop-filter: blur(20px) saturate(1.4) !important;
       -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+      border: 0 !important;
       border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent) !important;
       border-radius: 0 !important;
       box-shadow: 0 -4px 20px rgba(15, 23, 42, .05) !important
     }
 
-    body.composing .tabs,
-    body.editing .tabs,
-    body.gym .tabs {
+    html:root[data-skin] body.composing .tabs,
+    html:root[data-skin] body.editing .tabs,
+    html:root[data-skin] body.gym .tabs,
+    html:root body.composing .tabs,
+    html:root body.editing .tabs,
+    html:root body.gym .tabs {
       display: none !important
     }
 
-    .tabs .chip[data-tab] {
+    html:root[data-skin] body .tabs .chip[data-tab],
+    html:root body .tabs .chip[data-tab] {
       flex: 1 1 0 !important;
       display: flex !important;
       flex-direction: column !important;
@@ -18570,6 +18590,7 @@ window.addEventListener("click",function(e){
       justify-content: center !important;
       gap: 3px !important;
       height: 48px !important;
+      min-height: 48px !important;
       padding: 4px 6px !important;
       margin: 0 !important;
       border: 0 !important;
@@ -18583,14 +18604,18 @@ window.addEventListener("click",function(e){
       position: relative !important
     }
 
-    .tabs .chip[data-tab]::after,
-    .tabs .chip[data-tab]::before {
+    html:root[data-skin] body .tabs .chip[data-tab]::after,
+    html:root[data-skin] body .tabs .chip[data-tab]::before,
+    html:root body .tabs .chip[data-tab]::after,
+    html:root body .tabs .chip[data-tab]::before {
       display: none !important
     }
 
-    .tabs .chip[data-tab][aria-pressed="true"] {
+    html:root[data-skin] body .tabs .chip[data-tab][aria-pressed="true"],
+    html:root body .tabs .chip[data-tab][aria-pressed="true"] {
       color: var(--accent) !important;
       background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+      box-shadow: none !important;
       font-weight: 600 !important
     }
 
@@ -18611,14 +18636,16 @@ window.addEventListener("click",function(e){
       stroke-linejoin: round
     }
 
-    .tabs .chip[data-tab] .tbadge {
+    html:root[data-skin] body .tabs .chip[data-tab] .tbadge,
+    html:root body .tabs .chip[data-tab] .tbadge {
       position: absolute !important;
       top: 4px !important;
       right: calc(50% - 20px) !important;
       margin: 0 !important
     }
 
-    .fab {
+    html:root[data-skin] body .fab,
+    html:root body .fab {
       bottom: calc(74px + var(--sab)) !important;
       right: 16px !important;
       width: 54px !important;
@@ -18628,8 +18655,10 @@ window.addEventListener("click",function(e){
     }
 
     /* 3. Thanh lọc Tag đưa lên đầu danh sách dạng pill ngang */
-    #filters {
+    html:root[data-skin] body #filters,
+    html:root body #filters {
       position: static !important;
+      top: auto !important;
       left: auto !important;
       right: auto !important;
       bottom: auto !important;
@@ -18650,18 +18679,21 @@ window.addEventListener("click",function(e){
       display: none
     }
 
-    #filters .chip {
+    html:root[data-skin] body #filters .chip,
+    html:root body #filters .chip {
       flex: none !important;
       border-radius: 999px !important;
       padding: 6px 13px !important;
       font-size: 13px !important;
       font-weight: 500 !important;
       background: var(--surface) !important;
+      color: var(--ink) !important;
       border: 1px solid color-mix(in srgb, var(--line) 65%, transparent) !important;
       box-shadow: 0 1px 2px rgba(15, 23, 42, .03) !important
     }
 
-    #filters .chip[aria-pressed="true"] {
+    html:root[data-skin] body #filters .chip[aria-pressed="true"],
+    html:root body #filters .chip[aria-pressed="true"] {
       background: var(--ink) !important;
       color: var(--surface) !important;
       border-color: transparent !important;
@@ -18669,74 +18701,122 @@ window.addEventListener("click",function(e){
     }
 
     /* 4. Thẻ ghi chú & Tiêu đề nhóm phong cách Apple Notes / Things 3 */
-    #notesView,
-    #finView,
-    #planView {
+    html:root[data-skin] body #notesView,
+    html:root[data-skin] body #finView,
+    html:root[data-skin] body #planView,
+    html:root body #notesView,
+    html:root body #finView,
+    html:root body #planView {
       padding-bottom: calc(96px + var(--sab)) !important
     }
 
-    .cgrp {
+    html:root[data-skin] body .cgrp,
+    html:root body .cgrp {
       padding: 14px 4px 8px !important;
+      margin: 0 !important;
       font-size: 13px !important;
       font-weight: 600 !important;
       color: var(--muted) !important;
       letter-spacing: .01em !important
     }
 
-    .note {
+    html:root[data-skin] body #list .swrap,
+    html:root body #list .swrap {
+      margin-bottom: 11px !important;
+      border-radius: 18px !important
+    }
+
+    html:root[data-skin] body .swcard,
+    html:root[data-skin] body .note,
+    html:root body .swcard,
+    html:root body .note {
       border-radius: 18px !important;
       padding: 15px 16px !important;
-      margin-bottom: 11px !important;
       background: var(--surface) !important;
       border: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important;
       box-shadow: 0 2px 8px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .025) !important
     }
 
-    .note .txt {
+    html:root[data-skin] body #list .swrap .note,
+    html:root body #list .swrap .note {
+      margin-bottom: 0 !important
+    }
+
+    html:root[data-skin] body .note .txt,
+    html:root body .note .txt {
       font-size: 15px !important;
       line-height: 1.48 !important;
       letter-spacing: -.01em !important
     }
 
-    .note .hint {
+    html:root[data-skin] body .note .hint,
+    html:root body .note .hint {
       font-size: 13px !important;
       line-height: 1.45 !important
     }
 
-    .note .thumbs img {
+    html:root[data-skin] body .note .thumbs img,
+    html:root body .note .thumbs img {
       border-radius: 12px !important
     }
 
-    .note .meta {
+    html:root[data-skin] body .note .meta,
+    html:root body .note .meta {
       gap: 6px !important;
       margin-top: 10px !important
     }
 
     /* 5. Đồng bộ Chi tiêu, Dự án & Chuyển động xúc giác */
-    .wallet,
-    .card,
-    .pc {
+    html:root[data-skin] body .wallet,
+    html:root[data-skin] body .card,
+    html:root[data-skin] body .pc,
+    html:root[data-skin] body .tgc,
+    html:root body .wallet,
+    html:root body .card,
+    html:root body .pc,
+    html:root body .tgc {
       border-radius: 18px !important;
-      padding: 16px !important;
       border: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important;
       box-shadow: 0 2px 8px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .025) !important
     }
 
-    #finView .seg {
+    html:root[data-skin] body .wallet,
+    html:root[data-skin] body .card,
+    html:root[data-skin] body .pc,
+    html:root body .wallet,
+    html:root body .card,
+    html:root body .pc {
+      padding: 16px !important
+    }
+
+    html:root[data-skin] body .tgc .swcard,
+    html:root body .tgc .swcard {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important
+    }
+
+    html:root[data-skin] body #finView .seg,
+    html:root body #finView .seg {
       border-radius: 14px !important;
       padding: 3px !important;
       background: color-mix(in srgb, var(--ink) 6%, transparent) !important
     }
 
-    #finView .seg .chip[aria-pressed="true"] {
+    html:root[data-skin] body #finView .seg .chip[aria-pressed="true"],
+    html:root body #finView .seg .chip[aria-pressed="true"] {
       border-radius: 11px !important;
       box-shadow: 0 1px 4px rgba(15, 23, 42, .1) !important
     }
 
-    #notesView>.box,
-    .edit,
-    #finSheet .box,
-    #gSheet .box {
+    html:root[data-skin] body #notesView>.box,
+    html:root[data-skin] body .edit,
+    html:root[data-skin] body #finSheet .box,
+    html:root[data-skin] body #gSheet .box,
+    html:root body #notesView>.box,
+    html:root body .edit,
+    html:root body #finSheet .box,
+    html:root body #gSheet .box {
       border-radius: 22px !important
     }
 
