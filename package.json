@@ -5,8 +5,8 @@
   "scripts": {
     "prepare:www": "node scripts/prepare-www.mjs",
     "cap:sync": "npm run prepare:www && npx cap sync android",
-    "qc:mobile": "npm run prepare:www && node scripts/qc-mobile.mjs",
-    "qc:pc": "npm run prepare:www && node scripts/qc-pc.mjs",
+    "qc:mobile": "npm run prepare:www && node scripts/qc-all.mjs",
+    "qc:pc": "npm run prepare:www && node scripts/qc-all.mjs",
     "qc:all": "npm run prepare:www && node scripts/qc-all.mjs"
   },
   "dependencies": {

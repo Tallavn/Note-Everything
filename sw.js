@@ -1,6 +1,6 @@
 /* Service worker: luôn lấy bản mới từ mạng trước, chỉ dùng cache khi mất mạng */
-var V="noteeverything-20261225-7";
-self.addEventListener("install",function(){self.skipWaiting()});
+var V="noteeverything-20261225-8";
+self.addEventListener("install",function(e){self.skipWaiting();e.waitUntil(caches.open(V).then(function(c){return c.addAll(["./index.html","./manifest.webmanifest","./icon-192.png"])}).catch(function(){}))});
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){
