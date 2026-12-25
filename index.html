@@ -18450,8 +18450,7 @@ window.addEventListener("click",function(e){
 </script>
 <script src="./a9-errors.js?v=20261216" defer></script>
 <style id="ne-mobile-app">
-  .tabs .mb-ic,
-  .mb-page-title {
+  .tabs .mb-ic {
     display: none
   }
 
@@ -18465,66 +18464,18 @@ window.addEventListener("click",function(e){
       padding: 8px 14px 0 !important
     }
 
-    /* 1. Large Title Header (Craft / OriginOS) + 3 nút tròn 38x38 */
+    /* 1. Giữ nguyên logo gốc của app, căn thẳng hàng với 3 nút tròn 38x38 */
     html:root[data-skin] body .hdr,
     html:root body .hdr {
       margin: 0 0 12px !important;
       padding: 2px 0 4px !important;
-      align-items: flex-end !important;
+      align-items: center !important;
       gap: 10px !important
     }
 
     html:root[data-skin] body h1.logo,
     html:root body h1.logo {
-      margin: 0 !important;
-      display: flex !important;
-      flex-direction: row !important;
-      flex-wrap: wrap !important;
-      justify-content: flex-start !important;
-      align-items: baseline !important;
-      text-align: left !important;
-      gap: 0 !important;
-      line-height: 1 !important
-    }
-
-    html:root[data-skin] body h1.logo .lg-n,
-    html:root[data-skin] body h1.logo .lg-e,
-    html:root body h1.logo .lg-n,
-    html:root body h1.logo .lg-e {
-      font-family: inherit !important;
-      font-size: 9.5px !important;
-      font-weight: 700 !important;
-      letter-spacing: .16em !important;
-      text-transform: uppercase !important;
-      color: var(--accent) !important;
-      padding-left: 0 !important;
-      margin: 0 !important;
-      line-height: 1.2 !important
-    }
-
-    html:root[data-skin] body h1.logo .lg-n,
-    html:root body h1.logo .lg-n {
-      margin-right: 4px !important
-    }
-
-    html:root[data-skin] body h1.logo .lg-l,
-    html:root body h1.logo .lg-l {
-      display: none !important
-    }
-
-    html:root[data-skin] body .mb-page-title,
-    html:root body .mb-page-title {
-      display: block !important;
-      flex-basis: 100% !important;
-      width: 100% !important;
-      text-align: left !important;
-      font-family: inherit !important;
-      font-size: 25px !important;
-      font-weight: 800 !important;
-      letter-spacing: -.02em !important;
-      line-height: 1.18 !important;
-      color: var(--ink) !important;
-      margin-top: 2px !important
+      margin: 0 !important
     }
 
     html:root[data-skin] body .hr,
@@ -19037,7 +18988,6 @@ window.addEventListener("click",function(e){
     fin: '<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7l12-3v3M16 13.5h.01"/>',
     plan: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
   };
-  var titles = { notes: 'Ghi chú', fin: 'Chi tiêu', plan: 'Dự án' };
   var buttons = document.querySelectorAll('.tabs .chip[data-tab]');
   for (var i = 0; i < buttons.length; i++) {
     var b = buttons[i], k = b.getAttribute('data-tab');
@@ -19048,26 +18998,6 @@ window.addEventListener("click",function(e){
     ic.innerHTML = '<svg viewBox="0 0 24 24">' + icons[k] + '</svg>';
     b.insertBefore(ic, b.firstChild);
   }
-  var logo = document.getElementById('logo');
-  var titleEl = document.getElementById('mbPageTitle');
-  if (logo && !titleEl) {
-    titleEl = document.createElement('span');
-    titleEl.id = 'mbPageTitle';
-    titleEl.className = 'mb-page-title';
-    titleEl.textContent = 'Ghi chú';
-    logo.appendChild(titleEl);
-  }
-  function syncTitle() {
-    if (!titleEl) return;
-    var active = document.querySelector('.tabs .chip[data-tab][aria-pressed="true"]');
-    var key = active ? active.getAttribute('data-tab') : 'notes';
-    titleEl.textContent = titles[key] || 'Ghi chú';
-  }
-  var tabsEl = document.querySelector('.tabs');
-  if (tabsEl && window.MutationObserver) {
-    new MutationObserver(syncTitle).observe(tabsEl, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
-  }
-  syncTitle();
   var mqMobile = window.matchMedia('(max-width: 700px)');
   function moveNoteFooter() {
     if (!mqMobile.matches) return;
