@@ -11414,7 +11414,15 @@ function editTag(k,name,f,col){f=f||"";
   it.n=name;it.f=f||"";if(col)it.c=col;st.upd=now;save();render();sync();setUndo("Đã sửa tag",sn);return k;
 }
 /* Hộp tạo / sửa tag: tên + tùy chọn tính năng. Dùng class "sheet" nên vuốt đổi tab tự bị chặn khi đang mở. */
-var TAGOPT=[["l","📍","Địa điểm","Nút bản đồ, lưu vị trí, chi nhánh"],["c","📷","Camera","Nút chụp ảnh ngay trên thẻ"],["t","✓","Tick","Ô tick đánh dấu đã xong"],["d","⏰","Hạn chót","Chọn ngày giờ hạn cho ghi chú"],["h","🙈","Ẩn khỏi Tất cả","Ghi chú chỉ hiện khi bấm vào tag này"],["p","🔒","Khóa PIN","Phải nhập PIN mới xem được ghi chú của tag này"]],tagSh=null,tagCtx=null;
+var TAGIC={
+  l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>',
+  c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>',
+  t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.8-5.2"/></svg>',
+  d:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  h:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.4 10.4 0 0 1 12 5c5.5 0 9.3 4.7 10 7a17 17 0 0 1-3.3 4.6M6.6 6.6C4.2 8.2 2.6 10.5 2 12c.7 2.3 4.5 7 10 7 1.6 0 3.1-.4 4.4-1"/></svg>',
+  p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+var TAGOPT=[["l","Địa điểm","Nút bản đồ, lưu vị trí, chi nhánh"],["c","Camera","Nút chụp ảnh ngay trên thẻ"],["t","Tick","Ô tick đánh dấu đã xong"],["d","Hạn chót","Chọn ngày giờ hạn cho ghi chú"],["h","Ẩn khỏi Tất cả","Ghi chú chỉ hiện khi bấm vào tag này"],["p","Khóa PIN","Phải nhập PIN mới xem được ghi chú của tag này"]],tagSh=null,tagCtx=null;
 function tagMvUpd(){
   if(!tagSh||!tagCtx||!tagCtx.k)return;
   var i=KEYS.indexOf(tagCtx.k),b=tagSh.querySelectorAll('[data-tg="mv"]');
@@ -11457,14 +11465,22 @@ function tagSheetOpen(k,from){
   var f=k?(FEAT[k]||""):"";
   if(!tagSh){
     var sty=document.createElement("style");
-    sty.textContent='#tagSheet .fin-in{margin-inline:0;width:100%;box-sizing:border-box}#tagSheet .tgopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:var(--r-md);padding:10px 12px;margin-top:8px}'+
-      '#tagSheet .tgck{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-md);line-height:1;color:transparent}'+
-      '#tagSheet .tgopt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--ink)}'+
+    sty.textContent='#tagSheet{padding-bottom:calc(12px + var(--kb,0px))}#tagSheet>.box{display:flex;flex-direction:column;max-height:calc(100dvh - var(--kb,0px) - 28px);overflow:hidden;padding:0}#tagSheet .shead{flex:none;padding:16px 18px 10px;margin:0}#tagSheet .tgbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px 12px}'+
+      '#tagSheet .fin-in{margin-inline:0;width:100%;height:44px;padding:0 14px;box-sizing:border-box;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--bg)!important;box-shadow:none!important;font-size:15.5px}'+
+      '#tagSheet .fin-in:focus{border-color:var(--accent)!important;outline:0}'+
+      '#tagSheet .tgopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:12px;padding:9px 12px;margin-top:7px;border:1px solid var(--line);background:var(--bg)}'+
+      '#tagSheet .tgck{flex:none;width:20px;height:20px;border:1.8px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;color:transparent}'+
+      '#tagSheet .tgic{flex:none;width:18px;height:18px;color:var(--muted);display:flex;align-items:center;justify-content:center}#tagSheet .tgic svg{width:18px;height:18px;display:block}'+
+      '#tagSheet .tgopt[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--ink)}'+
       '#tagSheet .tgopt[aria-pressed="true"] .tgck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}'+
-      '#tagSheet .tgopt b{display:block;font-size:var(--fs-md)}#tagSheet .tgopt small{display:block;color:var(--muted);font-size:var(--fs-xs);font-weight:400;margin-top:1px}'+
-      '#tagSheet{padding-bottom:calc(12px + var(--kb,0px))}#tagSheet>.box{display:flex;flex-direction:column;max-height:calc(100dvh - var(--kb,0px) - 28px);overflow:hidden;padding:0}#tagSheet .shead{flex:none;padding:16px 18px 10px;margin:0}#tagSheet .tgbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px 12px}'+
-      '#tagSheet .tgcols{display:grid;grid-template-columns:repeat(6,28px);gap:10px;margin-top:8px}#tagSheet .tgcol{flex:none;width:28px;height:28px;min-width:0;min-height:0;border-radius:50%;border:2px solid transparent;padding:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);line-height:1;font-weight:700;cursor:pointer}#tagSheet .tgcol[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}#tagSheet .tgcol:not([aria-pressed="true"]) i{display:none}#tagSheet .tgmv{display:flex;gap:8px;align-items:center;margin-top:12px}#tagSheet .tgmv .hint{margin:0 4px 0 0}#tagSheet .tgmv button{padding:5px 12px;font-size:var(--fs-sm)}#tagSheet .tgmv button:disabled{opacity:.35}#tagSheet .tgacts{flex:none;display:flex;gap:8px;justify-content:flex-end;margin:0;padding:12px 18px 16px;background:var(--surface);border-top:1px solid var(--line)}#tagSheet .tgdel{display:block;border:1px solid var(--bad,#c0392b);border-radius:var(--r-sm);padding:8px 14px;font:inherit;font-size:var(--fs-sm);font-weight:700;background:transparent;color:var(--bad,#c0392b)}'+
-      '#tagSheet .tgsave{display:block;border:0;border-radius:var(--r-sm);padding:8px 18px;font:inherit;font-size:var(--fs-sm);font-weight:700;background:var(--accent);color:var(--accent-ink)}';
+      '#tagSheet .tgopt[aria-pressed="true"] .tgic{color:var(--accent)}'+
+      '#tagSheet .tgopt b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}#tagSheet .tgopt small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:1px;line-height:1.35}'+
+      '#tagSheet .tgcols{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;gap:10px 6px;margin-top:8px}#tagSheet .tgcol{flex:none;width:32px;height:32px;min-width:0;min-height:0;border-radius:50%;border:2px solid transparent;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;font-weight:700;cursor:pointer}#tagSheet .tgcol[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}#tagSheet .tgcol:not([aria-pressed="true"]) i{display:none}'+
+      '#tagSheet .tgmv{display:flex;gap:8px;align-items:center;margin-top:12px}#tagSheet .tgmv .hint{margin:0 auto 0 0}#tagSheet .tgmv button{padding:6px 12px;font-size:13.5px;border-radius:9px}#tagSheet .tgmv button:disabled{opacity:.35}'+
+      '#tagSheet .tgacts{flex:none;display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:0;padding:12px 18px max(16px,var(--sab,0px));background:var(--surface);border-top:1px solid var(--line)}'+
+      '#tagSheet .tgdel{display:inline-flex;align-items:center;justify-content:center;margin-right:auto;height:40px;border:1px solid color-mix(in srgb,var(--bad,#c0392b) 45%,transparent);border-radius:999px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--bad,#c0392b)}'+
+      '#tagSheet .tgsave{display:inline-flex;align-items:center;justify-content:center;height:42px;border:0;border-radius:999px;padding:0 22px;font:inherit;font-size:14.5px;font-weight:700;background:var(--accent);color:var(--accent-ink)}'+
+      '@media(max-width:700px){#tagSheet{align-items:flex-end!important;padding:0!important;background:rgba(0,0,0,.4)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}#tagSheet>.box{max-width:none!important;border-radius:20px 20px 0 0!important;background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 calc(16px + var(--sab,0px)) 0 var(--surface)!important;border:0!important;translate:0 calc(-1 * var(--kb,0px));transition:translate .2s cubic-bezier(.2,.8,.2,1);max-height:calc(100dvh - var(--kb,0px) - 24px)!important}}';
     document.head.appendChild(sty);
     tagSh=document.createElement("div");tagSh.id="tagSheet";tagSh.className="sheet";tagSh.style.zIndex="65";tagSh.hidden=true;
     document.body.appendChild(tagSh);
@@ -11498,7 +11514,7 @@ function tagSheetOpen(k,from){
   var isBase=false;
   if(!isBase)h+='<div class="hint nh" style="margin-top:12px">Tag này có những gì?</div>';
   if(!isBase)TAGOPT.forEach(function(o){
-    h+='<button type="button" class="chip tgopt" data-tg="opt" data-o="'+o[0]+'" aria-pressed="'+(f.indexOf(o[0])>-1)+'"><span class="tgck">✓</span><span><b>'+o[1]+' '+o[2]+'</b><small>'+o[3]+'</small></span></button>';
+    h+='<button type="button" class="chip tgopt" data-tg="opt" data-o="'+o[0]+'" aria-pressed="'+(f.indexOf(o[0])>-1)+'"><span class="tgck">✓</span><span class="tgic">'+(TAGIC[o[0]]||"")+'</span><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span></button>';
   });
   if(pinStore())h+='<button type="button" class="chip" data-tg="pinchg" style="margin-top:8px">🔑 Đổi PIN</button>';
   h+='</div><div class="tgacts">';
@@ -11508,6 +11524,7 @@ function tagSheetOpen(k,from){
   tagSh.innerHTML=h;
   tagMvUpd();
   tagSh.hidden=false;
+  try{applyKb()}catch(e){}
   if(k){try{document.activeElement&&document.activeElement.blur()}catch(e){}}
   else setTimeout(function(){var n=document.getElementById("tgName");if(n&&!tagSh.hidden){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}},30);
 }
