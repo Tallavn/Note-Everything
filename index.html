@@ -14106,7 +14106,7 @@ function editForm(x){
   if(hint)h+='<div class="hint nh" style="margin-top:6px">'+esc(hint)+'</div>';
   return h+'<div class="meta eact"><div class="etools">'+tools+'</div><button class="add alt sm" data-ecancel="1">Hủy</button><button class="add sm" data-esave="'+x.id+'">Lưu</button></div></div>';
 }
-function centerPick(){var b=document.querySelector(".edit .pick [aria-pressed=true]"),p=b&&b.parentNode;if(p)p.scrollLeft=Math.max(0,b.offsetLeft-(p.clientWidth-b.offsetWidth)/2)}
+function centerPick(){var b=document.querySelector(".edit .pick [aria-pressed=true]"),p=b&&b.parentNode;if(!p)return;p.scrollLeft=b.offsetLeft+b.offsetWidth>p.clientWidth-18?Math.max(0,b.offsetLeft-18):0}
 function focusEdit(){applyKb();setTimeout(function(){centerPick();var _ed=document.querySelector(".edit");if(_ed){try{_ed.scrollIntoView({block:"center"})}catch(_){}}var f=document.querySelector("[data-ef]");if(f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}},0)}
 function startEdit(id){
   var _why="";
@@ -19832,7 +19832,11 @@ window.addEventListener("click",function(e){
     html:root { --field: color-mix(in srgb, var(--ink) 4.5%, var(--surface)) }
     html:root[data-theme="dark"] { --field: color-mix(in srgb, var(--ink) 7%, var(--surface)) }
 
-    /* 1. Chiều cao an toàn theo visual viewport (100dvh) để không bao giờ bị bàn phím Android/iOS che đáy hay dính sát thanh pin */
+    /* 1. Chiều cao an toàn theo visual viewport (100dvh) + sát mép bàn phím (bỏ dải trắng 32px thừa do bottom:10px+sab & box-shadow) */
+    html:root:root:root[data-skin] body :is(#notesView > .box, .edit) {
+      bottom: 0 !important;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, .14) !important;
+    }
     html:root:root:root[data-skin] body :is(#notesView > .box, .edit, .sheet > .box, .psh > .box) {
       max-height: calc(100dvh - var(--st) - 24px) !important;
       overflow-y: auto !important;
@@ -19859,9 +19863,18 @@ window.addEventListener("click",function(e){
       padding-bottom: 10px !important;
       border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent) !important;
     }
-    /* Bỏ nút xuống dòng thừa ở dòng tiêu đề để góc trên phải gọn, chỉ còn nút X */
+    /* Bỏ nút xuống dòng thừa ở dòng tiêu đề, khóa đúng vị trí nút xuống dòng ở dòng Ghi chú thêm */
     html:root:root:root[data-skin] body :is(.edit, #notesView > .box) .nlw:not(.s) .nlb {
       display: none !important;
+    }
+    html:root:root:root[data-skin] body :is(.edit, #notesView > .box) .nlw.s .nlb {
+      top: 0 !important;
+      bottom: auto !important;
+      right: 0 !important;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
     }
     html:root:root:root[data-skin] body :is(.edit > .starrow, .edit .lkw, .fl-row) {
       background: var(--field) !important;
@@ -19870,16 +19883,21 @@ window.addEventListener("click",function(e){
       margin: 8px 0 0 !important;
       padding: 0 12px !important;
     }
-    /* Gom Màu icon + Tag thành 1 khu phân loại liền mạch, bỏ bớt đường kẻ ngang thừa */
+    /* Gom Màu icon + Tag thành 1 khu phân loại liền mạch, mờ dần mượt 2 đầu tràn mép */
     html:root:root:root[data-skin] body .edit > .iccs {
       margin: 10px -18px 0 !important;
       padding: 10px 18px 2px !important;
       border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent) !important;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
+      mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
     }
     html:root:root:root[data-skin] body :is(#inTags .fl-tags, .edit:not(.tx-editor) > .pick) {
       margin: 6px -18px 0 !important;
       padding: 4px 18px 4px !important;
       border-top: 0 !important;
+      justify-content: flex-start !important;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
+      mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
     }
     html:root:root:root[data-skin] body :is(#inTags .fl-tags, .edit > .pick) > .tag {
       border-radius: 9px !important;
@@ -19926,9 +19944,12 @@ window.addEventListener("click",function(e){
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
       scrollbar-width: none;
+      justify-content: flex-start !important;
       gap: 6px !important;
       margin: 4px -18px 0 !important;
       padding: 4px 18px !important;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
+      mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
     }
     html:root:root:root[data-skin] body .edit.tx-editor .pick::-webkit-scrollbar { display: none }
     html:root:root:root[data-skin] body .edit.tx-editor .pick > .tag {
