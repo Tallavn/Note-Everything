@@ -31,7 +31,10 @@ for (const file of runtimeFiles) {
 for (const htmlFile of ["index.html", "drive-photos.html"]) {
   const target = resolve(webDir, htmlFile);
   const content = readFileSync(target, "utf8");
-  const updated = content.replace(/,?\s*viewport-fit=cover/gi, "");
+  let updated = content.replace(/,?\s*viewport-fit=cover/gi, "");
+  if (htmlFile === "index.html") {
+    updated = updated.replace(/<script id="ne-demo-seed">[\s\S]*?<\/script>/gi, "");
+  }
   if (updated !== content) {
     writeFileSync(target, updated, "utf8");
   }

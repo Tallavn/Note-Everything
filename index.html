@@ -18478,9 +18478,10 @@ window.addEventListener("click",function(e){
     html:root body h1.logo {
       margin: 0 !important;
       display: flex !important;
-      flex-direction: column !important;
-      align-items: flex-start !important;
-      gap: 1px !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      align-items: baseline !important;
+      gap: 0 !important;
       line-height: 1 !important
     }
 
@@ -18504,8 +18505,10 @@ window.addEventListener("click",function(e){
     html:root[data-skin] body .mb-page-title,
     html:root body .mb-page-title {
       display: block !important;
+      flex-basis: 100% !important;
+      width: 100% !important;
       font-family: inherit !important;
-      font-size: 24px !important;
+      font-size: 25px !important;
       font-weight: 800 !important;
       letter-spacing: -.02em !important;
       line-height: 1.18 !important;
@@ -18776,29 +18779,124 @@ window.addEventListener("click",function(e){
       margin-bottom: 0 !important
     }
 
-    html:root[data-skin] body .note .txt,
-    html:root body .note .txt {
-      font-size: 15.5px !important;
-      font-weight: 600 !important;
-      line-height: 1.45 !important;
-      letter-spacing: -.01em !important
+    html:root[data-skin] body .note>.icbtn,
+    html:root[data-skin] body .note .txt .icbtn,
+    html:root body .note>.icbtn,
+    html:root body .note .txt .icbtn {
+      display: none !important
     }
 
-    html:root[data-skin] body .note .hint,
-    html:root body .note .hint {
-      font-size: 13px !important;
-      line-height: 1.48 !important
+    html:root[data-skin] body .note .nmain,
+    html:root body .note .nmain {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      border-left: 0 !important;
+      padding-left: 0 !important;
+      margin-left: 0 !important
     }
 
-    html:root[data-skin] body .note .thumbs img,
-    html:root body .note .thumbs img {
-      border-radius: 14px !important
-    }
-
-    html:root[data-skin] body .note .meta,
-    html:root body .note .meta {
+    html:root[data-skin] body .note .nmain .thumbs,
+    html:root body .note .nmain .thumbs {
+      order: 1 !important;
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       gap: 6px !important;
-      margin-top: 10px !important
+      margin: 0 0 12px 0 !important;
+      width: 100% !important
+    }
+
+    html:root[data-skin] body .note .nmain .thumbs img.thumb,
+    html:root body .note .nmain .thumbs img.thumb {
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 1 / 1 !important;
+      object-fit: cover !important;
+      border-radius: 14px !important;
+      margin: 0 !important
+    }
+
+    html:root[data-skin] body .note .nmain .meta,
+    html:root body .note .nmain .meta {
+      order: 2 !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      margin: 0 0 8px 0 !important
+    }
+
+    html:root[data-skin] body .note .nmain .meta:empty,
+    html:root body .note .nmain .meta:empty {
+      display: none !important
+    }
+
+    html:root[data-skin] body .note .nmain .meta .cattag,
+    html:root body .note .nmain .meta .cattag {
+      display: inline-flex !important;
+      border-radius: 999px !important;
+      padding: 3px 10px !important;
+      font-size: 11px !important;
+      font-weight: 600 !important
+    }
+
+    html:root[data-skin] body .note .nmain .meta .rt,
+    html:root body .note .nmain .meta .rt {
+      margin-left: auto !important;
+      border-radius: 999px !important;
+      padding: 3px 10px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important
+    }
+
+    html:root[data-skin] body .note .nmain .meta .rt::before,
+    html:root body .note .nmain .meta .rt::before {
+      content: "★ "
+    }
+
+    html:root[data-skin] body .note .nmain .txt,
+    html:root body .note .nmain .txt {
+      order: 3 !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      line-height: 1.38 !important;
+      letter-spacing: -.01em !important;
+      color: var(--ink) !important;
+      margin: 0 !important
+    }
+
+    html:root[data-skin] body .note .nmain .hint,
+    html:root body .note .nmain .hint {
+      order: 4 !important;
+      font-size: 13px !important;
+      line-height: 1.48 !important;
+      color: var(--muted) !important;
+      margin: 4px 0 0 !important
+    }
+
+    html:root[data-skin] body .note .nmain .mb-foot,
+    html:root body .note .nmain .mb-foot {
+      order: 5 !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin-top: 8px !important
+    }
+
+    html:root[data-skin] body .note .nmain .mb-foot .pin,
+    html:root body .note .nmain .mb-foot .pin {
+      background: transparent !important;
+      border: 0 !important;
+      padding: 0 !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      border-radius: 0 !important
+    }
+
+    html:root[data-skin] body .note .nmain .brlist,
+    html:root body .note .nmain .brlist {
+      order: 6 !important
     }
 
     /* 5. Đồng bộ Chi tiêu, Dự án & Chuyển động xúc giác */
@@ -18932,6 +19030,33 @@ window.addEventListener("click",function(e){
     new MutationObserver(syncTitle).observe(tabsEl, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   }
   syncTitle();
+  var mqMobile = window.matchMedia('(max-width: 700px)');
+  function moveNoteFooter() {
+    if (!mqMobile.matches) return;
+    var mains = document.querySelectorAll('#list .note .nmain');
+    for (var i = 0; i < mains.length; i++) {
+      var nm = mains[i];
+      var meta = nm.querySelector('.meta');
+      if (!meta) continue;
+      var items = meta.querySelectorAll('.pin, .tel');
+      if (!items.length) continue;
+      var foot = nm.querySelector('.mb-foot');
+      if (!foot) {
+        foot = document.createElement('div');
+        foot.className = 'mb-foot';
+        nm.appendChild(foot);
+      }
+      for (var j = 0; j < items.length; j++) {
+        foot.appendChild(items[j]);
+      }
+    }
+  }
+  var listEl = document.getElementById('list');
+  if (listEl && window.MutationObserver) {
+    new MutationObserver(moveNoteFooter).observe(listEl, { childList: true, subtree: true });
+  }
+  if (mqMobile.addEventListener) mqMobile.addEventListener('change', moveNoteFooter);
+  moveNoteFooter();
 })();
 </script>
 </body>
