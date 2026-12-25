@@ -19887,12 +19887,52 @@ window.addEventListener("click",function(e){
       padding: 0 12px !important;
       border-width: 1px !important;
     }
-    /* Đồng bộ chip loại chi tiêu trong .edit.tx-editor sang phẳng bo 9px, gọn chiều cao */
-    html:root:root:root[data-skin] body .edit.tx-editor .pick {
-      gap: 6px !important;
-      padding-top: 6px !important;
+    /* Đồng bộ & thu gọn bảng sửa giao dịch Chi tiêu (.edit.tx-editor): 2 cột Ngày + Nợ, nền đồng nhất, hết bị cắt đỉnh */
+    html:root:root:root[data-skin] body .edit.tx-editor .fcard {
+      background: var(--field) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+      border-radius: 12px !important;
+      padding: 10px 12px !important;
+      margin: 0 !important;
     }
+    html:root:root:root[data-skin] body .edit.tx-editor .tx-fields {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      margin: 10px 0 6px !important;
+      align-items: end !important;
+    }
+    html:root:root:root[data-skin] body .edit.tx-editor .tx-fields label {
+      flex: none !important;
+      width: auto !important;
+      gap: 4px !important;
+      font-size: 12.5px !important;
+    }
+    html:root:root:root[data-skin] body .edit.tx-editor .tx-fields :is(.dwrap, select) {
+      background: var(--field) !important;
+      border: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+      border-radius: 12px !important;
+      height: 42px !important;
+      padding: 0 10px !important;
+      font-size: 14.5px !important;
+    }
+    html:root:root:root[data-skin] body .edit.tx-editor > .hint {
+      margin: 2px 0 6px !important;
+      font-size: 12px !important;
+      line-height: 1.35 !important;
+    }
+    html:root:root:root[data-skin] body .edit.tx-editor .pick {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      scrollbar-width: none;
+      gap: 6px !important;
+      margin: 4px -18px 0 !important;
+      padding: 4px 18px !important;
+    }
+    html:root:root:root[data-skin] body .edit.tx-editor .pick::-webkit-scrollbar { display: none }
     html:root:root:root[data-skin] body .edit.tx-editor .pick > .tag {
+      flex: none !important;
       border-radius: 9px !important;
       border: 0 !important;
       min-height: 34px !important;
