@@ -20022,24 +20022,6 @@ window.addEventListener("click",function(e){
     html:root:root:root body #list > .ghim-hd svg { width: 17px !important; height: 17px !important; color: var(--accent) } html:root:root:root body #list > .tgap { display: none !important }
 
     /* thẻ ghi chú: vòng tròn icon, tên, ngày, chi tiết (cân thị giác trên/dưới) */
-    /* Bảng gom các món cùng loại (.ngg): 1 icon tròn bên trái, các quán xếp gọn bên phải ngăn cách bằng đường kẻ mảnh (giống Chi tiêu) */
-    html:root:root:root[data-skin] body main #notesView #list > .ngg { display: grid !important; grid-template-columns: 44px minmax(0, 1fr) !important; column-gap: 12px !important; align-items: start !important; padding: 2px 10px 2px 12px !important; margin: 0 0 10px !important; border: 1px solid var(--line) !important; border-radius: 14px !important; background: var(--surface) !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic { grid-column: 1; padding-top: 10px }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic > .nic-g { display: grid !important; place-items: center !important; position: static !important; width: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor 11%, var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
-    html:root:root:root body #list > .ngg > .ngg-ic > .nic-g svg { width: 24px !important; height: 24px !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-rows { grid-column: 2; min-width: 0 }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .swrap { margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .swrap + .swrap { border-top: 1px solid var(--line) !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard { display: grid !important; grid-template-columns: minmax(0, 1fr) 30px !important; column-gap: 6px !important; row-gap: 0 !important; align-items: start !important; padding: 11px 0 11px 0 !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard > .nic-g { display: none !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .txt { grid-column: 1 !important; grid-row: 1 !important }
-    html:root:root:root body #list > .ngg .note.swcard .fl-dt > span { grid-column: 1 !important; grid-row: 2 !important }
-    html:root:root:root body #list > .ngg .note.swcard .fl-dt > .fl-more { grid-column: 2 !important; grid-row: 1 / span 2 !important; height: 34px !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .hint { grid-column: 1 / 3 !important; grid-row: 3 !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .meta { grid-column: 1 / 3 !important; grid-row: 4 !important; margin: 6px 0 0 !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard.midcard:not(.fl-exp):not(:has(.fl-sc)) .nmain > .meta { grid-column: 1 !important; grid-row: 2 !important; margin: 4px 0 0 !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .thumbs { grid-column: 1 / 3 !important; grid-row: 5 !important }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .brlist { grid-column: 1 / 3 !important; grid-row: 6 !important }
     html:root:root:root[data-skin] body main #notesView #list > .swrap > .note.swcard { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) 30px !important; column-gap: 12px !important; row-gap: 0 !important; align-items: start !important; padding: 13px 10px 12px 12px !important; border: 1px solid var(--line) !important; border-radius: 14px !important; -webkit-touch-callout: none; user-select: none; position: relative; transition: transform .22s cubic-bezier(.22, 1, .36, 1), border-color .22s ease }
     html:root:root:root[data-skin] body #finBody .tx.swcard { -webkit-touch-callout: none; user-select: none; position: relative; transition: transform .22s cubic-bezier(.22, 1, .36, 1) }
     html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 10%, transparent); transform: scaleX(0); transform-origin: left center; opacity: 0; pointer-events: none }
@@ -20090,6 +20072,26 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body main #notesView #list .note .meta > .tel { padding: 4px 8px !important; justify-content: center }
     html:root:root:root body #list .note .meta > .more { display: none !important }
     .fl-mn { top: 50px; border: 1px solid var(--line); border-radius: 14px }
+    /* Bảng gom các món cùng loại (.ngg): 1 icon tròn bên trái, các quán xếp gọn bên phải ngăn cách bằng đường kẻ mảnh (giống Chi tiêu) */
+    html:root:root:root[data-skin] body main #notesView #list > .ngg { display: grid !important; grid-template-columns: 44px minmax(0, 1fr) !important; column-gap: 12px !important; align-items: start !important; padding: 2px 10px 2px 12px !important; margin: 0 0 12px !important; border: 1px solid var(--line) !important; border-radius: 14px !important; background: var(--surface) !important; box-shadow: none !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic { grid-column: 1; padding-top: 10px }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic > .nic-g { display: grid !important; place-items: center !important; position: static !important; width: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor 11%, var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
+    html:root:root:root body #list > .ngg > .ngg-ic > .nic-g svg { width: 24px !important; height: 24px !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-rows { grid-column: 2; min-width: 0 }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .swrap { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; contain: none !important; content-visibility: visible !important }
+    html:root:root:root body #list > .ngg .swrap::before, html:root:root:root body #list > .ngg .swrap::after, html:root:root:root body #list > .ngg .swact { display: none !important }
+    html:root:root:root body #list > .ngg .swrap:has(.fl-open) { position: relative; z-index: 5 }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .swrap + .swrap { border-top: 1px solid var(--line) !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard { display: grid !important; grid-template-columns: minmax(0, 1fr) 30px !important; column-gap: 6px !important; row-gap: 0 !important; align-items: start !important; width: auto !important; min-height: 0 !important; padding: 11px 0 !important; margin: 0 !important; border: 0 !important; border-radius: 8px !important; background: var(--surface) !important; box-shadow: none !important; -webkit-touch-callout: none; user-select: none; position: relative; transition: transform .22s cubic-bezier(.22, 1, .36, 1) }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard > .nic-g { display: none !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .txt { grid-column: 1 !important; grid-row: 1 !important; padding: 1px 0 0 !important }
+    html:root:root:root body #list > .ngg .note.swcard .fl-dt > span { grid-column: 1 !important; grid-row: 2 !important }
+    html:root:root:root body #list > .ngg .note.swcard .fl-dt > .fl-more { grid-column: 2 !important; grid-row: 1 / span 2 !important; height: 36px !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .hint { grid-column: 1 / 3 !important; grid-row: 3 !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .meta { grid-column: 1 / 3 !important; grid-row: 4 !important; margin: 6px 0 0 !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard.midcard:not(.fl-exp):not(:has(.fl-sc)) .nmain > .meta { grid-column: 1 !important; grid-row: 2 !important; margin: 4px 0 0 !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .thumbs { grid-column: 1 / 3 !important; grid-row: 5 !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg .note.swcard .nmain > .brlist { grid-column: 1 / 3 !important; grid-row: 6 !important }
 
     /* nút thêm: viên xanh giữa đáy; bỏ thanh đáy */
     html:root:root:root[data-skin] body .tabs { display: none !important }
