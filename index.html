@@ -19941,6 +19941,9 @@ window.addEventListener("click",function(e){
     html:root:root:root body:not(.fl-filtered) #list .note.swcard .fl-dt > span:not(:has(.fl-sc)) { display: none !important }
     html:root:root:root body:not(.fl-filtered) #list .note.swcard .fl-dt > span:has(.fl-sc) { margin-top: 3px }
     html:root:root:root[data-skin] body:not(.fl-filtered) main #notesView #list .note.swcard .nmain > .hint { display: none !important }
+    /* Không có điểm -> đẩy .meta lên sát tên (hàng 2), không để khoảng trắng thừa do icon cao 46px */
+    html:root:root:root[data-skin] body:not(.fl-filtered) main #notesView #list .note.swcard:not(:has(.fl-sc)) .nmain > .meta { grid-column: 2 !important; grid-row: 2 !important; margin: 5px 0 0 !important }
+    html:root:root:root[data-skin] body:not(.fl-filtered) main #notesView #list .note.swcard:not(:has(.fl-sc)):not(:has(.meta > :not(.cattag))):not(:has(.thumbs)) .nmain > .txt { grid-row: 1 / span 2 !important; align-self: center !important; padding-top: 0 !important }
     html:root:root:root body #list .note.swcard .fl-dt > .fl-more { position: relative; grid-column: 3; grid-row: 1 / span 2; width: 36px; height: 46px; margin: 0; transform: rotate(90deg); color: var(--on) } html:root:root:root body #list .note.swcard .fl-dt > .fl-more::before { content: ""; position: absolute; inset: -4px }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .hint { grid-column: 2 / 4; grid-row: 3; padding: 6px 8px 0 0 !important; font-size: 14.5px !important; line-height: 1.5 !important }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .meta { grid-column: 2 / 4; grid-row: 4; margin: 8px 8px 0 0 !important }
