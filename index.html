@@ -18518,7 +18518,7 @@ window.addEventListener("click",function(e){
       margin-left: 0 !important
     }
 
-    html:root[data-skin="kinh"] body main #notesView #list .swcard:has(.rt) .nmain {
+    html:root[data-skin] body main #notesView #list .swcard:has(.rt) .nmain {
       margin-right: 54px !important
     }
 
@@ -18590,23 +18590,15 @@ window.addEventListener("click",function(e){
       bottom: calc(var(--desk-bottom) + 52px) !important
     }
 
-    /* 2. Lưới thẻ Craft 2 cột có dải 3 ảnh thumbnail */
+    /* 2. Danh sách thẻ Craft 1 cột dọc gọn gàng */
     html:root[data-skin="studio"] body main #notesView #list {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      grid-auto-rows: max-content !important;
-      gap: 14px !important;
-      align-items: start !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView.ne-open #list {
       display: flex !important;
       flex-direction: column !important;
       align-items: stretch !important;
-      gap: 12px !important
+      gap: 10px !important
     }
 
-    html:root[data-skin="studio"] body main #notesView.ne-open #list>* {
+    html:root[data-skin="studio"] body main #notesView #list>* {
       flex: 0 0 auto !important
     }
 
@@ -18614,11 +18606,11 @@ window.addEventListener("click",function(e){
     html:root[data-skin="studio"] body main #notesView #list>.dgrp,
     html:root[data-skin="studio"] body main #notesView #list>.pinhd,
     html:root[data-skin="studio"] body main #notesView #list>.empty {
-      grid-column: 1 / -1 !important;
-      margin: 10px 2px 2px !important
+      margin: 10px 2px 0 !important
     }
 
     html:root[data-skin="studio"] body main #notesView #list>.pinhd:first-child,
+    html:root[data-skin="studio"] body main #notesView #list>.dgrp:first-child,
     html:root[data-skin="studio"] body main #notesView #list>.cgrp:first-child {
       margin-top: 0 !important
     }
@@ -18634,88 +18626,17 @@ window.addEventListener("click",function(e){
       margin-bottom: 12px !important
     }
 
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      gap: 8px !important;
-      padding: 16px 18px !important;
-      height: auto !important;
-      position: relative !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck))>.nic-g {
-      display: none !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck))>.nmain {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      flex: 0 0 auto !important;
-      width: 100% !important;
-      gap: 5px !important;
-      margin-right: 0 !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.thumbs {
-      display: grid !important;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-      gap: 8px !important;
-      order: -3 !important;
-      margin: 0 0 6px !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.thumbs .thumb {
-      width: 100% !important;
-      height: 88px !important;
-      border-radius: 10px !important;
-      object-fit: cover !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.meta {
-      order: -2 !important;
-      margin: 0 !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.txt {
-      order: -1 !important;
-      font-size: 15px !important;
-      font-weight: 700 !important;
-      line-height: 1.35 !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) .nmain>.hint {
-      order: 0 !important;
-      font-size: 13px !important;
-      line-height: 1.5 !important;
-      margin-top: 2px !important;
-      -webkit-line-clamp: 2
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.rt):not(:has(.ck)) .nmain>.meta,
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.rt):not(:has(.ck)) .nmain>.txt {
-      padding-right: 0 !important;
-      margin-right: 54px !important
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.rt):not(:has(.ck))>.rt {
-      position: absolute !important;
-      right: 18px !important;
-      top: 16px !important;
-      z-index: 3
-    }
-
-    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.thumbs):has(.rt):not(:has(.ck))>.rt {
-      top: 118px !important
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard {
+      padding: 14px 18px !important;
+      height: auto !important
     }
 
     html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:has(.ck) {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      gap: 10px !important;
-      padding: 14px 18px 14px 48px !important
+      padding-left: 48px !important
+    }
+
+    html:root[data-skin="studio"] body main #notesView #list .swrap>.note.swcard:not(:has(.ck)) {
+      padding-left: 20px !important
     }
 
     html:root[data-skin="studio"] body .swcard,
