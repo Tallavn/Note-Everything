@@ -12837,7 +12837,7 @@ document.addEventListener("click",function(e){
 document.addEventListener("click",function(e){
   var c=e.target.closest(".swcard");
   if(FLM.matches&&!e.target.closest("[data-flmenu]")&&flMenuId!=null){var inMn=e.target.closest(".fl-mn");flMenuId=null;if(!editing)renderNotes();if(!inMn&&c)return}
-  if(FLM.matches&&c&&c.classList.contains("note")&&c.closest("#list")){if(!e.target.closest("a,button,input,textarea,img,.pick,.brlist"))startEdit(c.dataset.id);return}
+  if(FLM.matches&&c&&c.classList.contains("note")&&c.closest("#list")){return}
   if(c&&!e.target.closest("a,button,input,textarea")){setSwipe(swipedId==c.dataset.id?null:c.dataset.id);return}
   if(!c&&swipedId!=null&&!e.target.closest(".swact,#toast"))setSwipe(null);
 });
@@ -15352,6 +15352,38 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
   document.addEventListener("touchcancel",function(){ok=false},{passive:true});
 })();
 
+/* Giữ ~0.5s trên thẻ (điện thoại) để mở Sửa kèm animation chạy tiến trình */
+(function(){
+  var ht=null,at=null,card=null,sx=0,sy=0,swallow=0;
+  function clear(){
+    clearTimeout(at);clearTimeout(ht);at=ht=null;
+    if(card){card.classList.remove("holding");card=null}
+  }
+  document.addEventListener("touchstart",function(e){
+    clear();
+    if(!FLM.matches||e.touches.length!==1||editing)return;
+    if(document.querySelector(".sheet:not([hidden]),.lb,#dvPanel.open")||document.body.classList.contains("composing"))return;
+    var c=e.target.closest&&e.target.closest("#list .note.swcard,#finBody .tx.swcard");
+    if(!c||!c.dataset.id||e.target.closest("a,button,input,textarea,img,.pick,.brlist,.fl-mn"))return;
+    var t=e.touches[0];sx=t.clientX;sy=t.clientY;card=c;
+    at=setTimeout(function(){if(card===c)c.classList.add("holding")},100);
+    ht=setTimeout(function(){
+      if(card!==c)return;
+      var id=c.dataset.id;clear();swallow=Date.now()+450;
+      if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}
+      startEdit(id);
+    },520);
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!card||!e.touches.length)return;
+    var t=e.touches[0];
+    if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clear();
+  },{passive:true});
+  document.addEventListener("touchend",clear,{passive:true});
+  document.addEventListener("touchcancel",clear,{passive:true});
+  document.addEventListener("contextmenu",function(e){if(card||Date.now()<swallow){e.preventDefault()}},true);
+  document.addEventListener("click",function(e){if(Date.now()<swallow){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
+})();
 /* Khi bàn phím đang mở: chạm ra ngoài vùng nhập CHỈ hạ bàn phím, không kích hoạt gì bên dưới (kể cả ô Tìm kiếm) */
 (function(){var kb=false,tx=0,ty=0,tt=0,swallowUntil=0;
   var TXT=/^(text|search|tel|number|email|url|password|)$/i;
@@ -19936,7 +19968,13 @@ window.addEventListener("click",function(e){
     html:root:root:root body #list > .ghim-hd svg { width: 17px !important; height: 17px !important; color: var(--accent) } html:root:root:root body #list > .tgap { display: none !important }
 
     /* thẻ ghi chú: vòng tròn icon, tên, ngày, chi tiết (cân thị giác trên/dưới) */
-    html:root:root:root[data-skin] body main #notesView #list > .swrap > .note.swcard { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) 30px !important; column-gap: 12px !important; row-gap: 0 !important; align-items: start !important; padding: 13px 10px 12px 12px !important; border: 1px solid var(--line) !important; border-radius: 14px !important }
+    html:root:root:root[data-skin] body main #notesView #list > .swrap > .note.swcard { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) 30px !important; column-gap: 12px !important; row-gap: 0 !important; align-items: start !important; padding: 13px 10px 12px 12px !important; border: 1px solid var(--line) !important; border-radius: 14px !important; -webkit-touch-callout: none; user-select: none; position: relative; transition: transform .22s cubic-bezier(.22, 1, .36, 1), border-color .22s ease }
+    html:root:root:root[data-skin] body #finBody .tx.swcard { -webkit-touch-callout: none; user-select: none; position: relative; transition: transform .22s cubic-bezier(.22, 1, .36, 1) }
+    html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 10%, transparent); transform: scaleX(0); transform-origin: left center; opacity: 0; pointer-events: none }
+    html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard).holding { transform: scale(.972) !important; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important }
+    html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard).holding::after { opacity: 1; animation: neHold .42s linear forwards }
+    @keyframes neHold { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+    @media (prefers-reduced-motion: reduce) { html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard).holding { transform: none !important } html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard).holding::after { animation: none; transform: scaleX(1) } }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard > :is(.nmain, .fl-dt) { display: contents !important }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard > .nic-g { display: grid !important; place-items: center !important; position: static !important; grid-column: 1; grid-row: 1 / span 2; width: 46px !important; height: 46px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor 11%, var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
     html:root:root:root body #list .note.swcard > .nic-g svg { width: 25px !important; height: 25px !important }
