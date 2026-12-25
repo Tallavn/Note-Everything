@@ -11,6 +11,7 @@ const runtimeFiles = [
   "tasker-a9.js",
   "a9-errors.js",
   "manifest.webmanifest",
+  "favicon.svg",
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",

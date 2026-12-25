@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <style>
+    .bg { fill: #FFFFFF; stroke: #E5E7EB; stroke-width: 4; }
+    .letter { fill: #111318; }
+    .dot { fill: #3559F7; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #111318; stroke: #262B36; stroke-width: 4; }
+      .letter { fill: #FFFFFF; }
+      .dot { fill: #3559F7; }
+    }
+  </style>
+  <rect class="bg" x="2" y="2" width="508" height="508" rx="116"/>
+  <g>
+    <path class="letter" d="M 128 149 L 172 149 L 172 179 C 186 155 212 144 242 144 C 284 144 308 171 308 219 L 308 363 L 262 363 L 262 225 C 262 197 248 184 224 184 C 194 184 174 204 174 236 L 174 363 L 128 363 Z"/>
+    <circle class="dot" cx="357" cy="336" r="27"/>
+  </g>
+</svg>

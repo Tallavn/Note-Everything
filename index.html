@@ -13,19 +13,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="NoteEverything">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="icon" href="icon-192.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="icon-192.png">
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Titan+One&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <style>
-    @font-face {
-      font-family: "Titan One";
-      font-style: normal;
-      font-weight: 400;
-      font-display: swap;
-      src: url(data:font/woff2;base64,d09GMgABAAAAAARYAA8AAAAAB3AAAAQCAAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwqBmAAbBEICoUshEQBNgIkAygLFgAEIAWDLAcgDAcb7AXIPgTwhox6N4SCxahQbFatobz0ks3Bher3cd/HZ7URRGtl9dzeE0CAHIGMJbIIilCYuJcBkoQuOheFDm3cw4GcdhFrMmItTX5qg8bfpAb4h8247s5/W5LEibXVliUV4Ek7RxZx2kHS1h0HerUIL/pbWyBp1pa0FVi12n9vXl+IbDHKAgDYdfftcj2cvjiOszAqDcI08Txoi9IsKP9rC6dO1Txma/zvPRehiEdoDUo6Fo1puVi4E7gVK5b2AltY8HqpV2CvbTMaUoXg3RwaIg5fHOTHf5FABSAJoVQIlOmgDrHOPzQW8DKYAyA4xBByMOp+Wr4YFAPA7pR6oxvypJfIVuCWvxlfLfKLxMRh5eEzuXngSVN+7m4+WEmP8dS0DnmDHkgWyOUaoMAzGqBtBupIQkl6mPMTIRZLlvw5nGy4X5j7SYx+r9NqCiYIMUc1osx3GoByfCO6AciiRSE9Mt+opKtbmizbgZeu0vlyaMle01bcOERgzp+RKDern+ONeK/KVffYEyDvkNyBSSIhqGY0Atm5WxTiibDnRqEXxB7MvWifTVXOr8Q2LT+f+jKPKrsxqyOqb85UP8eytK96yuq9AAqY3gKTgie8GQnnKuKh7Q2ihthKu3rZRInE7ilMRx6agTQqPzj62XoIi1aM0mTNHqmPD9L/gydEonPP2ibg3LTxUgrZ3HjQuePUJEqUP6UgbRwo4TVS4dOXN2uvlPWU3kfPjQpvuXYOAPfqUolSNQm2Uq5RkPK5Uw70v6FRkAdum5pLKZXoo2//6jtTElOorsAMf7tzWRtlRIxsOq5iyw15+bbXo3Hjcon01eqUMuMyiZTV6nR4XHGWXEakPGojfe8kyqpJLPEb02QqNo3+LCt08yxRMstzVAym7Ehr9tTFZIvG5h/Wde+PtUf8/YWqdk/oDNNy1dCB+JIQgdJ2Wb0/lbou3qPVxxDjdcK0hCHD94fXJz/7bzaKgrMS21v/VdZGt4urY2oSAy3HtjXpb7pBs0SjWM85xawntoVYiaVdjvRlQG0fAAiENVMDdg+42vV/CeV+wadJd88P1Mq4qLsokRLaT/DyVwB2ewCCrSuLCeAnMcgw0RW8jn6BpTZoSNVubYxivFeWgmX2wCnVIEqsYvspthVKZKX4yEahzhVKqhRQzjofuzOM8trC8PlFasIbfGTJViIXDwdXPk2GGIxosmbJihVN0bIwsZ1F1/grwCJWikaIh4mW+RQXi5BQFk+52IHrzDFkETFiSlMRnnzc8jpLHhbDQizMXBZxl+nhaERYNGmLDfNpxDRFEDc+laJhOAoI0eQ2b0z9nGkWdDt/343vZedhLwvJh21+VdjM6BRDMam5LRJ+Gv87ugMAAAA=) format("woff2")
-    }
-
     :root {
       --bg: #eef2f0;
       --surface: #fff;
@@ -4332,7 +4325,7 @@
       min-height: calc(100dvh / var(--z, 1)) !important
     }
 
-    /* Logo: Note. / đường kẻ / EVERYTHING */
+    /* Logo: note. (chế độ Gồng có thêm đường kẻ và tên) */
     h1.logo {
       display: inline-flex;
       flex-direction: column;
@@ -4343,13 +4336,20 @@
     }
 
     h1.logo .lg-n {
-      font-family: "Titan One", "Be Vietnam Pro", system-ui, sans-serif;
-      font-weight: 400;
-      text-transform: uppercase;
-      font-size: 32px;
-      line-height: .95;
-      letter-spacing: .04em;
+      display: block;
+      line-height: 0;
       color: var(--ink)
+    }
+
+    /* logo "note." là SVG, chữ dưới chỉ hiện khi đang ở chế độ Gồng */
+    h1.logo .lg-n svg {
+      display: block;
+      width: auto;
+      height: 30px
+    }
+
+    body:not(.gym) h1.logo :is(.lg-l, .lg-e) {
+      display: none
     }
 
     h1.logo .lg-l {
@@ -9221,8 +9221,8 @@
         width: 140px
       }
 
-      h1.logo .lg-n {
-        font-size: 26px
+      h1.logo .lg-n svg {
+        height: 28px
       }
 
       h1.logo .lg-e {
@@ -10679,7 +10679,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
     <div class="hdr">
       <button type="button" class="fl-menu" id="flMenu" aria-label="Mở danh sách tag" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><span class="fl-title" id="flTitle"></span>
       <h1 class="logo" id="logo" role="button" tabindex="0" aria-label="Note Everything" aria-pressed="false"><b
-          class="lg-n">Note.</b><i class="lg-l" aria-hidden="true"></i><span class="lg-e" id="lgE">EVERYTHING</span>
+          class="lg-n"><svg viewBox="120 20 314 100" aria-hidden="true"><g id="lgW"><path fill="currentColor" d="M 120 42 L 134.5 42 L 134.5 52.5 C 139.5 44 148 40 158.5 40 C 172.5 40 180 49.5 180 65.5 L 180 118 L 165 118 L 165 68 C 165 58.5 160.5 53.5 152.5 53.5 C 142.5 53.5 135 60.5 135 71.5 L 135 118 L 120 118 Z"/><path fill="currentColor" fill-rule="evenodd" d="M 231 40 C 252.5 40 266.5 55.5 266.5 80 C 266.5 104.5 252.5 120 231 120 C 209.5 120 195.5 104.5 195.5 80 C 195.5 55.5 209.5 40 231 40 Z M 231 53 C 218.5 53 210.5 63.5 210.5 80 C 210.5 96.5 218.5 107 231 107 C 243.5 107 251.5 96.5 251.5 80 C 251.5 63.5 243.5 53 231 53 Z"/><path fill="currentColor" d="M 290 20 L 305 20 L 305 42 L 321 42 L 321 54.5 L 305 54.5 L 305 95 C 305 102.5 308.5 105.5 315.5 105.5 C 318 105.5 320.5 105 322 104.5 L 322 117.5 C 319 118.5 315 119 310.5 119 C 296.5 119 290 111.5 290 96.5 L 290 54.5 L 277 54.5 L 277 42 L 290 42 Z"/><path fill="currentColor" fill-rule="evenodd" d="M 368.5 40 C 389 40 402 54.5 402 78.5 L 402 84.5 L 349 84.5 C 350 98 358 107 370 107 C 378.5 107 385 103 388.5 96.5 L 400.5 103 C 394.5 113.5 384 120 369.5 120 C 347.5 120 334 104.5 334 80 C 334 55.5 347.5 40 368.5 40 Z M 368.5 52.5 C 357.5 52.5 350.5 60.5 349.2 72.5 L 387 72.5 C 386 60 379.5 52.5 368.5 52.5 Z"/><circle fill="#3559F7" cx="425" cy="109" r="9"/></g></svg></b><i class="lg-l" aria-hidden="true"></i><span class="lg-e" id="lgE">EVERYTHING</span>
       </h1>
       <div class="hr">
         <div class="hsearch sbar" id="hsearch"><input class="search" id="q" type="search"
@@ -15600,7 +15600,7 @@ document.addEventListener("click",function(e){
     return '<button type="button" data-f="' + esc(k) + '" aria-pressed="' + (tab === 'notes' && filter === k) + '"><span>' + (k === 'all' ? '' : '# ') + esc(name) + '</span><i>' + n + '</i></button>';
   }
   function draw() {
-    var v = vis(), h = '<div class="fl-lg">Note.</div>' + row('all', 'Tất cả', v.filter(inAll).length);
+    var v = vis(), h = '<div class="fl-lg"><svg viewBox="120 20 314 100" aria-label="note."><use href="#lgW"/></svg></div>' + row('all', 'Tất cả', v.filter(inAll).length);
     KEYS.forEach(function (k) { h += row(k, CATS[k].n, isLocked(k) ? '🔒' : v.filter(function (x) { return x.cat === k }).length) });
     h += '<button type="button" data-addtag="1"><span>＋ Thêm tag</span></button><details><summary>Sắp xếp</summary>';
     [].forEach.call(document.querySelectorAll('#sortMenu [data-sort]'), function (b) {
@@ -19443,7 +19443,7 @@ window.addEventListener("click",function(e){
     .hdr:has(#setBtn.dot) .fl-menu::after, #flDr .dot::after { content: ""; position: absolute; right: 8px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad, #c81e3a) }
     html:root:root[data-skin] body .hdr h1.logo { margin: 0 !important; display: block !important; line-height: 1 !important }
     html:root:root body .hdr h1.logo .lg-l, html:root:root body .hdr h1.logo .lg-e { display: none !important }
-    html:root:root body .hdr h1.logo .lg-n { font-size: 22px !important; line-height: 1 !important }
+    html:root:root body .hdr h1.logo .lg-n svg { height: 24px; margin-top: -4px }
     body.fl-filtered:not([data-dock="fin"]):has(#notesView:not([hidden])) .hdr h1.logo { display: none !important }
     body.fl-filtered:has(#notesView:not([hidden])) .hdr .fl-title { display: block; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 17px; color: var(--ink) }
     html:root:root[data-skin] body .hdr .hr { position: absolute !important; inset: 0 8px 0 auto !important; width: 44px !important; margin: 0 !important; display: block !important; pointer-events: none }
@@ -19462,7 +19462,8 @@ window.addEventListener("click",function(e){
     #flDim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, .4) }
     #flDr:not([hidden]) { display: block; position: fixed; left: 0; top: 0; bottom: 0; z-index: 71; width: min(292px, 82vw); box-sizing: border-box; overflow-y: auto; padding: calc(26px + env(safe-area-inset-top, 0px)) 14px calc(20px + var(--sab)); background: var(--surface); color: var(--ink); animation: flDr .25s cubic-bezier(.2, .8, .2, 1) }
     @keyframes flDr { from { transform: translateX(-100%) } }
-    #flDr .fl-lg { font: 400 24px/1 "Titan One", sans-serif; text-transform: uppercase; padding: 0 12px 20px }
+    #flDr .fl-lg { line-height: 0; padding: 0 12px 20px }
+    #flDr .fl-lg svg { height: 28px; width: auto }
     #flDr button, #flDr summary { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 46px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; list-style: none; box-shadow: none }
     #flDr button i { font-style: normal; color: var(--muted) }
     #flDr button[aria-pressed="true"] { background: var(--fl-tag); color: var(--fl-tagc); font-weight: 600 }
