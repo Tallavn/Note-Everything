@@ -2808,9 +2808,10 @@
     .tel {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       max-width: 100%;
-      padding: 2px 8px 2px 6px;
+      padding: 3px 6px;
       border-radius: var(--r-sm);
       font-size: var(--fs-xs);
       font-weight: 500;
@@ -10799,7 +10800,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
               <path
                 d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
               <path d="M8 9h8M8 12h8M8 15h5" />
-            </svg></button><button type="button" class="cam flb" data-flx="s" aria-label="Chấm điểm" title="Chấm điểm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2.500 5 5.500.8-4 3.900.9 5.500-4.900-2.600-4.900 2.600.9-5.500-4-3.900 5.500-.8z"/></svg></button><button type="button" class="cam flb" data-ingps="1" data-flx="a" aria-label="Vị trí" title="Vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg></button><button type="button" class="cam flb" data-flx="t" aria-label="Hotline" title="Hotline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg></button><button class="add" id="add">Lưu</button>
+            </svg></button><button type="button" class="cam flb" data-flx="s" aria-label="Chấm điểm" title="Chấm điểm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2.500 5 5.500.8-4 3.900.9 5.500-4.900-2.600-4.900 2.600.9-5.500-4-3.900 5.500-.8z"/></svg></button><button type="button" class="cam flb" data-ingps="1" data-flx="a" aria-label="Vị trí" title="Vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg></button><button class="add" id="add">Lưu</button>
         </div>
         <div class="cpane">
           <button type="button" class="cclose" id="cclose" aria-label="Xóa văn bản"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -12570,7 +12571,7 @@ function noteCard(x,grouped){
   if(FLM.matches)h+='<div class="fl-dt"><span>'+esc(flDate(x))+'</span><button type="button" class="fl-more" data-flmenu="'+x.id+'" aria-label="Thêm thao tác" aria-expanded="'+(flMenuId==x.id)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="5.500" cy="12" r="1"/><circle cx="18.500" cy="12" r="1"/></svg></button></div>'+(flMenuId==x.id?'<div class="fl-mn"><button type="button" data-edit="'+x.id+'">Sửa</button><button type="button" data-ghim="'+x.id+'">'+(x.pin?'Bỏ ghim':'Ghim')+'</button><button type="button" data-ic="'+x.id+'">Đổi icon</button><button type="button" class="bad" data-del="'+x.id+'">Xóa</button></div>':'');
   h+='<div class="nmain"><div class="txt hasic'+(open?' open':'')+'">'+icBtn(x,c)+'<span class="tw">'+linkify(ml?stripAddr(x):tx0)+'</span></div>'+(x.note?'<div class="hint" style="margin:4px 0 0;white-space:pre-wrap;word-break:break-word">'+esc(x.note)+'</div>':'')+'<div class="meta">'+(x.pin?GHIM_B:'')+'<button class="tag cattag" data-pick="'+x.id+'" title="Bấm để chọn loại" style="background:var(--c-'+c.c+'-bg);color:var(--c-'+c.c+')">'+c.n+'</button>';
   if(ml){var ad=compactAddr(shortAddr(x)),lb=(has?'Mở bản đồ':'Tìm trên bản đồ')+(ad?': '+ad:'');h+='<a class="pin'+(has?'':' ghost')+'" data-pend="'+(has?'':x.id)+'" href="'+esc(ml.u)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(lb)+'" title="'+esc(lb)+'">'+IC_PIN+(ad?'<span>'+esc(ad)+'</span>':'')+'</a>'}
-  var tl=(!x.fin&&(ml||tagHas(x.cat,"l")))?telOf(x):"";if(tl)h+='<a class="tel" href="tel:'+tl+'" aria-label="Gọi '+telFmt(tl)+'" title="Gọi '+telFmt(tl)+'">'+IC_TEL+'<span>'+telFmt(tl)+'</span></a>';
+  var tl=(!x.fin&&(ml||tagHas(x.cat,"l")))?telOf(x):"";if(tl)h+='<a class="tel" href="tel:'+tl+'" aria-label="Gọi '+telFmt(tl)+'" title="Gọi '+telFmt(tl)+'">'+IC_TEL+'</a>';
   if(x.score>0)h+='<span class="rt" style="--c:'+scCol(x.score)+'" title="Điểm '+scTxt(x.score)+'/10" aria-label="'+scTxt(x.score)+' điểm trên 10">'+scTxt(x.score)+'</span>';
   if(x.br&&x.br.length)h+='<button type="button" class="tag brchip" data-brt="'+x.id+'" aria-expanded="'+(brOpen!=null&&brOpen==x.id)+'" style="background:var(--c-other-bg);color:var(--c-other)">+'+x.br.length+' chi nhánh '+((brOpen!=null&&brOpen==x.id)?'▴':'▾')+'</button>';
   if(ml&&!has&&pending==x.id)h+='<button class="tag" data-paste="'+x.id+'" style="background:var(--c-other-bg);color:var(--c-other)">Dán link</button>';
@@ -14152,7 +14153,7 @@ function saveEdit0(id){
     x.score=editScore>0?editScore:0;if(!x.score)delete x.score;delete x.star;if(editIcc)x.icc=editIcc;else delete x.icc;x.link=lkM?lkM[0]:"";x.addr=(editAddr||"").trim().slice(0,120);
     x.br=editBr.map(function(b){var lk=(b.link||"").match(/https?:\/\/\S+/i);return{id:b.id||Date.now(),l:(b.l||"").trim().slice(0,40),link:lk?lk[0]:"",addr:(b.addr||"").trim().slice(0,120)}}).filter(function(b){return b.link||b.addr||b.l});
     if(!x.br.length)delete x.br;
-    x.text=clean(raw);geoClear(x);if(!(editTel||"").trim()){if(oldTel){delete x.tel;delete x.telSrc;geoTried2[x.id+":t"]=1}}else if(tD0!==oldTel||oldTelSrc==="u"){x.tel=tD0;x.telSrc="u"}x.area=area(raw);delete geoTried2[x.id+":n"];delete geoTried2[x.id+":c"];if(editCat&&CATS[editCat]&&editCat!==x.cat)x.cat=editCat;else if(x.cat==="other")x.cat=classify(raw);x.due=tagHas(x.cat,"d")?(editDue||""):"";
+    x.text=clean(raw);geoClear(x);if(!(editTel||"").trim()){if(oldTel){delete x.tel;delete x.telSrc;geoTried2[x.id+":t2"]=1;try{localStorage.setItem("geotried2",JSON.stringify(geoTried2))}catch(e){}}}else if(tD0!==oldTel||oldTelSrc==="u"){x.tel=tD0;x.telSrc="u"}x.area=area(raw);delete geoTried2[x.id+":n"];delete geoTried2[x.id+":c"];if(editCat&&CATS[editCat]&&editCat!==x.cat)x.cat=editCat;else if(x.cat==="other")x.cat=classify(raw);x.due=tagHas(x.cat,"d")?(editDue||""):"";
   }else{
     if(x.source==="mb"){
       var amount=mbAmount.trim(),value=/^[+-]?\d+$/.test(amount)?Math.abs(Number(amount)):(parseTok(amount.replace(/^[+-]/,""))||{}).v;
@@ -14239,13 +14240,14 @@ function telOk(d){return /^0\d{9,10}$/.test(d)||/^1[89]00\d{4,6}$/.test(d)}
 function telFmt(d){if(/^1[89]00/.test(d))return d.slice(0,4)+" "+d.slice(4);if(d.length===10)return d.slice(0,4)+" "+d.slice(4,7)+" "+d.slice(7);if(d.length===11)return d.slice(0,3)+" "+d.slice(3,7)+" "+d.slice(7);return d}
 function telText(x){var t=((x.text||"")+"\n"+(x.note||"")).replace(/https?:\/\/\S+/g,""),m=t.match(TEL_RE);if(!m)return"";var d=telDigits(m[2]);return telOk(d)?d:""}
 /* Ưu tiên: số tự nhập > số có trong ghi chú > số tự tra được */
-function telOf(x){if(x.tel&&x.telSrc!=="osm")return x.tel;return telText(x)||x.tel||""}
-var geoBusy=false,geoTried2={};
+function telOf(x){if(x.tel&&x.telSrc!=="osm"&&x.telSrc!=="ai")return x.tel;return telText(x)||x.tel||""}
+var geoBusy=false,geoTried2={},telSessTried={};
 try{geoTried2=JSON.parse(localStorage.getItem("geotried2")||"{}")}catch(e){}
+function saveGeoTried(){try{localStorage.setItem("geotried2",JSON.stringify(geoTried2))}catch(e){}}
 /* Ghép "số nhà + tên đường" từ kết quả Nominatim (OpenStreetMap) */
 function streetOf(a){var rd=a.road||a.pedestrian||a.residential||a.footway||a.path||"";if(!rd)return"";var hn=a.house_number||"";return(hn?hn+" ":"")+rd}
 /* Xoá địa chỉ do máy tự tra (khi link/tên đổi, địa chỉ cũ có thể sai) */
-function geoClear(x){delete x.street;delete x.streetSrc;if(x.areaGeo){x.area="";delete x.areaGeo}if(x.telSrc==="osm"){delete x.tel;delete x.telSrc}if(typeof geoTried2!=="undefined")delete geoTried2[x.id+":t"]}
+function geoClear(x){delete x.street;delete x.streetSrc;if(x.areaGeo){x.area="";delete x.areaGeo}if(x.telSrc==="osm"||x.telSrc==="ai"){delete x.tel;delete x.telSrc}if(typeof geoTried2!=="undefined"){delete geoTried2[x.id+":t"];delete geoTried2[x.id+":t2"];saveGeoTried()}if(typeof telSessTried!=="undefined")delete telSessTried[x.id]}
 /* Cần tra không? "c" = có toạ độ (chính xác, tra ngược), "n" = chỉ có tên quán (đoán theo tên), 0 = không */
 function geoNeed(x){
   if(x.addr)return 0;
@@ -14264,9 +14266,9 @@ function geoFill(){
   var n=vis().find(function(x){return geoNeed(x)});
   if(!n){if(telFill())return;brFill();return}
   var src=geoNeed(n);
-  geoBusy=true;geoTried2[n.id+":"+src]=1;try{localStorage.setItem("geotried2",JSON.stringify(geoTried2))}catch(e){}
+  geoBusy=true;geoTried2[n.id+":"+src]=1;saveGeoTried();
   var c=src==="c"?coords(n):null,q=(n.text||"").split("\n")[0].replace(/https?:\/\/\S+/g,"").trim(),pv=prov(n),city=pv==="HCM"?"Hồ Chí Minh":"Hà Nội",
-    B="https://nominatim.openstreetmap.org/",Q="format=jsonv2&addressdetails=1&accept-language=vi";
+    B="https://nominatim.openstreetmap.org/",Q="format=jsonv2&addressdetails=1&extratags=1&accept-language=vi";
   function get(u){return fetch(u).then(function(r){return r.json()})}
   function pick(j){var r0=Array.isArray(j)?j[0]:j;return r0&&r0.address}
   function srch(t){return get(B+"search?"+Q+"&countrycodes=vn&limit=1&q="+encodeURIComponent(t))}
@@ -14275,46 +14277,84 @@ function geoFill(){
   p.then(function(j){
     if(n.del||n.addr||(src==="n"&&(n.link||MAPRE.test(n.text||""))))return;
     if(src==="c"){var c2=coords(n);if(!c2||c2[0]!==c[0]||c2[1]!==c[1])return}
-    var a=pick(j);if(!a)return;
+    var r0=Array.isArray(j)?j[0]:j,a=r0&&r0.address;if(!a)return;
     var d=(a.city_district||a.district||a.county||a.suburb||a.quarter||"").replace(/^(Quận|Huyện|Thị xã|Phường|Xã)\s+/i,""),st=streetOf(a),ch=false;
     /* toạ độ từ link là nguồn chính xác nhất: ghi đè quận/đường cũ (kể cả loại đoán theo tên) */
     if(d&&(c||!n.area)){n.area=d;n.areaGeo=1;ch=true}
     if(d&&/Hồ Chí Minh/i.test((a.city||"")+(a.state||"")))n.prov="HCM";
     if(c)n.geoC=c.join(",");if(st){n.street=st;n.streetSrc=src;ch=true}
     else if(c&&n.street){delete n.street;n.streetSrc="c";ch=true}
+    var et=r0&&r0.extratags;if(et&&!n.tel&&!telText(n)){var rawP=et.phone||et["contact:phone"]||et.mobile||et["contact:mobile"]||"",ph=String(rawP).split(/[;,\/]/).map(telDigits).filter(telOk)[0];if(ph){n.tel=ph;n.telSrc="osm";ch=true}}
     if(ch){n.upd=Date.now();save();sync();renderNotes()}
   }).catch(function(){}).then(function(){setTimeout(function(){geoBusy=false;geoFill()},1200)});
 }
-/* Tự tra hotline quanh toạ độ quán bằng Overpass (OpenStreetMap). Chỉ nhận khi tên khớp hoặc là quán ăn duy nhất rất gần, tránh gán nhầm số. */
+/* Tự tra hotline: thử Overpass (nhiều máy chủ dự phòng + timeout gọn), nếu OSM không có và máy có khóa Gemini thì tra qua Gemini + Google Search. */
 function telNeed(x){
   if(x.del||x.fin||x.tel||telText(x))return false;
   if(!(tagHas(x.cat,"l")||x.link))return false;
-  return !!coords(x)&&!geoTried2[x.id+":t"];
+  if(geoTried2[x.id+":t2"]||telSessTried[x.id])return false;
+  return !!coords(x)||(!!mbAIKey()&&!!(x.text||"").trim());
+}
+function telOverpass(c,nm){
+  if(!c)return Promise.resolve({ph:"",ok:true});
+  var ar="(around:100,"+c[0]+","+c[1]+")",
+    q="[out:json][timeout:8];(nwr"+ar+'["phone"];nwr'+ar+'["contact:phone"];nwr'+ar+'["mobile"];nwr'+ar+'["contact:mobile"];);out tags center 30;',
+    eps=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+  function run(i){
+    if(i>=eps.length)return Promise.resolve({ph:"",ok:false});
+    var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},8000):0;
+    return fetch(eps[i],{method:"POST",signal:ac?ac.signal:undefined,headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:"data="+encodeURIComponent(q)})
+      .then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()})
+      .then(function(j){
+        var best=null,bs=0;
+        ((j&&j.elements)||[]).forEach(function(e){
+          var t=e.tags||{},raw=t.phone||t["contact:phone"]||t.mobile||t["contact:mobile"]||"";
+          var ph=String(raw).split(/[;,\/]/).map(telDigits).filter(telOk)[0];if(!ph)return;
+          var la=e.lat!=null?e.lat:(e.center&&e.center.lat),lo=e.lon!=null?e.lon:(e.center&&e.center.lon);
+          var d=la==null?99:Math.sqrt(Math.pow((la-c[0])*111000,2)+Math.pow((lo-c[1])*111000*Math.cos(c[0]*Math.PI/180),2));
+          var en=norm(t.name||t["name:vi"]||"").trim(),sc=0;
+          if(en){var tk=en.split(/\s+/).filter(function(w){return w.length>1}),hit=tk.filter(function(w){return nm.indexOf(w)>-1}).length;if(tk.length&&hit/tk.length>=0.5&&d<=80)sc=2}
+          if(!sc&&d<=35&&/^(restaurant|cafe|fast_food|bar|pub|food_court|ice_cream|bakery)$/.test(t.amenity||""))sc=1;
+          if(sc&&(!best||sc>bs||(sc===bs&&d<best.d))){best={p:ph,d:d};bs=sc}
+        });
+        return{ph:best?best.p:"",ok:true};
+      }).catch(function(){clearTimeout(tm);return run(i+1)});
+  }
+  return run(0);
+}
+function telGemini(n){
+  var k=mbAIKey();if(!k)return Promise.resolve({ph:"",ok:false});
+  var title=(n.text||"").split("\n")[0].replace(/https?:\/\/\S+/g,"").trim().slice(0,100);
+  if(!title)return Promise.resolve({ph:"",ok:true});
+  var ad=compactAddr(shortAddr(n)),q=title+(ad?" ("+ad+")":"");
+  var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},12000):0;
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{
+    method:"POST",signal:ac?ac.signal:undefined,referrerPolicy:"no-referrer",
+    headers:{"Content-Type":"application/json","x-goog-api-key":k},
+    body:JSON.stringify({contents:[{parts:[{text:"Tìm số điện thoại / hotline chính thức của quán hoặc địa điểm tại Việt Nam: "+q+". Chỉ trả về ĐÚNG 1 số điện thoại (ví dụ 0901234567 hoặc 19001234), không giải thích, không thêm chữ. Nếu không tìm thấy hoặc không chắc chắn thì trả về NONE."}]}],tools:[{google_search:{}}],generationConfig:{temperature:0}})
+  }).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){
+    var parts=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[];
+    var txt=parts.map(function(p){return p&&p.text||""}).join(" ").trim();
+    if(!txt||/\bNONE\b/i.test(txt))return{ph:"",ok:true};
+    var m=txt.match(TEL_RE);if(!m)return{ph:"",ok:true};
+    var ph=telDigits(m[2]);return{ph:telOk(ph)?ph:"",ok:true};
+  }).catch(function(){clearTimeout(tm);return{ph:"",ok:false}});
 }
 function telFill(){
   if(!navigator.onLine)return false;
   var n=vis().find(telNeed);if(!n)return false;
-  var c=coords(n),failed=false;
-  geoBusy=true;geoTried2[n.id+":t"]=1;try{localStorage.setItem("geotried2",JSON.stringify(geoTried2))}catch(e){}
-  var nm=norm((n.text||"").split("\n")[0].replace(/https?:\/\/\S+/g,"")),ar="(around:60,"+c[0]+","+c[1]+")",
-    q="[out:json][timeout:12];(nwr"+ar+'["phone"];nwr'+ar+'["contact:phone"];nwr'+ar+'["mobile"];nwr'+ar+'["contact:mobile"];);out tags center 30;';
-  fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)})
-  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var c=coords(n),nm=norm((n.text||"").split("\n")[0].replace(/https?:\/\/\S+/g,""));
+  geoBusy=true;telSessTried[n.id]=1;
+  telOverpass(c,nm).then(function(r){
+    if(n.del||n.tel)return{ph:"",ok:true};
+    if(r.ph)return{ph:r.ph,src:"osm",ok:true};
+    if(mbAIKey())return telGemini(n).then(function(g){return{ph:g.ph,src:"ai",ok:g.ok}});
+    return r;
+  }).then(function(res){
     if(n.del||n.tel)return;
-    var c2=coords(n);if(!c2||c2[0]!==c[0]||c2[1]!==c[1])return;
-    var best=null,bs=0;
-    ((j&&j.elements)||[]).forEach(function(e){
-      var t=e.tags||{},raw=t.phone||t["contact:phone"]||t.mobile||t["contact:mobile"]||"";
-      var ph=String(raw).split(/[;,\/]/).map(telDigits).filter(telOk)[0];if(!ph)return;
-      var la=e.lat!=null?e.lat:(e.center&&e.center.lat),lo=e.lon!=null?e.lon:(e.center&&e.center.lon);
-      var d=la==null?99:Math.sqrt(Math.pow((la-c[0])*111000,2)+Math.pow((lo-c[1])*111000*Math.cos(c[0]*Math.PI/180),2));
-      var en=norm(t.name||t["name:vi"]||"").trim(),sc=0;
-      if(en){var tk=en.split(/\s+/).filter(function(w){return w.length>1}),hit=tk.filter(function(w){return nm.indexOf(w)>-1}).length;if(tk.length&&hit/tk.length>=0.6&&d<=40)sc=2}
-      if(!sc&&d<=25&&/^(restaurant|cafe|fast_food|bar|pub|food_court|ice_cream)$/.test(t.amenity||""))sc=1;
-      if(sc&&(!best||sc>bs||(sc===bs&&d<best.d))){best={p:ph,d:d};bs=sc}
-    });
-    if(best){n.tel=best.p;n.telSrc="osm";n.upd=Date.now();save();sync();renderNotes()}
-  }).catch(function(){failed=true;delete geoTried2[n.id+":t"]}).then(function(){setTimeout(function(){geoBusy=false;if(!failed)geoFill()},1200)});
+    if(res.ph){n.tel=res.ph;n.telSrc=res.src||"osm";n.upd=Date.now();save();sync();renderNotes()}
+    if(res.ok){geoTried2[n.id+":t2"]=1;saveGeoTried()}
+  }).catch(function(){}).then(function(){setTimeout(function(){geoBusy=false;geoFill()},1200)});
   return true;
 }
 function render(){document.body.classList.toggle("editing",!!editing&&MQM.matches);try{renderNotes()}catch(e){try{console.error(e)}catch(_){}}if(tab==="fin"){try{renderFin()}catch(e){try{console.error(e)}catch(_){}}}else updDue();if(tab==="plan"){try{renderPlan()}catch(e){try{console.error(e)}catch(_){}}}setTimeout(geoFill,600)}
@@ -19583,7 +19623,8 @@ window.addEventListener("click",function(e){
     html:root:root[data-skin] body main #notesView #list .note .meta > :is(.tag, .pin, .tel, .rt, .due, .price) { display: inline-flex !important; align-items: center !important; min-height: 0 !important; height: auto !important; max-width: 100% !important; margin: 0 !important; padding: 2px 7px !important; border: 0 !important; border-radius: 5px !important; background: var(--fl-tag) !important; color: var(--fl-tagc) !important; font-size: 13px !important; font-weight: 400 !important; line-height: 1.5 !important; text-decoration: none !important; box-shadow: none !important; text-shadow: none !important; text-align: left; white-space: normal }
     #list .note .meta > * { order: 3 } #list .note .meta > .cattag { order: 0 } #list .note .meta > .rt { order: 1 } #list .note .meta > .pin { order: 2 }
     html:root:root body #list .note .meta > .cattag::before { content: "#" !important; display: inline !important; position: static !important; background: none !important; width: auto !important; height: auto !important }
-    html:root:root body #list .note .meta > :is(.pin, .due, .tel) svg { display: none !important }
+    html:root:root body #list .note .meta > :is(.pin, .due) svg { display: none !important }
+    html:root:root body #list .note .meta > .tel svg { display: block !important; width: 15px !important; height: 15px !important }
     html:root:root[data-skin] body #list .note .meta > .rt::before { content: none !important }
     html:root:root body #list .note .meta > .rt::after { content: "\00a0điểm" }
     html:root:root[data-skin] body main #notesView #list .note.swcard .meta > .due.late { color: var(--bad, #b91c1c) !important; background: color-mix(in srgb, var(--bad, #b91c1c) 10%, var(--surface)) !important }
@@ -19760,6 +19801,7 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body main #notesView #list .note.swcard .nmain > .brlist { grid-column: 1 / 4; grid-row: 6 }
     html:root:root:root:root[data-skin] body main #notesView #list.hidecat .note.swcard .meta > .cattag { display: none !important }
     html:root:root:root[data-skin] body main #notesView #list .note .meta > :is(.tag, .pin, .tel, .rt, .due, .price) { border-radius: 7px !important; padding: 3px 9px !important }
+    html:root:root:root[data-skin] body main #notesView #list .note .meta > .tel { padding: 4px 8px !important; justify-content: center }
     html:root:root:root body #list .note .meta > .more { display: none !important }
     .fl-mn { top: 50px; border: 1px solid var(--line); border-radius: 14px }
 
