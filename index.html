@@ -11380,7 +11380,10 @@ function setGroupOrder(vk){
     var h=e.target.closest&&e.target.closest(".cgrp");
     if(!h||!h.dataset.gk||drag||L.classList.contains("reorder")||Date.now()-(window.__cgDrag||0)<700)return;
     if(!window.cgCol)window.cgCol={};
-    var k=h.dataset.gk,cur=window.cgCol[k]|0,nv=matchMedia('(min-width:1000px) and (pointer:fine)').matches?(cur===1?0:1):(cur+1)%3;if(nv)window.cgCol[k]=nv;else delete window.cgCol[k];
+    /* cgCol: 0 mở đủ, 2 thu gọn, 1 / 3 co thành một thanh (3 = trước đó đang thu gọn).
+       Điện thoại: bấm tên bảng để co / mở thanh; nút mũi tên chỉ đổi mở đủ <-> thu gọn. */
+    var k=h.dataset.gk,cur=window.cgCol[k]|0,shut=cur===1||cur===3,arrow=!!e.target.closest(".cgch")||(e.clientX>0&&e.clientX>=h.getBoundingClientRect().right-44),nv;
+    if(matchMedia('(min-width:1000px) and (pointer:fine)').matches)nv=shut?0:1;else if(shut)nv=cur===3?2:0;else if(arrow)nv=cur===2?0:2;else nv=cur===2?3:1;if(nv)window.cgCol[k]=nv;else delete window.cgCol[k];
     try{localStorage.setItem("cgcol",JSON.stringify(window.cgCol))}catch(x){}
     renderNotes()});
 })();
@@ -12784,7 +12787,7 @@ function renderNotes(){
     if(grouped){var dk=dayStart(x.ts||0);if(dk!==lastDay){flushDish(dBuf,dCat,dKey);dKey="";lastDay=dk;out.push('<div class="dgrp">'+dayLabelN(x.ts||0)+'</div>')}}
     if(sortBy==="area"){var al=areaLabel(x);if(al!==lastArea){flushDish(dBuf,dCat,dKey);dKey="";lastArea=al;out.push('<div class="dgrp">'+esc(al)+'</div>')}}
     if(!fl&&filter==="all"&&bycat){
-      var gk=CATS[x.cat]?x.cat:"other";var cv=window.cgCol[gk]|0;if(cv===2&&matchMedia('(min-width:1000px) and (pointer:fine)').matches)cv=0;var isCol=cv===1&&!q,noImg=cv===2;
+      var gk=CATS[x.cat]?x.cat:"other";var cv=window.cgCol[gk]|0;if(cv===3)cv=1;if(cv===2&&matchMedia('(min-width:1000px) and (pointer:fine)').matches)cv=0;var isCol=cv===1&&!q,noImg=cv===2;
       if(gk!==lastCat){flushDish(dBuf,dCat,dKey);dKey="";dCat=gk;out.push('<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var('+(FLM.matches?ICC[icMix().own[gk][0]][0]:"--c-"+CATS[gk].c)+')"></i>'+esc(CATS[gk].n)+'<b>'+cnt[gk]+'</b>'+cgIco(cv)+'</div>')}
       lastCat=gk;
       if(isCol)return;
@@ -20080,6 +20083,7 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body main #notesView #list > :is(.cgrp, .ghim-hd) { display: flex !important; align-items: center !important; gap: 8px !important; height: 44px !important; min-height: 0 !important; margin: 4px 0 6px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ink) !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -.02em !important; text-transform: none !important }
     html:root:root:root body #list > .cgrp > i { flex: none !important; width: 9px !important; height: 9px !important; border-radius: 50% !important; margin: 0 !important }
     html:root:root:root body #list > :is(.cgrp, .ghim-hd) > b { flex: none; margin: 0 !important; padding: 0 !important; background: none !important; color: var(--muted) !important; font-size: 14.5px !important; font-weight: 500 !important }
+    #list > .cgrp.col > .cgch { display: none !important }
     html:root:root:root body #list > .cgrp > .cgch { margin-left: auto !important; width: 20px !important; height: 20px !important; color: var(--muted) !important; opacity: 1 !important }
     html:root:root:root body #list > .ghim-hd svg { width: 17px !important; height: 17px !important; color: var(--accent) } html:root:root:root body #list > .tgap { display: none !important }
 
