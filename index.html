@@ -15813,8 +15813,14 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
 /* Giữ thẻ ghi chú để kéo chuyển sang tag khác (có animation khi giữ + độ delay mượt khi di chuyển).
    Giữ đủ 420ms -> nhấc thẻ lên; kéo thả vào chip tag trên #filters hoặc nhóm .cgrp -> đổi tag; giữ rồi nhấc tay tại chỗ trên điện thoại -> mở Sửa. */
 (function(){
-  var dr=null,ghost=null,raf=0,swallow=0,curDrop=null,curCat="",HOLD_MS=420,ANIM_MS=70,LERP=0.22;
-  function clearDrop(){if(curDrop){curDrop.classList.remove("ndrop");curDrop=null}curCat=""}
+  var dr=null,ghost=null,ring=null,raf=0,swallow=0,curDrop=null,curCat="",HOLD_MS=350,ANIM_MS=60,LAG=0.22;
+  function tagColor(k){
+    var c=CATS[k];if(!c)return"var(--accent)";
+    if(FLM.matches){try{var m=icMix();if(m.own&&m.own[k])return"var("+icV(m.own[k])+")"}catch(e){}}
+    return"var(--c-"+c.c+")";
+  }
+  function clearRing(){if(ring){var p=ring.parentElement;ring.remove();if(p){p.style.position="";p.style.overflow=""}ring=null}}
+  function clearDrop(){if(curDrop){curDrop.classList.remove("ndrop");curDrop.style.removeProperty("--tc");curDrop=null}curCat=""}
   function hitTag(x,y){
     var el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;
     var ch=el.closest("#filters .chip[data-f]");
@@ -15835,27 +15841,30 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
     if(!dr)return;
     var h=hitTag(x,y);
     var cat=(h&&h.cat!==dr.origCat)?h.cat:"";
-    if(curDrop&&(!h||curDrop!==h.el||!cat)){curDrop.classList.remove("ndrop");curDrop=null}
+    if(curDrop&&(!h||curDrop!==h.el||!cat)){curDrop.classList.remove("ndrop");curDrop.style.removeProperty("--tc");curDrop=null}
     curCat=cat;
-    if(cat&&h){curDrop=h.el;curDrop.classList.add("ndrop")}
+    var tc=cat?tagColor(cat):"";
+    if(cat&&h){curDrop=h.el;curDrop.style.setProperty("--tc",tc);curDrop.classList.add("ndrop")}
     if(ghost){
       var bd=ghost.querySelector(".ng-to");
       if(bd){
-        if(cat&&CATS[cat]){bd.textContent="→ "+CATS[cat].n;bd.hidden=false}
+        if(cat&&CATS[cat]){bd.textContent="→ "+CATS[cat].n;bd.style.setProperty("--tc",tc);bd.hidden=false}
         else bd.hidden=true;
       }
+      if(tc)ghost.style.setProperty("--tc",tc);
       ghost.classList.toggle("on-tgt",!!cat);
     }
   }
   function loop(){
-    if(!dr||!dr.held)return;
-    var tx=dr.x-dr.ox,ty=dr.y-dr.oy;
-    dr.gx+=(tx-dr.gx)*LERP;
-    dr.gy+=(ty-dr.gy)*LERP;
-    var vx=tx-dr.gx,rot=Math.max(-4,Math.min(4,vx*0.07));
-    if(ghost){
-      ghost.style.transform="translate3d("+dr.gx.toFixed(1)+"px,"+dr.gy.toFixed(1)+"px,0) scale("+(dr.moved?1.035:1.02)+") rotate("+rot.toFixed(2)+"deg)";
-    }
+    if(!dr||!dr.held||!ghost)return;
+    var gr=ghost.getBoundingClientRect();
+    var tx=dr.x-gr.width/2,ty=dr.y-gr.height/2;
+    var k=LAG*0.9,d=0.72;
+    dr.vx=(dr.vx+(tx-dr.gx)*k)*d;
+    dr.vy=(dr.vy+(ty-dr.gy)*k)*d;
+    dr.gx+=dr.vx;dr.gy+=dr.vy;
+    var rot=Math.max(-5,Math.min(5,dr.vx*0.45));
+    ghost.style.transform="translate3d("+dr.gx.toFixed(1)+"px,"+dr.gy.toFixed(1)+"px,0) scale(1.02) rotate("+rot.toFixed(2)+"deg)";
     if(dr.moved){
       var z=84,v=0;
       if(dr.y<z)v=-Math.ceil((z-dr.y)/6);
@@ -15868,6 +15877,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
     if(!dr||dr.held)return;
     var x=notes.find(function(n){return n.id==dr.id&&!n.fin&&!n.del});
     if(!x){cancel(true);return}
+    clearRing();
+    if(!dr.card.isConnected){var nc=document.querySelector('#list .note.swcard[data-id="'+dr.id+'"]');if(nc)dr.card=nc}
     dr.held=true;dr.origCat=x.cat||"other";
     dr.card.classList.remove("nholding");
     dr.card.classList.add("ndragging");
@@ -15879,25 +15890,23 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
     ghost=document.createElement("div");
     ghost.className="nghost";
     ghost.style.fontFamily=getComputedStyle(document.body).fontFamily;
-    var gw=Math.min(r.width,innerWidth-32);
+    var gw=Math.max(240,Math.min(r.width||320,320,innerWidth-32));
     ghost.style.width=gw+"px";
     var title=String(x.text||"").split("\n")[0].trim()||"(Ghi chú)";
-    ghost.innerHTML='<span class="ng-ic" style="color:'+icCol(x,icKey(x),c)+'">'+icSvg(icKey(x),20)+'</span><span class="ng-tx">'+esc(title)+'</span><span class="ng-to" hidden></span>';
+    ghost.innerHTML='<span class="ng-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="15" cy="18" r="2"/></svg></span><span class="ng-ic" style="color:'+icCol(x,icKey(x),c)+'">'+icSvg(icKey(x),17)+'</span><span class="ng-tx">'+esc(title)+'</span><span class="ng-to" hidden></span>';
     document.documentElement.appendChild(ghost);
-    var gh=ghost.offsetHeight||56;
-    dr.ox=Math.max(24,Math.min(gw-24,dr.x-r.left));
-    dr.oy=gh/2;
-    dr.gx=dr.x-dr.ox;
-    dr.gy=dr.y-dr.oy;
-    ghost.style.transform="translate3d("+dr.gx.toFixed(1)+"px,"+dr.gy.toFixed(1)+"px,0) scale(0.96)";
-    void ghost.offsetWidth;
-    ghost.classList.add("lifted");
+    var gr=ghost.getBoundingClientRect();
+    dr.gx=dr.x-gr.width/2;
+    dr.gy=dr.y-gr.height/2;
+    dr.vx=0;dr.vy=0;
+    ghost.style.transform="translate3d("+dr.gx.toFixed(1)+"px,"+dr.gy.toFixed(1)+"px,0) scale(0.95)";
     raf=requestAnimationFrame(loop);
   }
   function finish(abort){
     if(!dr)return;
     var d=dr;dr=null;
     clearTimeout(d.at);clearTimeout(d.ht);cancelAnimationFrame(raf);
+    clearRing();
     d.card.classList.remove("nholding","ndragging");
     document.body.classList.remove("ndrag");
     var tgt=(!abort&&d.held&&d.moved&&curCat&&CATS[curCat])?curCat:"";
@@ -15906,7 +15915,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
     if(!d.held){if(g)g.remove();return}
     swallow=Date.now()+480;
     if(tgt){
-      if(g){g.classList.add("dropping");setTimeout(function(){g.remove()},200)}
+      if(g){g.style.transition="transform 160ms cubic-bezier(.23,1,.32,1), opacity 140ms ease";g.style.transform+=" scale(0.88)";g.style.opacity="0";setTimeout(function(){g.remove()},170)}
       var x=notes.find(function(n){return n.id==d.id&&!n.fin&&!n.del});
       if(x&&x.cat!==tgt){
         var sn=snapOf([x]);
@@ -15917,10 +15926,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
       return;
     }
     if(g){
-      g.style.transition="transform 200ms cubic-bezier(.23,1,.32,1), opacity 180ms ease";
-      g.style.transform="translate3d("+d.rect.left.toFixed(1)+"px,"+(d.rect.top+d.rect.height/2-d.oy).toFixed(1)+"px,0) scale(0.96)";
+      g.style.transition="transform 180ms cubic-bezier(.23,1,.32,1), opacity 160ms ease";
       g.style.opacity="0";
-      setTimeout(function(){g.remove()},210);
+      setTimeout(function(){g.remove()},190);
     }
     if(!abort&&!d.moved&&FLM.matches)startEdit(d.id);
   }
@@ -15930,8 +15938,26 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
     if(document.querySelector(".sheet:not([hidden]),.lb,#dvPanel.open")||document.body.classList.contains("composing"))return;
     var c=e.target.closest&&e.target.closest("#list .note.swcard");
     if(!c||!c.dataset.id||c.closest(".swrap.swiped")||e.target.closest("a,button,input,textarea,img,.pick,.brlist,.fl-mn,.ck"))return;
-    dr={id:c.dataset.id,card:c,pid:e.pointerId,pt:e.pointerType,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,ox:0,oy:0,gx:0,gy:0,held:false,moved:false,origCat:"",rect:null,at:null,ht:null};
-    dr.at=setTimeout(function(){if(dr&&!dr.held)dr.card.classList.add("nholding")},ANIM_MS);
+    dr={id:c.dataset.id,card:c,pid:e.pointerId,pt:e.pointerType,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,gx:0,gy:0,vx:0,vy:0,held:false,moved:false,origCat:"",rect:null,at:null,ht:null};
+    dr.at=setTimeout(function(){
+      if(!dr||dr.held)return;
+      if(!dr.card.isConnected){var nc=document.querySelector('#list .note.swcard[data-id="'+dr.id+'"]');if(nc)dr.card=nc}
+      dr.card.classList.add("nholding");
+      var host=dr.card.querySelector(":scope > .nic-g");
+      if(!host||!host.offsetWidth)host=dr.card.querySelector(".nic-i");
+      if(!host||!host.offsetWidth)host=dr.card.querySelector(":scope > .ck");
+      if(!host||!host.offsetWidth){var ng=dr.card.closest(".ngg");if(ng)host=ng.querySelector(":scope > .ngg-ic > .nic-g")}
+      if(host&&host.offsetWidth>0){
+        clearRing();
+        ring=document.createElementNS("http://www.w3.org/2000/svg","svg");
+        ring.setAttribute("class","ne-ic-ring");
+        ring.setAttribute("viewBox","0 0 50 50");
+        ring.innerHTML='<circle cx="25" cy="25" r="23"/>';
+        host.style.position="relative";
+        host.style.overflow="visible";
+        host.appendChild(ring);
+      }
+    },ANIM_MS);
     dr.ht=setTimeout(lift,HOLD_MS);
   },true);
   function onMove(x,y,ev){
@@ -15942,7 +15968,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
       if(mv>9){cancel(true)}
       return;
     }
-    if(!dr.moved&&mv>10)dr.moved=true;
+    if(!dr.moved&&mv>8)dr.moved=true;
     if(ev&&ev.cancelable)ev.preventDefault();
     if(dr.moved)updTarget(dr.x,dr.y);
   }
@@ -20938,41 +20964,50 @@ window.addEventListener("click",function(e){
   .icbulk .chip { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px }
   #tagSheet .tgicc { margin-top: 6px }
 
-  /* Animation giữ + kéo thẻ ghi chú sang tag khác */
-  #list .note.swcard { position: relative; transition: transform 180ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, opacity 180ms ease }
-  #list .note.swcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 11%, transparent); transform: scaleX(0); transform-origin: left center; opacity: 0; pointer-events: none }
-  #list .note.swcard.nholding { transform: scale(.97) !important; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important }
-  #list .note.swcard.nholding::after { opacity: 1; animation: neHold .35s linear forwards }
-  #list .note.swcard.ndragging { opacity: .28 !important; transform: scale(.97) !important }
+  /* Animation giữ + kéo thẻ ghi chú sang tag khác (Concept 3: Linear / Notion — vòng tiến trình quanh icon + thẻ giấy nghiêng lò xo) */
+  #list .note.swcard { position: relative; transition: transform 200ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, opacity 180ms ease }
+  #list .note.swcard.nholding { transform: scale(.985) !important }
+  html:root:root:root[data-skin] body main #notesView #list .note.swcard.nholding > .nic-g,
+  #list .note.swcard.nholding .nic-i,
+  html:root:root:root[data-skin] body main #notesView #list .note.swcard.nholding > .ck { position: relative !important; overflow: visible !important }
+  .ne-ic-ring, html:root:root:root body #list .note.swcard > .nic-g svg.ne-ic-ring, html:root:root:root body #list > .ngg > .ngg-ic > .nic-g svg.ne-ic-ring { position: absolute; inset: -3px; width: calc(100% + 6px) !important; height: calc(100% + 6px) !important; pointer-events: none; transform: rotate(-90deg) }
+  .ne-ic-ring circle { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 151; stroke-dashoffset: 151; animation: neRingFill 300ms linear forwards }
+  @keyframes neRingFill { to { stroke-dashoffset: 0 } }
+  #list .note.swcard.ndragging { opacity: .24 !important; transform: scale(.97) !important; border-style: dashed !important }
   body.ndrag, body.ndrag * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing !important }
   .nghost {
     position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
-    display: flex; align-items: center; gap: 10px; padding: 11px 14px; box-sizing: border-box;
-    border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line));
-    box-shadow: 0 14px 34px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .08);
-    color: var(--ink); font-family: "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: -.018em; will-change: transform;
-    transition: box-shadow 200ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, opacity 180ms ease;
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; box-sizing: border-box;
+    border-radius: 13px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--line) 92%, var(--ink) 8%);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, .13), 0 2px 6px rgba(15, 23, 42, .05);
+    color: var(--ink); font-family: "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 15px; font-weight: 500; letter-spacing: -.018em; will-change: transform;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
   }
-  .nghost.on-tgt { border-color: var(--accent); box-shadow: 0 18px 40px rgba(0, 0, 0, .22), 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent) }
-  .nghost.dropping { opacity: 0; transform: scale(.92) !important; transition: transform 180ms cubic-bezier(.23,1,.32,1), opacity 160ms ease }
-  .nghost .ng-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, currentColor 12%, var(--surface)) }
+  .nghost.on-tgt {
+    border-color: var(--tc, var(--accent));
+    box-shadow: 0 18px 38px color-mix(in srgb, var(--tc, var(--accent)) 22%, rgba(15, 23, 42, .12));
+  }
+  .nghost .ng-grip { color: color-mix(in srgb, var(--muted) 55%, transparent); flex: none; display: grid; place-items: center }
+  .nghost .ng-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, currentColor 12%, var(--surface)) }
+  .nghost .ng-ic svg { width: 17px; height: 17px; display: block }
   .nghost .ng-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-  .nghost .ng-to { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap }
+  .nghost .ng-to { flex: none; padding: 3px 8px; border-radius: 999px; background: var(--tc, var(--accent)); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap }
   .nghost .ng-to[hidden] { display: none }
   #filters .chip.ndrop {
-    transform: scale(1.06) !important; background: var(--accent) !important; color: var(--accent-ink) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent) !important;
-    transition: transform 160ms cubic-bezier(.23,1,.32,1), background 160ms ease !important;
+    transform: scale(1.08) !important; background: var(--tc, var(--accent)) !important; color: #fff !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--tc, var(--accent)) 36%, transparent) !important;
+    transition: transform 180ms cubic-bezier(.23,1,.32,1), background 160ms ease, box-shadow 180ms ease !important;
   }
   #list > .cgrp.ndrop {
-    background: color-mix(in srgb, var(--accent) 13%, transparent) !important;
-    outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px;
-    padding-left: 10px !important; padding-right: 10px !important;
-    transition: background 160ms ease, padding 160ms cubic-bezier(.23,1,.32,1) !important;
+    background: color-mix(in srgb, var(--tc, var(--accent)) 14%, transparent) !important;
+    box-shadow: inset 0 0 0 1.5px var(--tc, var(--accent)) !important;
+    border-radius: 10px; padding-left: 12px !important; padding-right: 12px !important;
+    transition: background 160ms ease, padding 180ms cubic-bezier(.23,1,.32,1) !important;
   }
   @media (prefers-reduced-motion: reduce) {
     #list .note.swcard.nholding { transform: none !important }
-    #list .note.swcard.nholding::after { animation: none; transform: scaleX(1) }
+    .ne-ic-ring circle { animation: none; stroke-dashoffset: 0 }
     .nghost { transition: opacity 150ms ease !important }
   }
 </style>
