@@ -12607,39 +12607,59 @@ function icSvg(k,sz){var a=IC_MAP[k];if(!a)return"";if(FLM.matches&&ICF[k])retur
 /* Màu icon: x.icc là màu tự chọn (hiện ở mọi máy). Chưa chọn thì máy tính theo màu tag, điện thoại chia màu theo icMix(). */
 var ICC={o:["--i-o","Cam"],a:["--i-a","Vàng"],r:["--i-r","Đỏ"],w:["--i-w","Đỏ rượu"],p:["--i-p","Hồng"],v:["--i-v","Tím"],b:["--i-b","Xanh dương"],c:["--i-c","Xanh lơ"],t:["--i-t","Xanh ngọc"],g:["--i-g","Xanh lá"],l:["--i-l","Xanh nõn chuối"],m:["--i-m","Nâu"],n:["--i-n","Xám"]};
 function icKey(x){return(x.ic&&IC_MAP[x.ic]?x.ic:"")||icAuto(x)||IC_DEF[x.cat]||"the"}
-/* Màu tự động (điện thoại) theo ĐÚNG NGHĨA của icon (nướng đỏ, cà phê nâu, rau xanh...): cùng icon thì cùng màu ở mọi tag.
-   Icon không có trong ICO_NAT (icon mặc định của tag: chuông, danh sách, ghi chú...) lấy màu chính của tag.
-   Màu chính của tag = màu chấm ở tiêu đề tag, hai tag không bao giờ chung (tới 11 tag). Xanh ngọc (t) quá giống xanh lơ nên chỉ để tự chọn. */
+/* Màu tự động (điện thoại): tone tươi, theo ĐÚNG NGHĨA của icon. Hai bộ tone tách rời để Quán ăn không trùng màu tag khác:
+   bộ món ăn (r1..v2) và bộ còn lại (b..y, tên không có số). Mã màu là biến --j-<tone>.
+   Giữa các tag ngoài Quán ăn: tone đã có tag khác dùng thì đổi sang tone gần nghĩa trong ICO_ALT; hết cách mới dùng lại.
+   Xét theo ghi chú tạo trước nên thêm ghi chú mới không đổi màu cũ. Cùng một icon ở hai tag thì được cùng màu.
+   Icon không có trong ICO_NAT (chuông, danh sách, ghi chú, ghim) lấy màu chính của tag = màu chấm ở tiêu đề. */
 var ICO_NAT={},ICO_NATS={
-r:"nuong xien tok pizza kham tim",
-w:"thit vang",
-o:"dao mi lau bat burger oc meo ve",
-a:"com sup dimsum ga banhxeo khoaitay trung snack bia dien den sao",
-m:"cafe trasua banhmi banh cho tui vi sach",
-g:"tra salad cuon kimbap bus chay tien rac",
-l:"traicay",
-p:"sinhto kem banhkem donut qua toc nhac",
-v:"che game phim thietke giuong tau",
-b:"ca nuoc xe oto ao gio the nha lich dongho viec truong thu nguoi",
-c:"bay gion wifi nghi thuoc anh dt",
-n:"hoadon sua may phimco code but giayto gym"};
+r1:"nuong tok xien",
+r2:"pizza oc lau",
+r3:"thit vang",
+o1:"dao mi burger bat",
+a1:"com ga bia trung khoaitay snack",
+m1:"cafe banh",
+m2:"trasua banhmi dimsum sup banhxeo",
+l:"traicay cuon",
+g1:"salad tra kimbap",
+p1:"banhkem kem",
+p2:"sinhto donut",
+c1:"ca nuoc",
+v2:"che",
+b:"xe oto gio lich viec truong the nguoi thu",
+nv:"nha sach dongho giuong",
+v:"game phim thietke tau",
+mg:"tim qua toc nhac tui ao",
+t:"bay wifi gion kham thuoc nghi anh dt",
+g2:"tien vi chay bus rac",
+n:"may phimco code hoadon giayto but sua gym cho meo ve",
+y:"den sao dien"};
 Object.keys(ICO_NATS).forEach(function(c){ICO_NATS[c].split(" ").forEach(function(k){ICO_NAT[k]=c})});
-var ICO_ORD="obvgrpcamln",ICO_TAG={food:"o",mem:"b",idea:"v",todo:"g",red:"r",pink:"p",amber:"a",teal:"c",sky:"c",indigo:"b",brown:"m",other:"n"},icMx=null,icKc=new Map();
+var ICO_ALT={b:["nv","t"],nv:["b","v"],v:["mg","nv"],mg:["v","nv"],t:["b","g2"],g2:["t","n"],n:["nv","b"],y:["g2","t"]},ICO_ORD="b v g2 mg t n nv y o1 r1 p1 m1 l a1".split(" "),
+  ICO_TAG={food:"o1",mem:"b",idea:"v",todo:"g2",red:"mg",pink:"mg",amber:"y",teal:"t",sky:"t",indigo:"nv",brown:"n",other:"n"},icMx=null,icKc=new Map();
+function icV(k){return ICC[k]?ICC[k][0]:"--j-"+k}
 function icTag(x){return CATS[x.cat]?x.cat:"other"}
 function icKeyC(x){var s=x.cat+"|"+(x.ic||"")+"|"+(FEAT[x.cat]||"")+"|"+x.text,c=icKc.get(x.id);if(!c||c[0]!==s)icKc.set(x.id,c=[s,icKey(x)]);return c[1]}
 function icMix(){
   if(icMx)return icMx;
-  var own={},free=ICO_ORD.split(""),late=[];
+  var own={},col={},use={},free=ICO_ORD.slice(),late=[];
   function take(c){var i=free.indexOf(c);if(i<0)return"";free.splice(i,1);return c}
   KEYS.forEach(function(t){var c=take(ICO_TAG[CATS[t].c]);if(c)own[t]=c;else late.push(t)});
-  late.forEach(function(t,i){own[t]=free.length?free.shift():ICO_ORD.charAt(i%ICO_ORD.length)});
-  icMx=own;
+  late.forEach(function(t,i){own[t]=free.length?free.shift():ICO_ORD[i%ICO_ORD.length]});
+  var has={};
+  vis().filter(function(x){return !tagHas(icTag(x),"t")}).sort(function(a,b){return(a.ts||a.id)-(b.ts||b.id)}).forEach(function(x){
+    var t=icTag(x),k=icKeyC(x),n=ICO_NAT[k];
+    if(!has[t]){has[t]=1;(use[own[t]]=use[own[t]]||{})[t]=1}
+    if(!n||col[k])return;
+    var l=[n].concat(ICO_ALT[n]||[]),c=l.filter(function(c){return !Object.keys(use[c]||{}).some(function(o){return o!==t})})[0]||n;
+    col[k]=c;(use[c]=use[c]||{})[t]=1});
+  icMx={own:own,col:col};
   Promise.resolve().then(function(){icMx=null});
   return icMx}
-function icAutoCol(x){return ICO_NAT[icKeyC(x)]||icMix()[icTag(x)]}
-function icCol(x,k,c){var m=ICC[x.icc]?x.icc:(FLM.matches?icAutoCol(x):"");return m?"var("+ICC[m][0]+")":"var(--c-"+c.c+")"}
-function iccRow(cur,x,at){var au=icAutoCol(x);return'<div class="iccs" role="group" aria-label="Màu icon" data-au="'+au+'"><span class="icpv" style="color:var('+ICC[cur||au][0]+')">'+icSvg(icKey(x),24)+'</span><button type="button" class="icau" '+at+'="" aria-pressed="'+!cur+'">Tự động</button>'+Object.keys(ICC).map(function(c){return'<button type="button" '+at+'="'+c+'" aria-pressed="'+(cur===c)+'" aria-label="'+ICC[c][1]+'" style="--sw:var('+ICC[c][0]+')"></button>'}).join("")+'</div>'}
-function iccPick(b,at){var w=b.closest(".iccs"),v=b.getAttribute(at);Array.prototype.forEach.call(w.querySelectorAll("button"),function(o){o.setAttribute("aria-pressed",o===b)});w.querySelector(".icpv").style.color="var("+ICC[v||w.dataset.au][0]+")";return v}
+function icAutoCol(x){var m=icMix(),k=icKeyC(x);return m.col[k]||ICO_NAT[k]||m.own[icTag(x)]}
+function icCol(x,k,c){var m=ICC[x.icc]?x.icc:(FLM.matches?icAutoCol(x):"");return m?"var("+icV(m)+")":"var(--c-"+c.c+")"}
+function iccRow(cur,x,at){var au=icAutoCol(x);return'<div class="iccs" role="group" aria-label="Màu icon" data-au="'+au+'"><span class="icpv" style="color:var('+icV(cur||au)+')">'+icSvg(icKey(x),24)+'</span><button type="button" class="icau" '+at+'="" aria-pressed="'+!cur+'">Tự động</button>'+Object.keys(ICC).map(function(c){return'<button type="button" '+at+'="'+c+'" aria-pressed="'+(cur===c)+'" aria-label="'+ICC[c][1]+'" style="--sw:var('+ICC[c][0]+')"></button>'}).join("")+'</div>'}
+function iccPick(b,at){var w=b.closest(".iccs"),v=b.getAttribute(at);Array.prototype.forEach.call(w.querySelectorAll("button"),function(o){o.setAttribute("aria-pressed",o===b)});w.querySelector(".icpv").style.color="var("+icV(v||w.dataset.au)+")";return v}
 function icBtn(x,c,g){
   var m=x.ic&&IC_MAP[x.ic]?x.ic:"",au=m?"":icAuto(x),k=m||au,dflt=false;
   if(!k){k=IC_DEF[x.cat]||"the";dflt=true}
@@ -12854,7 +12874,7 @@ function renderNotes(){
     if(sortBy==="area"){var al=areaLabel(x);if(al!==lastArea){flushDish(dBuf,dCat,dKey);dKey="";lastArea=al;out.push('<div class="dgrp">'+esc(al)+'</div>')}}
     if(!fl&&filter==="all"&&bycat){
       var gk=CATS[x.cat]?x.cat:"other";var cv=window.cgCol[gk]|0;if(cv===3)cv=1;if(cv===2&&matchMedia('(min-width:1000px) and (pointer:fine)').matches)cv=0;var isCol=cv===1&&!q,noImg=cv===2;
-      if(gk!==lastCat){flushDish(dBuf,dCat,dKey);dKey="";dCat=gk;out.push('<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var('+(FLM.matches?ICC[icMix()[gk]][0]:"--c-"+CATS[gk].c)+')"></i>'+esc(CATS[gk].n)+'<b>'+cnt[gk]+'</b>'+cgIco(cv)+'</div>')}
+      if(gk!==lastCat){flushDish(dBuf,dCat,dKey);dKey="";dCat=gk;out.push('<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var('+(FLM.matches?icV(icMix().own[gk]):"--c-"+CATS[gk].c)+')"></i>'+esc(CATS[gk].n)+'<b>'+cnt[gk]+'</b>'+cgIco(cv)+'</div>')}
       lastCat=gk;
       if(isCol)return;
       var canGrp=FLM.matches&&((tagHas(gk,"l")&&sortBy==="new")||sortBy==="dish")&&!isEd(x);
@@ -20296,6 +20316,8 @@ window.addEventListener("click",function(e){
   /* ===== Giao diện điện thoại theo ngôn ngữ thiết kế "note. everything" (2026-12-25). CHỈ <= 700px, máy tính không đổi.
      --p: 0 = đầu trang, 1 = đã lướt (ẩn ô tìm, logo sát trên, nút dồn 1 hàng). --E: chiều cao đầu trang khi mở. ===== */
   .my-b, .my-lg, .my-pop, .my-bal { display: none }
+  :root { --icb: 15%; --j-r1: #ff2b3d; --j-r2: #ff5a1f; --j-r3: #b8124a; --j-o1: #ff9100; --j-a1: #ffbf00; --j-m1: #8f4a1e; --j-m2: #c98a4b; --j-l: #8fce00; --j-g1: #1fc15a; --j-p1: #ff3d97; --j-p2: #ff8093; --j-c1: #00bdf2; --j-v2: #b45cff; --j-b: #2f62ff; --j-nv: #3d2fb8; --j-v: #7a35ff; --j-mg: #d420c8; --j-t: #00b39b; --j-g2: #0a7f45; --j-n: #64748b; --j-y: #d9cf00; }
+  :root[data-theme="dark"] { --icb: 26%; --j-r1: #ff5a68; --j-r2: #ff7e50; --j-r3: #c84672; --j-o1: #ffa938; --j-a1: #ffcd38; --j-m1: #a87250; --j-m2: #d5a473; --j-l: #a8d938; --j-g1: #50cf7e; --j-p1: #ff68ae; --j-p2: #ff9cab; --j-c1: #38ccf5; --j-v2: #c480ff; --j-b: #5d85ff; --j-nv: #685dc8; --j-v: #9761ff; --j-mg: #dd51d4; --j-t: #38c4b1; --j-g2: #409b6e; --j-n: #8693a5; --j-y: #e1da38; }
   :root { --i-o: #f2701d; --i-a: #d19300; --i-r: #e01c3f; --i-w: #8f1238; --i-p: #ec4899; --i-v: #8b3ff0; --i-b: #2f5bff; --i-c: #06a3c4; --i-t: #0f766e; --i-g: #16924a; --i-l: #7fa800; --i-m: #8a5a3c; --i-n: #6b7280 }
   :root[data-theme="dark"] { --i-o: #ff8a3d; --i-a: #fcc93a; --i-r: #ff5468; --i-w: #d0587a; --i-p: #ff85c2; --i-v: #b388ff; --i-b: #6b9bff; --i-c: #3cd3f0; --i-t: #2dbdae; --i-g: #3ecb78; --i-l: #b8e04a; --i-m: #c4936f; --i-n: #a8b0bd }
   @media (max-width: 700px) {
@@ -20387,7 +20409,7 @@ window.addEventListener("click",function(e){
     @keyframes neHold { from { transform: scaleX(0) } to { transform: scaleX(1) } }
     @media (prefers-reduced-motion: reduce) { html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard).holding { transform: none !important } html:root:root:root[data-skin] body :is(#list .note.swcard, #finBody .tx.swcard).holding::after { animation: none; transform: scaleX(1) } }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard > :is(.nmain, .fl-dt) { display: contents !important }
-    html:root:root:root[data-skin] body main #notesView #list .note.swcard > .nic-g { display: grid !important; place-items: center !important; position: static !important; grid-column: 1; grid-row: 1 / span 2; width: 46px !important; height: 46px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor 11%, var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
+    html:root:root:root[data-skin] body main #notesView #list .note.swcard > .nic-g { display: grid !important; place-items: center !important; position: static !important; grid-column: 1; grid-row: 1 / span 2; width: 46px !important; height: 46px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor var(--icb), var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
     html:root:root:root body #list .note.swcard > .nic-g svg { width: 25px !important; height: 25px !important }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard > .ck ~ .nic-g, html:root:root:root[data-skin] body main #notesView #list .note.swcard:has(> .ck) > .nic-g { display: none !important }
     html:root:root:root[data-skin] body main #notesView #list .note.swcard > .ck { position: static !important; grid-column: 1; grid-row: 1 / span 2; width: 46px !important; height: 46px !important; background: none !important }
@@ -20397,7 +20419,7 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body :is(#finBody .dchk, #planView .pit > input[type="checkbox"]):checked { border-color: var(--accent) !important; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7'/%3E%3C/svg%3E") center / 13px no-repeat !important }
     .iccs { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; min-height: 46px; margin: 6px 0 0 }
     html:root:root:root[data-skin] body .edit > .iccs { order: 5; margin: 8px -18px 0 !important; padding: 0 18px !important }
-    .iccs .icpv { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, currentColor 11%, var(--surface)) }
+    .iccs .icpv { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, currentColor var(--icb), var(--surface)) }
     html:root:root:root[data-skin] body .iccs button { flex: none; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer }
     html:root:root:root[data-skin] body .iccs button:not(.icau)::before { content: ""; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; background: var(--sw) }
     html:root:root:root[data-skin] body .iccs button:not(.icau)[aria-pressed="true"]::before { box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--sw) }
@@ -20434,7 +20456,7 @@ window.addEventListener("click",function(e){
     html:root:root:root[data-skin] body main #notesView #list > .ngg.col { align-items: center !important; padding: 10px 10px 10px 12px !important }
     html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic { grid-column: 1; grid-row: 1 / span 2; padding-top: 10px }
     html:root:root:root[data-skin] body main #notesView #list > .ngg.col > .ngg-ic { grid-row: 1; padding-top: 0 }
-    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic > .nic-g { display: grid !important; place-items: center !important; position: static !important; width: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor 11%, var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
+    html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-ic > .nic-g { display: grid !important; place-items: center !important; position: static !important; width: 44px !important; height: 44px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: color-mix(in srgb, currentColor var(--icb), var(--surface)) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important }
     html:root:root:root body #list > .ngg > .ngg-ic > .nic-g svg { width: 24px !important; height: 24px !important }
     html:root:root:root[data-skin] body main #notesView #list > .ngg > .ngg-hd { grid-column: 2; grid-row: 1; display: flex !important; align-items: center !important; gap: 6px !important; width: 100%; min-height: 32px; margin: 0; padding: 10px 4px 4px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--muted) !important; font: inherit; font-size: 13.5px !important; font-weight: 500 !important; text-align: left; cursor: pointer }
     html:root:root:root[data-skin] body main #notesView #list > .ngg.col > .ngg-hd { padding: 4px 4px 4px 0 !important; color: var(--ink) !important; font-size: 16px !important; font-weight: 500 !important }
