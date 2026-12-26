@@ -2467,6 +2467,10 @@
       user-select: none
     }
 
+    #list>.cgrp.held {
+      opacity: .5
+    }
+
     #list.reorder>*:not(.cgrp) {
       display: none
     }
@@ -11186,7 +11190,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
     áp dụng trong applyCustom() -> KEYS (chip lọc và nhóm cùng theo thứ tự này).
     Đổi thứ tự = setGroupOrder(); phải đặt st.upd=Date.now() vì sync gộp CẢ object theo upd (last-write-wins).
     Firebase bỏ mảng rỗng -> luôn đọc kiểu (st.order||[]), (st.list||[]).
-    Kéo thả: nhấn giữ ~400ms vào tiêu đề .cgrp (cần thuộc tính data-gk). Khi kéo, #list.reorder ẩn mọi con
+    Nhấn giữ ~400ms vào tiêu đề .cgrp (cần thuộc tính data-gk): nhấc tay = mở Sửa tag, kéo = đổi thứ tự. Khi kéo, #list.reorder ẩn mọi con
     trực tiếp của #list không phải .cgrp => giữ cấu trúc: tiêu đề nhóm và thẻ là con TRỰC TIẾP của #list.
     Animation: FLIP (transition transform 180ms); dùng offsetTop (layout) để so vị trí, không dùng rect khi đang animate.
  3) GỢI Ý NHẬP THEO THÓI QUEN (habitSug / showSug / clearSug, gọi trong openComposer, đóng ở closeComposer):
@@ -11328,6 +11332,10 @@ document.addEventListener("visibilitychange",function(){
 });
 function tagStore(){return notes.find(function(x){return x.k==="ctags"&&x.fin})}
 function applyCustom(){CATS=Object.assign({},BASE);FEAT=Object.assign({},BASEF);var st=tagStore();((st&&!st.del&&st.hid)||[]).forEach(function(k){if(k!=="other")delete CATS[k]});var ft=(st&&!st.del&&st.feat)||{};Object.keys(ft).forEach(function(k){if(BASE[k])FEAT[k]=ft[k]});((st&&!st.del&&st.list)||[]).forEach(function(t,i){CATS[t.k]={n:t.n,c:(t.c&&COLS.indexOf(t.c)>-1)?t.c:PAL[i%PAL.length]};FEAT[t.k]=t.f||""});var rn=(st&&!st.del&&st.ren)||{};Object.keys(rn).forEach(function(k){if(CATS[k]&&BASE[k])CATS[k]={n:rn[k],c:CATS[k].c}});var cl=(st&&!st.del&&st.col)||{};Object.keys(cl).forEach(function(k){if(CATS[k]&&BASE[k]&&COLS.indexOf(cl[k])>-1)CATS[k]={n:CATS[k].n,c:cl[k]}});KEYS=Object.keys(CATS);var od=(st&&!st.del&&st.order)||[];if(od.length){var seen={},nk=[];od.forEach(function(k){if(CATS[k]&&!seen[k]){seen[k]=1;nk.push(k)}});KEYS.forEach(function(k){if(!seen[k])nk.push(k)});KEYS=nk}}
+/* Giữ tay mở bảng: cú chạm phát ra lúc nhấc tay có thể rơi trúng nút của bảng vừa mở (từng trúng "Xóa tag"), nên nuốt nó. */
+var lpT=0;
+function lpEat(){lpT=Date.now()+350}
+["mousedown","click"].forEach(function(n){window.addEventListener(n,function(e){if(Date.now()<lpT&&e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},true)});
 function setGroupOrder(vk){
   var o=KEYS.slice(),slots=[];
   o.forEach(function(k,i){if(vk.indexOf(k)>-1)slots.push(i)});
@@ -11339,7 +11347,7 @@ function setGroupOrder(vk){
   st.order=o;st.upd=now;save();render();sync();
 }
 (function(){
-  var L=document.getElementById("list"),tm=null,drag=null,sx=0,sy=0,DUR=180;
+  var L=document.getElementById("list"),tm=null,drag=null,held=null,sx=0,sy=0,DUR=180;
   function hdrs(){return Array.prototype.filter.call(L.children,function(e){return e.classList.contains("cgrp")})}
   function pos(y){return y-L.getBoundingClientRect().top+L.offsetTop}
   function place(y){
@@ -11361,8 +11369,10 @@ function setGroupOrder(vk){
     h.style.transform="translateY("+(want-(h.offsetTop+h.offsetHeight/2))+"px)";
   }
   function clean(){blkOff();hdrs().forEach(function(x){x.style.transition="";x.style.transform="";x.classList.remove("lift")});L.classList.remove("reorder")}
+  function unhold(){if(held){held.h.classList.remove("held");held=null;if(!drag)blkOff()}}
   function stop(){
     clearTimeout(tm);tm=null;
+    if(held){var hk=held.h.dataset.gk;unhold();window.__cgDrag=Date.now();lpEat();setTimeout(function(){tagSheetOpen(hk,"")},60);return}   /* giữ rồi nhấc tay, không kéo: sửa tag */
     if(!drag||drag.done)return;
     window.__cgDrag=Date.now();
     drag.done=true;var h=drag.h;
@@ -11376,13 +11386,23 @@ function setGroupOrder(vk){
   }
   L.addEventListener("pointerdown",function(e){
     var h=e.target.closest&&e.target.closest(".cgrp");
-    if(!h||!h.dataset.gk||e.button>0||drag||hdrs().length<2)return;
+    if(!h||!h.dataset.gk||e.button>0||drag||held)return;
     sx=e.clientX;sy=e.clientY;clearTimeout(tm);
     if(Date.now()-lastSc<150)return;   /* đang cuộn quán tính: chạm vào để vuốt tiếp, không phải nhấn giữ để kéo nhóm */
     var y0=window.scrollY;
     tm=setTimeout(function(){
       tm=null;
       if(Math.abs(window.scrollY-y0)>2)return;   /* trang đã cuộn trong lúc giữ: bỏ */
+      if(!h.isConnected)return;
+      held={h:h,x:sx,y:sy};h.classList.add("held");blkArm();
+      try{var sl=window.getSelection();if(sl)sl.removeAllRanges()}catch(x){}
+      if(navigator.vibrate){try{navigator.vibrate(15)}catch(x){}}
+    },400);
+  });
+  /* đã giữ đủ lâu rồi mới kéo: vào chế độ đổi thứ tự nhóm */
+  function lift(){
+      var h=held.h;unhold();
+      if(!h.isConnected||hdrs().length<2)return;
       var r=h.getBoundingClientRect(),g=Math.max(-r.height/2,Math.min(r.height/2,sy-(r.top+r.height/2)));
       L.classList.add("reorder");
       var r2=h.getBoundingClientRect();
@@ -11392,22 +11412,21 @@ function setGroupOrder(vk){
       h.style.transition="transform "+DUR+"ms ease, box-shadow "+DUR+"ms ease";
       place(sy);
       setTimeout(function(){if(drag&&!drag.done)h.style.transition="box-shadow "+DUR+"ms ease"},DUR+20);
-      if(navigator.vibrate){try{navigator.vibrate(15)}catch(x){}}
-    },400);
-  });
+  }
   document.addEventListener("pointermove",function(e){
     sy=e.clientY;
     if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(tm);tm=null}
+    if(held&&Math.hypot(e.clientX-held.x,e.clientY-held.y)>8)lift();
     if(drag&&!drag.done)place(e.clientY);
   });
   /* Không để listener touchmove non-passive ở document nữa (nó bắt MỌI lần vuốt phải chờ main thread -> cuộn bị trễ/rớt, phải vuốt 2-3 lần). Chỉ gắn khi đã vào chế độ kéo nhóm, gỡ khi xong. */
   var blkOn=false;
-  function blk(e){if(drag&&e.cancelable)e.preventDefault()}
+  function blk(e){if((drag||held)&&e.cancelable)e.preventDefault()}
   function blkArm(){if(!blkOn){blkOn=true;document.addEventListener("touchmove",blk,{passive:false})}}
   function blkOff(){if(blkOn){blkOn=false;document.removeEventListener("touchmove",blk,{passive:false})}}
   var lastSc=0;window.addEventListener("scroll",function(){lastSc=Date.now()},{passive:true});
   document.addEventListener("pointerup",stop);
-  document.addEventListener("pointercancel",function(){if(drag)stop();else{clearTimeout(tm);tm=null}});
+  document.addEventListener("pointercancel",function(){unhold();if(drag)stop();else{clearTimeout(tm);tm=null}});
   L.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".cgrp"))e.preventDefault()});
   L.addEventListener("click",function(e){
     var h=e.target.closest&&e.target.closest(".cgrp");
@@ -15964,14 +15983,15 @@ new MutationObserver(function(ms){ms.forEach(function(m){
     var k=keyOf(b);if(!k)return;
     sx=e.clientX;sy=e.clientY;stop();cur=b;b.classList.add("lp");
     tm=setTimeout(function(){
-      tm=null;fired=Date.now();if(cur){cur.classList.remove("lp");cur=null}try{var sl=window.getSelection();if(sl)sl.removeAllRanges()}catch(x){}
+      tm=null;fired=Date.now();lpOn=true;if(cur){cur.classList.remove("lp");cur=null}try{var sl=window.getSelection();if(sl)sl.removeAllRanges()}catch(x){}
       try{if(navigator.vibrate)navigator.vibrate(15)}catch(x){}
       tagSheetOpen(k,b.dataset.ecat!==undefined?"edit":"");
     },500);
   },true);
   document.addEventListener("pointermove",function(e){if(tm&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8))stop()},true);
-  document.addEventListener("pointerup",stop,true);
-  document.addEventListener("pointercancel",stop,true);
+  var lpOn=false;
+  document.addEventListener("pointerup",function(){if(lpOn){lpOn=false;lpEat()}stop()},true);
+  document.addEventListener("pointercancel",function(){lpOn=false;stop()},true);
   document.addEventListener("click",function(e){
     if(fired&&Date.now()-fired<800&&e.target.closest&&e.target.closest(SEL)){e.stopPropagation();e.preventDefault();fired=0}
   },true);
