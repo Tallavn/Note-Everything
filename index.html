@@ -8,7 +8,7 @@
   <title>NoteEverything</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f6b5c">
-  <script>try { if (matchMedia("(max-width:700px)").matches && !localStorage.getItem("ne_my1")) { localStorage.setItem("ne_my1", "1"); if (localStorage.getItem("ghichu_skin") !== null) localStorage.setItem("ghichu_skin", "studio") } var _s = localStorage.getItem("ghichu_skin"); if (_s === null) _s = "studio"; var _k = { studio: ["light", "#f3f4f7"], vo: ["light", "#f6f3ea"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"], kinh: ["light", "#e6eaf5"] }; if (_k[_s]) { var _r = document.documentElement; _r.dataset.skin = _s; _r.dataset.theme = _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _k[_s][1]) } } catch (e) { }</script>
+  <script>try { if (matchMedia("(max-width:700px)").matches && !localStorage.getItem("ne_my1")) { localStorage.setItem("ne_my1", "1"); if (localStorage.getItem("ghichu_skin") !== null) localStorage.setItem("ghichu_skin", "studio") } var _s = localStorage.getItem("ghichu_skin"); if (_s === null || _s === "0") _s = "studio"; var _k = { studio: ["light", "#f3f4f7"], vo: ["light", "#f6f3ea"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"], kinh: ["light", "#e6eaf5"] }; if (_k[_s]) { var _r = document.documentElement; _r.dataset.skin = _s; var _d = _s === "studio" && localStorage.getItem("ghichu_dark") === "1"; _r.dataset.theme = _d ? "dark" : _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _d ? "#141414" : _k[_s][1]) } } catch (e) { }</script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="NoteEverything">
@@ -13199,10 +13199,6 @@ document.getElementById("copy").onclick=function(){
   function done(){b.textContent="Đã sao chép";setTimeout(function(){b.textContent="Sao chép tất cả"},1500)}
   try{navigator.clipboard.writeText(out).then(done,function(){})}catch(e){}
 };
-document.getElementById("theme").onclick=function(){
-  var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-  r.dataset.theme=dark?"light":"dark";
-};
 function setSt(t){document.getElementById("st").textContent=t}
 function tsOf(x){return x.upd||x.ts||0}
 function dbUrl(){return DB+"/ghichu/"+encodeURIComponent(code)+".json"}
@@ -15933,18 +15929,25 @@ setZ(Z);
 })();
 (function(){
 var SK={studio:["light","#f3f4f7"],vo:["light","#f6f3ea"],cham:["light","#f1f2f4"],phodem:["dark","#141414"],than:["dark","#000000"],kinh:["light","#e6eaf5"]},r=document.documentElement,btns=document.querySelectorAll("#skinBtns button"),cur="";
-cur="studio";try{var _g=localStorage.getItem("ghichu_skin");if(_g!==null)cur=_g}catch(e){}
-if(!SK[cur])cur="";
+/* Nút "Đổi giao diện": đổi qua lại sáng / tối, lần hai về đúng kiểu trước đó (ghichu_prev). "0" là giá trị lỗi cũ, coi như Studio. */
+var dk=false;
+function gl(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sl(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+cur=gl("ghichu_skin");if(!SK[cur])cur="studio";
+dk=cur==="studio"&&gl("ghichu_dark")==="1";
 function mark(){Array.prototype.forEach.call(btns,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-skin")===cur)})}
-function apply(k,save){cur=SK[k]?k:"";
-  if(cur){r.dataset.skin=cur;r.dataset.theme=SK[cur][0]}else{delete r.dataset.skin;delete r.dataset.theme}
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",cur?SK[cur][1]:"#0f6b5c");
-  if(save){try{localStorage.setItem("ghichu_skin",cur||"0")}catch(e){}}
+function apply(k,d,save){cur=SK[k]?k:"studio";dk=cur==="studio"&&!!d;
+  r.dataset.skin=cur;r.dataset.theme=dk?"dark":SK[cur][0];
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dk?"#141414":SK[cur][1]);
+  if(save){sl("ghichu_skin",cur);sl("ghichu_dark",dk?"1":"0")}
   mark()}
-Array.prototype.forEach.call(btns,function(b){b.addEventListener("click",function(){apply(b.getAttribute("data-skin"),true)})});
+Array.prototype.forEach.call(btns,function(b){b.addEventListener("click",function(){apply(b.getAttribute("data-skin"),false,true)})});
 var tb=document.getElementById("theme");
-if(tb)tb.addEventListener("click",function(){if(cur)apply("",true)},true);
-apply(cur,false);
+if(tb)tb.addEventListener("click",function(){
+  var p=(gl("ghichu_prev")||"").split("|"),now=cur+"|"+(dk?1:0),dark=r.dataset.theme==="dark",ok=SK[p[0]]&&((p[1]==="1"||SK[p[0]][0]==="dark")!==dark);
+  sl("ghichu_prev",now);
+  if(ok)apply(p[0],p[1]==="1",true);else apply("studio",!dark,true)});
+apply(cur,dk,false);
 })();
 (function(){
 var LANG="vi";try{LANG=localStorage.getItem("ghichu_lang")||"vi"}catch(e){}
