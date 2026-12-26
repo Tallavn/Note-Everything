@@ -11669,16 +11669,29 @@ function setPending(id,oldLink){clearTimeout(pendTimer);pending=id;pendingOld=ol
 function clearPend(){if(pending==null)return;setPending(null);if(!editing)renderNotes()}
 document.addEventListener("click",function(e){if(pending!=null&&Date.now()-pendAt>800&&!e.target.closest("[data-paste],[data-pend]"))clearPend()},true);
 var MAPRE=/https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)[^\s]*/i;
+/* Bộ nhớ tạm có thể còn link quán khác chép từ trước. Tự dán chỉ nhận link MỚI: khác link đã thấy lần gần nhất và chưa gắn ở ghi chú nào. */
+function clipSeen(u){try{localStorage.setItem("ne_clip",u)}catch(e){}}
+function clipOld(u){
+  try{if(localStorage.getItem("ne_clip")===u)return true}catch(e){}
+  return notes.some(function(n){return !n.del&&(n.link===u||(n.br||[]).some(function(b){return b.link===u}))});
+}
+/* Lúc bấm sang Google Maps: ghi lại link đang nằm sẵn trong bộ nhớ tạm. Chỉ đọc khi đã được cấp quyền, để không hiện hộp hỏi. */
+function clipMark(){
+  try{navigator.permissions.query({name:"clipboard-read"}).then(function(p){
+    if(p.state==="granted")return navigator.clipboard.readText().then(function(t){var m=(t||"").match(MAPRE);if(m)clipSeen(m[0])});
+  }).catch(function(){})}catch(e){}
+}
 function attach(id,txt,auto){
   var m=(txt||"").match(MAPRE),n=notes.find(function(x){return x.id==id});
   if(!m||!n)return false;
   var u=m[0];
-  if(auto&&pendingOld&&u===pendingOld)return false;
+  if(auto&&((pendingOld&&u===pendingOld)||clipOld(u)))return false;
+  clipSeen(u);var sn=snapOf([n]);
   var replaced=!!n.link&&n.link!==u;
   n.link=u;delete n.addr;geoClear(n);if(typeof geoTried2!=="undefined")delete geoTried2[n.id+":c"];n.upd=Date.now();if(pending==id)setPending(null);save();render();sync();
-  toast(replaced?"Đã thay bằng link bản đồ mới":"Đã gắn link bản đồ");
+  setUndo(replaced?"Đã thay bằng link bản đồ mới":"Đã gắn link bản đồ",sn);
   if(n.nmA&&n.text.split("\n")[0].trim()===n.nmA)qpResolve(u).then(function(p){
-    if(!p||!p.name||n.del||editing==n.id||n.text.split("\n")[0].trim()!==n.nmA)return;
+    if(!p||!p.name||n.del||n.link!==u||editing==n.id||n.text.split("\n")[0].trim()!==n.nmA)return;
     var old=n.text,oa=n.nmA;n.text=qpRename(old,p.name);n.nmA=n.text.split("\n")[0].trim();n.upd=Date.now();save();render();sync();
     qpUndo("Đã đổi tên thành "+p.name,function(){n.text=old;n.nmA=oa;n.upd=Date.now();save();render();sync()});
   });
@@ -13025,9 +13038,9 @@ setInterval(function(){Array.prototype.forEach.call(document.querySelectorAll(".
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&!editing)render()});
 document.addEventListener("click",function(e){
   var a=e.target.closest("a[data-pend]");
-  if(a&&a.dataset.pend){var pn=notes.find(function(x){return x.id==a.dataset.pend});setPending(a.dataset.pend,(pn&&pn.link)||"");setTimeout(render,150);return}
+  if(a&&a.dataset.pend){var pn=notes.find(function(x){return x.id==a.dataset.pend});clipMark();setPending(a.dataset.pend,(pn&&pn.link)||"");setTimeout(render,150);return}
   var b=e.target.closest("a[data-inopenmap]");
-  if(b){inPrevLink=inLink;inWait=true;setTimeout(renderInTags,120)}
+  if(b){clipMark();inPrevLink=inLink;inWait=true;setTimeout(renderInTags,120)}
 });
 function fmtOsmAddr(a){
   if(!a)return"";
@@ -13141,7 +13154,8 @@ function inAutoLoc(){
 function inPaste(manual){
   function ok(txt){
     var m=(txt||"").match(MAPRE);if(!m)return false;
-    if(!manual&&inPrevLink&&m[0]===inPrevLink)return false;
+    if(!manual&&((inPrevLink&&m[0]===inPrevLink)||clipOld(m[0])))return false;
+    clipSeen(m[0]);
     inLink=m[0];inAddr=mapLinkAddress(m[0])||"";inPrevLink="";inWait=false;renderInTags();
     qpFromLink("in",m[0]);
     toast("Đã thay bằng link Google Maps mới");
@@ -15013,7 +15027,9 @@ defMsg();
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&"serviceWorker" in navigator)window.addEventListener("load",function(){
   var had=!!navigator.serviceWorker.controller,rl=false;
   navigator.serviceWorker.register("sw.js").then(function(r){try{r.update()}catch(e){}}).catch(function(){});
-  navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||rl)return;rl=true;location.reload()})});
+  navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||rl)return;rl=true;
+    /* có bản mới: đang gõ / đang sửa / đang mở bảng thì đợi xong mới nạp lại */
+    (function go(){var b=document.body.classList;if(b.contains("composing")||b.contains("psheet")||editing!=null||inLink||document.getElementById("in").value.trim()||document.querySelector(".sheet:not([hidden]),.camsheet,.camlive,.lb,#dvPanel.open")){setTimeout(go,1500);return}location.reload()})()})});
 load();applyMBRules();reconcileBills();
 if(window.__needSave){window.__needSave=false;save()}
 else if(notes.length&&!window.__IDBFAIL){try{idbMirror(JSON.stringify(notes))}catch(e){}}
@@ -16380,6 +16396,41 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   var st0=setTab;setTab=function(t){st0(t);mark()};
   if(FLM.addEventListener)FLM.addEventListener("change",mark);
   mark();
+})();
+/* ===== Giữ bản đang gõ dở (ô nhập + form Sửa ghi chú) =====
+   Sang Google Maps, điện thoại có thể tắt ngầm app; quay lại là nạp lại từ đầu. Rời app thì ghi nháp vào ne_draft, app còn sống thì bỏ, nạp lại thì khôi phục. */
+(function(){
+  var KEY="ne_draft",el=document.getElementById("in"),ne=document.getElementById("in-note");
+  function put(o){
+    try{localStorage.setItem(KEY,JSON.stringify(o));return}catch(e){}
+    try{if(o.c)o.c.img=[];if(o.e)delete o.e.img;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}   /* hết chỗ: bỏ ảnh, giữ chữ và link */
+  }
+  function keep(){
+    var o={t:Date.now()},x=editing!=null&&findFin(editing),v=el.value;if(el.dataset.sug&&v===el.dataset.sug)v="";
+    if(v.trim()||ne.value.trim()||inLink||inImgs.length)o.c={v:v,n:ne.value,cat:inCat,due:inDue,link:inLink,addr:inAddr,prev:inPrevLink,wait:inWait,nm:inAutoNm,img:inImgs,fl:flIn,open:document.body.classList.contains("composing")};
+    if(x&&!x.fin&&!x.del)o.e={id:x.id,upd:x.upd||0,v:editVal,n:editNote,link:editLink,addr:editAddr,tel:editTel,br:editBr,cat:editCat,due:editDue,sc:editScore,icc:editIcc,lk:editLkFor,img:editImgs};
+    if(o.c||o.e)put(o);else drop();
+  }
+  function drop(){try{localStorage.removeItem(KEY)}catch(e){}}
+  function back(){
+    var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}drop();
+    if(!o||!(Date.now()-o.t<432e5))return;   /* quá 12 giờ thì thôi */
+    var c=o.c,d=o.e,x=d&&findFin(d.id);
+    if(c&&!el.value.trim()){
+      el.value=c.v||"";ne.value=c.n||"";inCat=CATS[c.cat]?c.cat:"";inDue=c.due||"";inLink=c.link||"";inAddr=c.addr||"";inPrevLink=c.prev||"";inWait=!!c.wait;inAutoNm=c.nm||"";inImgs=c.img||[];if(c.fl)flIn=c.fl;
+      renderPend("in");renderInTags();if(c.open&&MQM.matches){document.body.classList.add("composing");updateFab()}growIn();
+      if(inWait&&!document.hidden)inPaste(false);
+    }
+    if(x&&!x.del&&(x.upd||0)===d.upd&&!isLocked(x.cat)){
+      startEdit(d.id);
+      editVal=d.v;editNote=d.n;editLink=d.link;editAddr=d.addr;editTel=d.tel;editBr=d.br||[];editCat=d.cat;editDue=d.due;editScore=d.sc;editIcc=d.icc;editLkFor=d.lk;if(d.img)editImgs=d.img;
+      render();
+    }
+  }
+  document.addEventListener("visibilitychange",function(){if(document.hidden)keep();else drop()});
+  window.addEventListener("pagehide",keep);
+  window.addEventListener("pageshow",function(e){if(e.persisted)drop()});
+  try{back()}catch(e){try{console.error(e)}catch(_){}}
 })();
 </script>
   <script>
