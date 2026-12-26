@@ -15878,6 +15878,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
     dr.rect=r;
     ghost=document.createElement("div");
     ghost.className="nghost";
+    ghost.style.fontFamily=getComputedStyle(document.body).fontFamily;
     var gw=Math.min(r.width,innerWidth-32);
     ghost.style.width=gw+"px";
     var title=String(x.text||"").split("\n")[0].trim()||"(Ghi chú)";
@@ -20949,7 +20950,7 @@ window.addEventListener("click",function(e){
     display: flex; align-items: center; gap: 10px; padding: 11px 14px; box-sizing: border-box;
     border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line));
     box-shadow: 0 14px 34px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .08);
-    color: var(--ink); font-size: 15px; font-weight: 500; will-change: transform;
+    color: var(--ink); font-family: "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: -.018em; will-change: transform;
     transition: box-shadow 200ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, opacity 180ms ease;
   }
   .nghost.on-tgt { border-color: var(--accent); box-shadow: 0 18px 40px rgba(0, 0, 0, .22), 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent) }
