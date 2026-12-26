@@ -16680,7 +16680,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
       function atTop() { return (window.pageYOffset || document.documentElement.scrollTop || 0) <= 0 }
       function blocked(t) {
         var b = document.body.classList;
-        if (b.contains("composing") || b.contains("editing") || b.contains("psheet") || b.contains("fabmove") || b.contains("ndrag") || b.contains("pout") || b.contains("cout")) return true;
+        if (b.contains("composing") || b.contains("editing") || b.contains("psheet") || b.contains("fabmove") || b.contains("ndrag") || b.contains("txdrag") || b.contains("pout") || b.contains("cout")) return true;
         if (document.querySelector(".sheet:not([hidden]),.edit,.camsheet,.camlive,.lb,#dvPanel.open")) return true;
         var l = document.getElementById("list"); if (l && l.classList.contains("reorder")) return true;
         var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
@@ -16699,6 +16699,8 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
       }, { passive: true });
       document.addEventListener("touchmove", function (e) {
         if (!on) return;
+        var b = document.body.classList, l = document.getElementById("list");
+        if (b.contains("ndrag") || b.contains("txdrag") || b.contains("fabmove") || (l && l.classList.contains("reorder"))) { reset(); return }
         var t = e.touches[0], dy = t.clientY - sy, dx = t.clientX - sx;
         if (pull === 0 && (dy < 0 || Math.abs(dx) > Math.abs(dy))) { if (dy < -8 || Math.abs(dx) > 12) on = false; return }
         if (!atTop()) { reset(); return }
