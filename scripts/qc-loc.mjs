@@ -1,0 +1,68 @@
+/* QC nhãn vị trí quán: bản đồ + Worker + Firebase giả lập, chặn mạng thật. Bảo đảm không thẻ nào chỉ hiện "HN". Ảnh ở _tmp/loc-*.png, xem xong thì xóa. */
+import{spawn}from'node:child_process';import http from'node:http';import{readFileSync,writeFileSync,existsSync,mkdirSync}from'node:fs';
+const w=t=>new Promise(r=>setTimeout(r,t)),REPO=process.cwd().replace(/\\/g,'/')+'/',S=REPO+'_tmp';mkdirSync(S,{recursive:true});
+const TY={html:'text/html; charset=utf-8',js:'application/javascript',png:'image/png',svg:'image/svg+xml',webmanifest:'application/json'};
+const srv=http.createServer((q,r)=>{const p=new URL(q.url,'http://x').pathname.slice(1)||'index.html',f=REPO+'www/'+p;if(!existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TY[f.split('.').pop()]||'text/plain','Cache-Control':'no-store'});r.end(readFileSync(f))});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const U='http://127.0.0.1:'+srv.address().port+'/index.html';
+const CHROME=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(p=>p&&existsSync(p));
+const p=spawn(CHROME,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+S+'/profloc'+Date.now(),'about:blank']);
+const wsu=await new Promise(r=>{let b='';p.stderr.on('data',d=>{b+=d;const m=/ws:\/\/\S+/.exec(b);if(m)r(m[0])})});
+const ws=new WebSocket(wsu);await new Promise(r=>ws.onopen=r);let n=0;const q={},H={};ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)q[m.id](m);else H[m.sessionId]?.(m)};
+const send=(method,params={},sessionId)=>new Promise(r=>{q[++n]=r;ws.send(JSON.stringify({id:n,method,params,sessionId}))});
+let bad=0;const ok=(t,v,x='')=>{if(!v)bad++;console.log(v?'DAT ':'LOI ',t,v?'':x)};
+const T=Date.now()-5e8,pl='https://www.google.com/maps/place/',N=(i,text,o={})=>({id:T+i,ts:T+i,upd:T+i,text,cat:'food',...o});
+const L=[
+ N(1,'Quán có tọa độ',{link:'https://maps.google.com/?q=21.0667,105.819'}),
+ N(2,'Quán từng tra hỏng',{link:'https://maps.google.com/?q=21.01,105.82'}),
+ N(3,'Quán Nominatim chết',{link:'https://maps.google.com/?q=21.02,105.83'}),
+ N(4,'Link chỉ có tên',{link:pl+'B%C3%BAn+%E1%BB%91c+C%C3%B4+Th%C3%AAm/'}),
+ N(5,'Bún chả Hương Liên'),
+ N(6,'Quán lạ hoắc'),
+ N(7,'Địa chỉ trơ',{addr:'HN',link:'https://maps.google.com/?q=21.0667,105.819'}),
+ N(8,'Địa chỉ trơ hai',{addr:'Hà Nội, Việt Nam'}),
+ N(9,'Khu vực trơ',{area:'Hà Nội'}),
+ N(10,'Link rút gọn hỏng',{link:'https://maps.app.goo.gl/hong'}),
+ N(11,'Link rút gọn tốt',{link:'https://maps.app.goo.gl/tot'}),
+ N(12,'Quán đủ sẵn',{area:'Đống Đa',street:'Lò Đúc',streetSrc:'c',geoC:'21.03,105.84',areaGeo:1,link:'https://maps.google.com/?q=21.03,105.84'}),
+ N(13,'Link thành phố',{link:pl+'Qu%C3%A1n+X,+H%C3%A0+N%E1%BB%99i,+Vi%E1%BB%87t+Nam/'}),
+ N(14,'Phở 12 ngõ Huyện'),N(15,'Quán gõ tay',{addr:'5 Vũ Miên, Tây Hồ, HN'})];
+const db={ghichu:{loctest:Object.fromEntries(L.map(x=>[x.id,x]))}},hits={};let nomDown=0;
+const ctx=(await send('Target.createBrowserContext')).result.browserContextId,t=(await send('Target.createTarget',{url:'about:blank',browserContextId:ctx})).result.targetId,sid=(await send('Target.attachToTarget',{targetId:t,flatten:true})).result.sessionId,errs=[];
+const c=async(m,a)=>{const r=await send(m,a,sid);return r.result};
+const feat=(name,street,district)=>({properties:{osm_key:'amenity',type:'house',name,street,district,city:'Hà Nội'}});
+H[sid]=m=>{if(m.method==='Runtime.exceptionThrown')errs.push(m.params.exceptionDetails.exception?.description?.slice(0,300));if(m.method!=='Fetch.requestPaused')return;
+ const{requestId,request:R}=m.params,u=new URL(R.url);if(u.hostname==='127.0.0.1')return c('Fetch.continueRequest',{requestId});
+ const out=(b,code=200)=>c('Fetch.fulfillRequest',{requestId,responseCode:code,responseHeaders:[['Access-Control-Allow-Origin','*'],['Access-Control-Allow-Headers','*'],['Access-Control-Allow-Methods','*'],['Content-Type','application/json']].map(([name,value])=>({name,value})),body:Buffer.from(JSON.stringify(b)).toString('base64')});
+ if(R.method==='OPTIONS')return out(null);hits[u.hostname]=(hits[u.hostname]||0)+1;
+ if(u.hostname.includes('firebasedatabase')){const k=u.pathname.replace(/\.json$/,'').split('/').filter(Boolean);if(R.method==='GET')return out(k.reduce((o,x)=>o?.[x],db)??null);const b=JSON.parse(R.postData);if(R.method==='PATCH'){let o=db;k.forEach(x=>o=o[x]??={});Object.assign(o,b)}else{let o=db;k.slice(0,-1).forEach(x=>o=o[x]??={});o[k.at(-1)]=b}return out(b)}
+ if(u.hostname.includes('nominatim')){const la=u.searchParams.get('lat');if(la==='21.02'||nomDown)return out({},503);return out({address:{road:'Phố Vũ Miên',suburb:la==='21.01'?'Phường Đống Đa':'Phường Tây Hồ',city:'Hà Nội'}})}
+ if(u.hostname.includes('photon')){if(u.pathname.includes('reverse'))return out({features:[feat('X','Phố Chùa Láng','Láng')]});const s=u.searchParams.get('q');
+  if(/ốc/.test(s))return out({features:[feat('Bún Ốc Cô Thêm','Hàng Chai','Ba Đình'),feat('Bún ốc cô Béo','Hàng Than','Ba Đình')]});
+  if(/Hương Liên/.test(s))return out({features:[feat('Bún chả Hương Liên','Lê Văn Hưu','Hai Bà Trưng'),feat('Cửa hàng Bún Chả Hương Liên','Hàng Buồm','Hoàn Kiếm')]});return out({features:[]})}
+ if(u.hostname.includes('maplink'))return u.searchParams.get('u')?.endsWith('tot')?out({url:pl+'Quan+Tot/@21.0,105.8,17z/data=!3d21.0667!4d105.819'}):out({error:'x'});
+ return c('Fetch.failRequest',{requestId,errorReason:'Failed'})};
+const ev=async x=>{const r=await c('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(x.slice(0,120)+' => '+r.exceptionDetails.exception?.description);return r.result.value};
+await c('Page.enable');await c('Runtime.enable');await c('Fetch.enable',{patterns:[{urlPattern:'*'}]});await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+await c('Page.navigate',{url:U});await w(900);
+/* sổ "đã thử" kiểu cũ (số 1): trước đây quán này bị bỏ vĩnh viễn */
+await ev(`localStorage.setItem('ghichu_code','loctest');localStorage.setItem('geotried2',JSON.stringify({'${T+2}:c':1}))`);await c('Page.navigate',{url:U});await w(1200);
+const lab=()=>ev(`Object.fromEntries([...document.querySelectorAll('#list .note')].map(e=>[+e.dataset.id-${T},[...e.querySelectorAll('.pin')].map(p=>p.textContent.trim()).join(' | ')]))`);
+const bare=o=>Object.entries(o).filter(([,v])=>v.split(' | ').some(s=>/^(HN|HCM|Hà Nội|Hà Nội, HN)$/.test(s)));
+let a=await lab();ok('vừa mở: đủ 15 thẻ, không thẻ nào trơ "HN"',Object.keys(a).length===15&&!bare(a).length,JSON.stringify(a));
+for(let i=0;i<45;i++){await w(1000);a=await lab();if(!Object.values(a).some(v=>/Đang tìm/.test(v)))break}
+console.log(JSON.stringify(a,null,1));
+ok('tra xong: không thẻ nào trơ "HN"',!bare(a).length,JSON.stringify(bare(a)));
+const has=(i,s,t)=>ok(t,a[i]===s,a[i]);
+has(1,'Vũ Miên, Tây Hồ, HN','có tọa độ: đủ đường, khu vực');has(2,'Vũ Miên, Đống Đa, HN','từng hỏng trước đây: được tra lại');has(3,'Chùa Láng, Láng, HN','nguồn chính chết: dùng nguồn dự phòng');
+has(4,'Hàng Chai, Ba Đình, HN','link chỉ có tên: tìm đúng tên trùng khít');has(5,'Bản đồ | Thêm địa chỉ','quán nhiều cơ sở: không đoán');has(6,'Bản đồ | Thêm địa chỉ','không tìm được: mời thêm địa chỉ');
+has(7,'Vũ Miên, Tây Hồ, HN','địa chỉ lưu "HN": thay bằng địa chỉ đủ');for(const i of[8,9,10])has(i,'Bản đồ | Thêm địa chỉ','trơ thành phố '+i);has(11,'Vũ Miên, Tây Hồ, HN','link rút gọn');has(12,'Lò Đúc, Đống Đa, HN','thẻ đủ sẵn giữ nguyên');has(15,'5 Vũ Miên, Tây Hồ, HN','địa chỉ gõ tay giữ nguyên');
+await c('Page.captureScreenshot',{format:'png'}).then(r=>writeFileSync(S+'/loc-1.png',Buffer.from(r.data,'base64')));
+await ev(`document.querySelector('.note[data-id="${T+6}"]').scrollIntoView({block:'center'})`);await w(300);await c('Page.captureScreenshot',{format:'png'}).then(r=>writeFileSync(S+'/loc-2.png',Buffer.from(r.data,'base64')));
+/* bấm Thêm địa chỉ, gõ "HN" bị nhắc, gõ đủ thì lưu */
+const type=v=>ev(`(t=>{t.value=${JSON.stringify(v)};t.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('[data-elink]'))`);
+await ev(`document.querySelector('[data-addloc="${T+6}"]').click()`);await w(500);ok('bấm Thêm địa chỉ: mở khung sửa, trỏ sẵn ô địa chỉ',await ev(`document.activeElement?.dataset.elink==='1'`));
+await c('Page.captureScreenshot',{format:'png'}).then(r=>writeFileSync(S+'/loc-3.png',Buffer.from(r.data,'base64')));
+await type('HN');await ev(`document.querySelector('[data-esave]').click()`);await w(500);ok('gõ mỗi "HN": không cho lưu',await ev(`!!document.querySelector('[data-elink]')&&/tên đường hoặc quận/.test(document.body.textContent)`));
+await type('12 Hàng Bông, Hoàn Kiếm, HN');await ev(`document.querySelector('[data-esave]').click()`);await w(900);a=await lab();has(6,'12 Hàng Bông, Hoàn Kiếm, HN','gõ đủ: hiện đúng');
+const map=()=>(hits['nominatim.openstreetmap.org']||0)+(hits['photon.komoot.io']||0),h0=map();await w(4000);ok('không gọi bản đồ dồn dập khi chưa tới hẹn',map()===h0,h0+' -> '+map());
+ok('không lỗi JS',!errs.length,errs.join());console.log(bad?'CO LOI '+bad:'DAT');await send('Browser.close');p.kill();process.exit(bad?1:0);
