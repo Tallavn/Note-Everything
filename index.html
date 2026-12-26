@@ -16363,7 +16363,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){
   function hold(){
     if(!dr||dr.on||dr.held)return;
     clearRing();dr.held=true;
-    if(!sel[dr.id])sel[dr.id]=1;apply();dr.row.classList.remove("txpress");
+    dr.row.classList.remove("txpress");
     try{if(navigator.vibrate)navigator.vibrate(15)}catch(e){}
     begin()}
   function begin(){
@@ -16430,6 +16430,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){
     sup=Date.now()+450;
     if(cancel||!d.p||!d.moved){
       if(g){g.style.transition="transform 180ms cubic-bezier(.23,1,.32,1), opacity 160ms ease";g.style.opacity="0";setTimeout(function(){g.remove()},190)}
+      if(!cancel&&d.held&&!d.moved){if(!sel[d.id])sel[d.id]=1;apply()}
       return}
     if(g){g.style.transition="transform 160ms cubic-bezier(.23,1,.32,1), opacity 140ms ease";g.style.transform+=" scale(0.88)";g.style.opacity="0";setTimeout(function(){g.remove()},170)}
     var ch=d.ids.map(findFin).filter(function(x){return x&&d.p[x.id]});if(!ch.length)return;
