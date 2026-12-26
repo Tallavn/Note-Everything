@@ -96,6 +96,8 @@
   }
 
   function renderBadge(items) {
+    window.a9ErrN = items.length;
+    document.getElementById("a9Ring")?.classList.toggle("err", items.length > 0);
     if (!driveBtn) return;
     let dot = driveBtn.querySelector(".a9e-dot");
     if (!items.length) { if (dot) dot.remove(); driveBtn.title = "Ảnh ghép trên Google Drive"; return; }

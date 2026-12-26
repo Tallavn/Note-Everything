@@ -10,6 +10,8 @@ const runtimeFiles = [
   "mb-gmail.html",
   "tasker-a9.js",
   "a9-errors.js",
+  "a9-log.js",
+  "a9-phone.js",
   "manifest.webmanifest",
   "favicon.svg",
   "icon-192.png",
