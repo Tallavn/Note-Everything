@@ -36,9 +36,9 @@ const css=document.createElement('style');css.textContent=`
 #a9 .c.e.miss{background:var(--missb);color:var(--miss);box-shadow:none}#a9 .c.e.run{background:var(--tag);color:var(--tagc);box-shadow:none}#a9 .c.e.rec{background:var(--okb);color:var(--ok);box-shadow:none}#a9 .c.e.rec.bad{background:var(--badb);color:var(--bad)}#a9 .c u{color:var(--tagc);text-decoration:none;font-weight:600}
 #a9 .c .tag{position:absolute;left:0;right:0;bottom:0;background:var(--ac);color:var(--aci);font-size:12px;line-height:1.3;padding:3px 6px;text-align:center}#a9 .c .er1{display:none}
 .n2 .c.e{font-size:14px!important}.n1 .c{border-radius:0!important;aspect-ratio:auto!important}.n1 .c.e{font-size:15px!important;min-height:76px}#a9 .n1 .c img{height:auto;aspect-ratio:auto 16/9}#a9 .n1 .c .er1{display:block;padding:8px 20px 10px;background:var(--badb);color:var(--bad);font-size:14px;line-height:1.4}.n1 .c.bad:not(.rec)::after,.n1 .c.run::after{border-radius:0!important}
-.pg.nt7{grid-template-columns:26px repeat(6,minmax(0,1fr));padding:0 6px 0 0;--rh:max(72px,calc((100dvh - 146px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/7))}
-.nt7 .hh{font-size:12px;line-height:18px;color:var(--mu);text-align:center}.nt7 .vh{writing-mode:vertical-rl;transform:rotate(180deg);display:grid;place-content:center;font-size:12.5px;color:var(--mu);white-space:nowrap}.nt7 .vh.on{color:var(--ink);font-weight:600}
-#a9 .nt7 .c{aspect-ratio:auto;height:var(--rh);container-type:size}#a9 .nt7 .c img{position:absolute;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}#a9 .nt7 .c.e{padding:0;font-size:12px}.nt7 .lg{display:none}.nt7 .c.run .lg.st{display:block;font-size:10.5px;overflow-wrap:anywhere}
+/* nhiều ảnh nhất: 4 cột liền nhau, ảnh và chữ cùng thẳng đứng; ngày ghi ở ô đầu của mỗi ngày */
+.pg.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.n4 .c[data-d]::before{content:attr(data-d);position:absolute;left:0;bottom:0;z-index:1;padding:2px 6px;border-radius:0 4px 0 4px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600;line-height:15px}
+#a9 .n4 .c.e{padding:2px;font-size:12px;line-height:1.2}.n4 .lg{display:none}.n4 .c.run .lg.st{display:block;font-size:10px;line-height:1.12}#a9 .n4 .c .tag{font-size:10px;padding:2px}.n4 .c[data-d]:is(.run,.miss){padding-bottom:14px!important}
 #a9 .nt{color:var(--mu);padding:0 20px;font-size:14.5px}
 #viewer .cp{position:absolute;left:0;right:0;bottom:0;padding:14px 78px calc(18px + env(safe-area-inset-bottom,0px)) 18px;min-height:84px;background:linear-gradient(#0b0f1700,#0b0f17e6 22px);color:#fff;font-size:14px;line-height:1.4;pointer-events:none}#viewer .cp b{font-weight:600;font-size:15px}#viewer .cp ul{margin:2px 0 0;padding:0;list-style:none;color:#ff8d9b}#viewer.zm .cp{display:none}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.miss{color:var(--miss)}
@@ -84,8 +84,8 @@ errBox.append(byId('cfgp'),panel);foot.append(stat,byId('quota'));
 errBox.addEventListener('click',e=>{if(e.target.closest('#a9-errors h2'))errBox.classList.toggle('a9eo')});
 const sheets=document.createElement('div');sheets.className='a9s';document.body.append(sheets);
 
-/* z: 0 cả tuần, 1 ba cột, 2 hai cột, 3 một cột. Mở log luôn về 3 cột */
-const ZM=['nt7','n3','n2','n1'];
+/* z: 0 bốn cột (hơn 7 ngày một màn), 1 ba cột, 2 hai cột, 3 một cột. Mở log luôn về 3 cột */
+const ZM=['n4','n3','n2','n1'];
 let z=1,sheet='',slot='0h',why='',last=null,listAt=0,E=[],line=null,tm;
 const cached=L.loadFiles();
 const dts=d=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-d).getTime()};
@@ -105,9 +105,10 @@ function nextSlot(){const n=Date.now();for(let o=0;o<2;o++)for(const h of SL){co
 const lab=e=>e.p?hm(e.p.ts):hh(e);
 function cellHtml(e,nx){
   const st=e.st==='run'?e.was:e.st,run=e.st==='run',step=run&&line?line.text:'';
+  const t0=new Date(e.ts),dd=t0.getHours()===0&&!t0.getMinutes()?' data-d="'+(dayStart(e.ts)===dts(0)?'Nay':DN[t0.getDay()]+' '+t0.getDate())+'"':'';
   const f=e.p&&e.p.f,rec=f&&f.properties?.[recordKey];
-  if(f&&!rec)return'<button type="button" class="c '+st+(run?' run':'')+'" data-a="zoom:'+esc(f.id)+'" data-t="'+e.ts+'" aria-label="Ca '+lab(e)+', '+L.TX[st]+'"><img class="t" data-id="'+esc(f.id)+'" referrerpolicy="no-referrer" draggable="false" alt="">'+(run?'<span class="tag lg st">'+esc(step)+'</span>':'')+(e.p.d.length?'<span class="er1">'+e.p.d.map(x=>esc(x.t)).join('<br>')+'</span>':'')+'</button>';
-  const T=(c,h,a)=>'<button type="button" class="c e '+c+'" data-a="'+a+'" data-t="'+e.ts+'"><b>'+lab(e)+'</b>'+h+'</button>';
+  if(f&&!rec)return'<button type="button" class="c '+st+(run?' run':'')+'" data-a="zoom:'+esc(f.id)+'" data-t="'+e.ts+'"'+dd+' aria-label="Ca '+lab(e)+', '+L.TX[st]+'"><img class="t" data-id="'+esc(f.id)+'" referrerpolicy="no-referrer" draggable="false" alt="">'+(run?'<span class="tag lg st">'+esc(step)+'</span>':'')+(e.p.d.length?'<span class="er1">'+e.p.d.map(x=>esc(x.t)).join('<br>')+'</span>':'')+'</button>';
+  const T=(c,h,a)=>'<button type="button" class="c e '+c+'" data-a="'+a+'" data-t="'+e.ts+'"'+dd+'><b>'+lab(e)+'</b>'+h+'</button>';
   if(run)return T('run','<span class="lg st">'+esc(step)+'</span>','info:'+e.ts);
   if(rec)return T('rec '+st,'<span class="lg">Đã xóa ảnh</span>','info:'+e.ts);
   if(st==='miss'){const t=dayStart(e.ts)===dts(0);return T('miss','<span class="lg">'+(e.fail?'A9 báo lỗi':L.TX.miss)+'</span>'+(t?'<u>Chạy lại<span class="lg" style="display:inline"> ca</span></u>':''),(t?'retry:':'info:')+e.ts)}
@@ -134,15 +135,12 @@ function paint(){
   clock();
   const items=[],by=new Map(),nx=nextSlot();E.forEach(e=>{const k=dayStart(e.ts);by.has(k)?by.get(k).push(e):by.set(k,[e])});
   const oldest=E.length?Math.min(...by.keys()):0;let n=E.length?1:0;while(n&&dts(n)>=oldest)n++;
-  if(!z&&n)n=Math.ceil(n/7)*7;
   for(let d=0;d<n;d++){
     const t=dts(d),C=cells(d);
-    if(!z){if(d%7===0){items.push(['h'+d,'<span></span>']);SL.forEach(h=>items.push(['h'+d+'-'+h,'<span class="hh">'+p2(h)+'h</span>']))}
-      items.push(['v'+t,'<span class="vh'+(d?'':' on')+'">'+(d?DN[new Date(t).getDay()]+' '+new Date(t).getDate():'Hôm nay')+'</span>'])}
-    else{const k=x=>C.filter(e=>e.st===x).length,b=k('bad'),m=k('miss');items.push(['d'+t,'<div class="dh">'+dl(d)+(b?'<i class="bad">'+b+' cảnh báo</i>':'')+(m?'<i>'+m+' thiếu ảnh</i>':'')+'</div>'])}
+    if(z){const k=x=>C.filter(e=>e.st===x).length,b=k('bad'),m=k('miss');items.push(['d'+t,'<div class="dh">'+dl(d)+(b?'<i class="bad">'+b+' cảnh báo</i>':'')+(m?'<i>'+m+' thiếu ảnh</i>':'')+'</div>'])}
     C.forEach(e=>items.push(['c'+e.ts,cellHtml(e,nx)]));
     /* ảnh chụp ngoài 6 khung giờ (chạy tay) */
-    if(z)(by.get(t)||[]).filter(e=>!C.some(c=>c.ts===e.ts)).forEach(e=>items.push(['c'+e.ts,cellHtml(e,nx)]));
+    (by.get(t)||[]).filter(e=>!C.some(c=>c.ts===e.ts)).forEach(e=>items.push(['c'+e.ts,cellHtml(e,nx)]));
   }
   if(!E.length)items.push(['m','<p class="nt" style="padding-top:16px">'+esc(stat.textContent)+'</p>']);
   else if(nextPage)items.push(['o',Bt('older','old',loadingMore?'Đang tải…':'Xem ảnh cũ hơn',loadingMore?'disabled':'')]);
