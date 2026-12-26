@@ -8,7 +8,7 @@
   <title>NoteEverything</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f6b5c">
-  <script>try { if (matchMedia("(max-width:700px)").matches && !localStorage.getItem("ne_my1")) { localStorage.setItem("ne_my1", "1"); if (localStorage.getItem("ghichu_skin") !== null) localStorage.setItem("ghichu_skin", "studio") } var _s = localStorage.getItem("ghichu_skin"); if (_s === null || _s === "0") _s = "studio"; var _k = { studio: ["light", "#f3f4f7"], vo: ["light", "#f6f3ea"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"], kinh: ["light", "#e6eaf5"] }; if (_k[_s]) { var _r = document.documentElement; _r.dataset.skin = _s; var _d = _s === "studio" && localStorage.getItem("ghichu_dark") === "1"; _r.dataset.theme = _d ? "dark" : _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _d ? "#141414" : _k[_s][1]) } } catch (e) { }</script>
+  <script>try { if (matchMedia("(max-width:700px)").matches && !localStorage.getItem("ne_my1")) { localStorage.setItem("ne_my1", "1"); if (localStorage.getItem("ghichu_skin") !== null) localStorage.setItem("ghichu_skin", "studio") } var _s = localStorage.getItem("ghichu_skin"); var _k = { studio: ["light", "#f3f4f7"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"] }; if (!_k[_s]) _s = "studio"; var _r = document.documentElement; _r.dataset.skin = _s; var _d = _s === "studio" && localStorage.getItem("ghichu_dark") === "1"; _r.dataset.theme = _d ? "dark" : _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _d ? "#141414" : _k[_s][1]) } catch (e) { }</script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="NoteEverything">
@@ -5797,17 +5797,7 @@
       padding: 4px 10px
     }
 
-    /* ===== Giao diện màu: Vở · Chàm · Phố đêm (Cài đặt → Màu sắc) ===== */
-    :root[data-skin="vo"] {
-      --bg: #f6f3ea;
-      --surface: #fffdf7;
-      --ink: #1c1c1c;
-      --muted: #5c5950;
-      --line: #d4cdb8;
-      --accent: #b83227;
-      --accent-ink: #fff
-    }
-
+    /* ===== Giao diện màu: Chàm · Phố đêm (Cài đặt → Màu sắc) ===== */
     :root[data-skin="cham"] {
       --bg: #f1f2f4;
       --surface: #fff;
@@ -10754,7 +10744,7 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
             <div class="sm-row"><span>Ngôn ngữ</span><span class="zc nolang"><button type="button" id="lgVi">Tiếng
                   Việt</button><button type="button" id="lgEn">English</button></span></div>
             <div class="sm-row themes"><span>Màu sắc</span><span class="zc" id="skinBtns"><button type="button"
-                  data-skin="studio">Studio</button><button type="button" data-skin="kinh">Kính</button><button type="button" data-skin="vo">Vở</button><button type="button"
+                  data-skin="studio">Studio</button><button type="button"
                   data-skin="cham">Chàm</button><button type="button" data-skin="phodem">Phố đêm</button><button
                   type="button" data-skin="than">Than</button></span></div><button type="button" class="sm-btn"
               id="theme">Đổi giao diện</button><button type="button" class="sm-btn" id="copy">Sao chép tất cả</button>
@@ -11553,6 +11543,7 @@ function tagSheetOpen(k,from){
       else if(a==="pinchg"){pinAsk(function(){pinSetup()},true)}
       else if(a==="mv"){tagMove(tagCtx&&tagCtx.k,+b.dataset.d)}
       else if(a==="col"){tagSh.querySelectorAll("[data-col]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})}
+      else if(a==="icc"){var tk=tagCtx&&tagCtx.k;if(!tk||!CATS[tk])return;var cv=b.dataset.icc||"";bulkIconCol("tag",tk,cv);tagSh.querySelectorAll('[data-tg="icc"]').forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")})}
       else if(a==="del"){var dk=tagCtx&&tagCtx.k;if(!dk||!CATS[dk])return;var cnt=notes.filter(function(x){return !x.fin&&!x.del&&x.cat===dk}).length;dlgYes({title:'Xóa tag "'+CATS[dk].n+'"?',msg:cnt?cnt+' ghi chú đang dùng tag này sẽ chuyển sang "Khác".':'',ok:"Xóa",danger:1},function(){tagSheetClose(false);delTag(dk)})}
     });
     tagSh.addEventListener("keydown",function(e){
@@ -11567,7 +11558,14 @@ function tagSheetOpen(k,from){
   h+='<div class="tgcols" role="group" aria-label="Chọn màu">';
   COLS.forEach(function(cn){h+='<button type="button" class="tgcol" data-tg="col" data-col="'+cn+'" aria-pressed="'+(cn===curCol)+'" aria-label="Màu '+cn+'" style="background:var(--c-'+cn+'-bg);color:var(--c-'+cn+');border-color:var(--c-'+cn+')"><i>✓</i></button>'});
   h+='</div>';
-  if(k)h+='<div class="tgmv"><span class="hint nh">Vị trí trên thanh tag</span><button type="button" class="chip" data-tg="mv" data-d="-1">‹ Trước</button><button type="button" class="chip" data-tg="mv" data-d="1">Sau ›</button></div>';
+  if(k){
+    var tns=notes.filter(function(x){return !x.fin&&!x.del&&x.cat===k});
+    if(tns.length&&!tagHas(k,"t")){
+      var c0=tns[0].icc||"",same=tns.every(function(x){return (x.icc||"")===c0}),curIc=same?c0:null;
+      h+='<div class="hint nh" style="margin-top:12px">Đổi màu icon hàng loạt ('+tns.length+' ghi chú)</div><div class="iccs tgicc" role="group" aria-label="Đổi màu icon hàng loạt"><button type="button" class="icau" data-tg="icc" data-icc="" aria-pressed="'+(curIc==="")+'">Tự động</button>'+Object.keys(ICC).map(function(c){return'<button type="button" data-tg="icc" data-icc="'+c+'" aria-pressed="'+(curIc===c)+'" aria-label="'+ICC[c][1]+'" style="--sw:var('+ICC[c][0]+')"></button>'}).join("")+'</div>';
+    }
+    h+='<div class="tgmv"><span class="hint nh">Vị trí trên thanh tag</span><button type="button" class="chip" data-tg="mv" data-d="-1">‹ Trước</button><button type="button" class="chip" data-tg="mv" data-d="1">Sau ›</button></div>';
+  }
   var isBase=false;
   if(!isBase)h+='<div class="hint nh" style="margin-top:12px">Tag này có những gì?</div>';
   if(!isBase)TAGOPT.forEach(function(o){
@@ -12726,7 +12724,23 @@ function icDraw(){
   ab.innerHTML=icSvg(au,20)+'<span>Tự động theo nội dung</span>';
   document.getElementById("icNote").textContent=String(n.text||"").split("\n")[0].slice(0,60);
   var cw=document.getElementById("icCols");if(!cw){cw=document.createElement("div");cw.id="icCols";ab.parentNode.insertBefore(cw,ab)}
-  cw.innerHTML=FLM.matches?iccRow(ICC[n.icc]?n.icc:"",n,"data-icc"):"";
+  cw.innerHTML=iccRow(ICC[n.icc]?n.icc:"",n,"data-icc");
+  var bk=document.getElementById("icBulk");if(!bk){bk=document.createElement("div");bk.id="icBulk";bk.className="icbulk";ab.parentNode.insertBefore(bk,ab)}
+  var ik=icKey(n),sameIc=vis().filter(function(x){return !tagHas(icTag(x),"t")&&icKey(x)===ik}).length,sameTg=vis().filter(function(x){return !tagHas(icTag(x),"t")&&x.cat===n.cat}).length;
+  var bh="";
+  if(sameIc>1)bh+='<button type="button" class="chip" data-icbulk="icon">Cùng icon ('+sameIc+')</button>';
+  if(sameTg>1)bh+='<button type="button" class="chip" data-icbulk="tag">Cả tag '+esc((CATS[n.cat]||CATS.other).n)+' ('+sameTg+')</button>';
+  bk.innerHTML=bh?('<span class="hint">Áp màu này cho:</span>'+bh):"";
+  bk.hidden=!bh;
+}
+function bulkIconCol(mode,key,cv){
+  var ch=notes.filter(function(x){if(x.fin||x.del||tagHas(icTag(x),"t"))return false;return mode==="tag"?x.cat===key:icKey(x)===key});
+  if(!ch.length)return;
+  var sn=snapOf(ch),now=Date.now();
+  ch.forEach(function(x){if(cv)x.icc=cv;else delete x.icc;x.upd=now});
+  save();render();sync();
+  var cn=cv&&ICC[cv]?ICC[cv][1]:"Tự động";
+  setUndo("Đã đổi màu icon ("+cn+") cho "+ch.length+" ghi chú",sn);
 }
 function icOpen(id){
   icId=id;if(!icNote())return;
@@ -12738,6 +12752,7 @@ function icShut(){var s=document.getElementById("icSheet");s.hidden=true;icId=nu
 document.addEventListener("click",function(e){
   var s=document.getElementById("icSheet");if(!s||s.hidden||!s.contains(e.target))return;
   e.stopPropagation();
+  var bb=e.target.closest("[data-icbulk]");if(bb){var bn=icNote();if(bn){var md=bb.dataset.icbulk;bulkIconCol(md,md==="tag"?bn.cat:icKey(bn),ICC[bn.icc]?bn.icc:"");icShut()}return}
   var cb=e.target.closest("[data-icc]");if(cb){var cn=icNote();if(cn){var cv=iccPick(cb,"data-icc");if(cv)cn.icc=cv;else delete cn.icc;cn.upd=Date.now();save();render();sync()}return}
   var b=e.target.closest("[data-icset],[data-icx]");
   if(e.target===s||(b&&b.dataset.icx!==undefined)){icShut();return}
@@ -15752,7 +15767,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
   document.addEventListener("touchmove",function(e){
     if(!ok)return;
     if(document.querySelector(".lb,#dvPanel.open")){ok=false;return}
-    if(document.body.classList.contains("fabmove")||document.body.classList.contains("txdrag")||document.getElementById("list").classList.contains("reorder")){ok=false;return}  /* đang dời nút + hoặc kéo thả nhóm tag */
+    if(document.body.classList.contains("fabmove")||document.body.classList.contains("txdrag")||document.body.classList.contains("ndrag")||document.getElementById("list").classList.contains("reorder")){ok=false;return}  /* đang dời nút + hoặc kéo thả thẻ/nhóm tag */
     var t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
     if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)){ok=false;return}       /* đang cuộn dọc */
     if(Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*1.3&&Date.now()-st<1200){ok=false;go(dx)}},{passive:true});
@@ -15763,7 +15778,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
   document.addEventListener("touchcancel",function(){ok=false},{passive:true});
 })();
 
-/* Giữ ~0.5s trên thẻ (điện thoại) để mở Sửa kèm animation chạy tiến trình */
+/* Giữ ~0.5s trên thẻ giao dịch (điện thoại) để mở Sửa kèm animation chạy tiến trình */
 (function(){
   var ht=null,at=null,card=null,sx=0,sy=0,swallow=0;
   function clear(){
@@ -15774,7 +15789,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
     clear();
     if(!FLM.matches||e.touches.length!==1||editing)return;
     if(document.querySelector(".sheet:not([hidden]),.lb,#dvPanel.open")||document.body.classList.contains("composing"))return;
-    var c=e.target.closest&&e.target.closest("#list .note.swcard,#finBody .tx.swcard");
+    var c=e.target.closest&&e.target.closest("#finBody .tx.swcard");
     if(!c||!c.dataset.id||e.target.closest("a,button,input,textarea,img,.pick,.brlist,.fl-mn"))return;
     var t=e.touches[0];sx=t.clientX;sy=t.clientY;card=c;
     at=setTimeout(function(){if(card===c)c.classList.add("holding")},100);
@@ -15793,6 +15808,151 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
   document.addEventListener("touchend",clear,{passive:true});
   document.addEventListener("touchcancel",clear,{passive:true});
   document.addEventListener("contextmenu",function(e){if(card||Date.now()<swallow){e.preventDefault()}},true);
+  document.addEventListener("click",function(e){if(Date.now()<swallow){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
+})();
+/* Giữ thẻ ghi chú để kéo chuyển sang tag khác (có animation khi giữ + độ delay mượt khi di chuyển).
+   Giữ đủ 420ms -> nhấc thẻ lên; kéo thả vào chip tag trên #filters hoặc nhóm .cgrp -> đổi tag; giữ rồi nhấc tay tại chỗ trên điện thoại -> mở Sửa. */
+(function(){
+  var dr=null,ghost=null,raf=0,swallow=0,curDrop=null,curCat="",HOLD_MS=420,ANIM_MS=70,LERP=0.22;
+  function clearDrop(){if(curDrop){curDrop.classList.remove("ndrop");curDrop=null}curCat=""}
+  function hitTag(x,y){
+    var el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;
+    var ch=el.closest("#filters .chip[data-f]");
+    if(ch&&ch.dataset.f&&ch.dataset.f!=="all"&&!ch.hasAttribute("data-addtag")&&CATS[ch.dataset.f])return{el:ch,cat:ch.dataset.f};
+    var g=el.closest("#list > .cgrp[data-gk]");
+    if(g&&g.dataset.gk&&CATS[g.dataset.gk])return{el:g,cat:g.dataset.gk};
+    var item=el.closest("#list > .swrap, #list > .ngg");
+    if(item){
+      var p=item.previousElementSibling;
+      while(p){
+        if(p.classList&&p.classList.contains("cgrp")&&p.dataset.gk&&CATS[p.dataset.gk])return{el:p,cat:p.dataset.gk};
+        p=p.previousElementSibling;
+      }
+    }
+    return null;
+  }
+  function updTarget(x,y){
+    if(!dr)return;
+    var h=hitTag(x,y);
+    var cat=(h&&h.cat!==dr.origCat)?h.cat:"";
+    if(curDrop&&(!h||curDrop!==h.el||!cat)){curDrop.classList.remove("ndrop");curDrop=null}
+    curCat=cat;
+    if(cat&&h){curDrop=h.el;curDrop.classList.add("ndrop")}
+    if(ghost){
+      var bd=ghost.querySelector(".ng-to");
+      if(bd){
+        if(cat&&CATS[cat]){bd.textContent="→ "+CATS[cat].n;bd.hidden=false}
+        else bd.hidden=true;
+      }
+      ghost.classList.toggle("on-tgt",!!cat);
+    }
+  }
+  function loop(){
+    if(!dr||!dr.held)return;
+    var tx=dr.x-dr.ox,ty=dr.y-dr.oy;
+    dr.gx+=(tx-dr.gx)*LERP;
+    dr.gy+=(ty-dr.gy)*LERP;
+    var vx=tx-dr.gx,rot=Math.max(-4,Math.min(4,vx*0.07));
+    if(ghost){
+      ghost.style.transform="translate3d("+dr.gx.toFixed(1)+"px,"+dr.gy.toFixed(1)+"px,0) scale("+(dr.moved?1.035:1.02)+") rotate("+rot.toFixed(2)+"deg)";
+    }
+    if(dr.moved){
+      var z=84,v=0;
+      if(dr.y<z)v=-Math.ceil((z-dr.y)/6);
+      else if(dr.y>innerHeight-z)v=Math.ceil((dr.y-(innerHeight-z))/6);
+      if(v){window.scrollBy(0,Math.max(-18,Math.min(18,v)));updTarget(dr.x,dr.y)}
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  function lift(){
+    if(!dr||dr.held)return;
+    var x=notes.find(function(n){return n.id==dr.id&&!n.fin&&!n.del});
+    if(!x){cancel(true);return}
+    dr.held=true;dr.origCat=x.cat||"other";
+    dr.card.classList.remove("nholding");
+    dr.card.classList.add("ndragging");
+    document.body.classList.add("ndrag");
+    try{window.getSelection().removeAllRanges()}catch(e){}
+    if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+    var r=dr.card.getBoundingClientRect(),c=CATS[x.cat]||CATS.other;
+    dr.ox=dr.x-r.left;dr.oy=dr.y-r.top;dr.gx=r.left;dr.gy=r.top;dr.rect=r;
+    ghost=document.createElement("div");
+    ghost.className="nghost";
+    ghost.style.width=Math.min(r.width,innerWidth-32)+"px";
+    ghost.style.transform="translate3d("+r.left.toFixed(1)+"px,"+r.top.toFixed(1)+"px,0) scale(1)";
+    var title=String(x.text||"").split("\n")[0].trim()||"(Ghi chú)";
+    ghost.innerHTML='<span class="ng-ic" style="color:'+icCol(x,icKey(x),c)+'">'+icSvg(icKey(x),20)+'</span><span class="ng-tx">'+esc(title)+'</span><span class="ng-to" hidden></span>';
+    document.body.appendChild(ghost);
+    void ghost.offsetWidth;
+    ghost.classList.add("lifted");
+    raf=requestAnimationFrame(loop);
+  }
+  function finish(abort){
+    if(!dr)return;
+    var d=dr;dr=null;
+    clearTimeout(d.at);clearTimeout(d.ht);cancelAnimationFrame(raf);
+    d.card.classList.remove("nholding","ndragging");
+    document.body.classList.remove("ndrag");
+    var tgt=(!abort&&d.held&&d.moved&&curCat&&CATS[curCat])?curCat:"";
+    clearDrop();
+    var g=ghost;ghost=null;
+    if(!d.held){if(g)g.remove();return}
+    swallow=Date.now()+480;
+    if(tgt){
+      if(g){g.classList.add("dropping");setTimeout(function(){g.remove()},200)}
+      var x=notes.find(function(n){return n.id==d.id&&!n.fin&&!n.del});
+      if(x&&x.cat!==tgt){
+        var sn=snapOf([x]);
+        x.cat=tgt;x.upd=Date.now();
+        save();render();sync();
+        setUndo("Đã chuyển sang #"+CATS[tgt].n,sn);
+      }
+      return;
+    }
+    if(g){
+      g.style.transition="transform 200ms cubic-bezier(.23,1,.32,1), opacity 180ms ease";
+      g.style.transform="translate3d("+d.rect.left.toFixed(1)+"px,"+d.rect.top.toFixed(1)+"px,0) scale(1)";
+      g.style.opacity="0";
+      setTimeout(function(){g.remove()},210);
+    }
+    if(!abort&&!d.moved&&FLM.matches)startEdit(d.id);
+  }
+  function cancel(abort){finish(abort!==false)}
+  document.addEventListener("pointerdown",function(e){
+    if(dr||(e.pointerType==="mouse"&&e.button!==0)||editing)return;
+    if(document.querySelector(".sheet:not([hidden]),.lb,#dvPanel.open")||document.body.classList.contains("composing"))return;
+    var c=e.target.closest&&e.target.closest("#list .note.swcard");
+    if(!c||!c.dataset.id||c.closest(".swrap.swiped")||e.target.closest("a,button,input,textarea,img,.pick,.brlist,.fl-mn,.ck"))return;
+    dr={id:c.dataset.id,card:c,pid:e.pointerId,pt:e.pointerType,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,ox:0,oy:0,gx:0,gy:0,held:false,moved:false,origCat:"",rect:null,at:null,ht:null};
+    dr.at=setTimeout(function(){if(dr&&!dr.held)dr.card.classList.add("nholding")},ANIM_MS);
+    dr.ht=setTimeout(lift,HOLD_MS);
+  },true);
+  function onMove(x,y,ev){
+    if(!dr)return;
+    dr.x=x;dr.y=y;
+    var mv=Math.hypot(dr.x-dr.sx,dr.y-dr.sy);
+    if(!dr.held){
+      if(mv>9){cancel(true)}
+      return;
+    }
+    if(!dr.moved&&mv>10)dr.moved=true;
+    if(ev&&ev.cancelable)ev.preventDefault();
+    if(dr.moved)updTarget(dr.x,dr.y);
+  }
+  document.addEventListener("pointermove",function(e){
+    if(!dr||e.pointerId!==dr.pid)return;
+    onMove(e.clientX,e.clientY,e);
+  },{passive:false});
+  document.addEventListener("pointerup",function(e){if(dr&&e.pointerId===dr.pid)finish(false)});
+  document.addEventListener("pointercancel",function(e){if(dr&&e.pointerId===dr.pid&&!dr.held)cancel(true)});
+  document.addEventListener("touchmove",function(e){
+    if(!dr||!e.touches.length)return;
+    var t=e.touches[0];
+    if(dr.held)onMove(t.clientX,t.clientY,e);
+  },{passive:false});
+  document.addEventListener("touchend",function(){if(dr&&dr.held)finish(false)},{passive:true});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&dr)cancel(true)});
+  document.addEventListener("contextmenu",function(e){if(dr||Date.now()<swallow)e.preventDefault()},true);
   document.addEventListener("click",function(e){if(Date.now()<swallow){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
 })();
 /* Khi bàn phím đang mở: chạm ra ngoài vùng nhập CHỈ hạ bàn phím, không kích hoạt gì bên dưới (kể cả ô Tìm kiếm) */
@@ -15928,7 +16088,7 @@ setZ(Z);
   document.addEventListener("visibilitychange",back);
 })();
 (function(){
-var SK={studio:["light","#f3f4f7"],vo:["light","#f6f3ea"],cham:["light","#f1f2f4"],phodem:["dark","#141414"],than:["dark","#000000"],kinh:["light","#e6eaf5"]},r=document.documentElement,btns=document.querySelectorAll("#skinBtns button"),cur="";
+var SK={studio:["light","#f3f4f7"],cham:["light","#f1f2f4"],phodem:["dark","#141414"],than:["dark","#000000"]},r=document.documentElement,btns=document.querySelectorAll("#skinBtns button"),cur="";
 /* Nút "Đổi giao diện": đổi qua lại sáng / tối, lần hai về đúng kiểu trước đó (ghichu_prev). "0" là giá trị lỗi cũ, coi như Studio. */
 var dk=false;
 function gl(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -15957,7 +16117,7 @@ function setL(l){if(l===LANG)return;try{localStorage.setItem("ghichu_lang",l)}ca
 bV.addEventListener("click",function(){setL("vi")});bE.addEventListener("click",function(){setL("en")});
 if(LANG!=="en")return;
 document.documentElement.lang="en";
-var EX={"Tìm quán": "Find place", "Đồ nướng": "Grill", "Đỏ rượu": "Wine red", "Đổi quán": "Change place", "Dán link": "Paste link", "Tìm trên Google Maps": "Search Google Maps", "Đang tìm...": "Searching...", "Than": "Coal", "Màu sắc": "Colors", "Mặc định": "Default", "Vở": "Notebook", "Chàm": "Indigo", "Phố đêm": "Night street", "Ghi chú": "Notes", "Chi tiêu": "Spending", "Dự án": "Projects", "Thu chi": "Income & expenses", "Nợ": "Debts", "Thu": "Income", "Chi": "Expense", "Xong": "Done", "Ghi chi": "Record", "Ngày": "Date", "Tuần": "Week", "Lưu": "Save", "Hủy": "Cancel", "Sửa": "Edit", "Xóa": "Delete", "Thêm": "Add", "Tạo": "Create", "Đóng": "Close", "Hẹn hò": "Dating", "Khác": "Other", "Đồng bộ": "Sync", "Ngắt": "Disconnect", "Dữ liệu": "Data", "Xuất CSV": "Export CSV", "Sao lưu": "Backup", "Khôi phục": "Restore", "+ Thêm": "+ Add", "Tạm dừng": "Pause", "Bật lại": "Resume"},PH=[["Chi tiêu lặp hàng tháng", "Monthly recurring expenses"], ["Chưa có khoản nào. Bấm + Thêm, ví dụ: tiền nhà 3tr, chọn ngày 5.", "None yet. Tap + Add, e.g. rent 3tr, pick day 5."], [" hàng tháng", " monthly"], [" · đang tạm dừng", " · paused"], ["Thêm khoản lặp hàng tháng", "Add monthly recurring item"], ["Sửa khoản lặp", "Edit recurring item"], ["Ví dụ: tiền nhà 3tr. Có dấu + là khoản thu, ví dụ: +15tr lương. Chọn ngày ở dưới.", "Example: rent 3tr. Use + for income, e.g. +15tr salary. Pick the day below."], ["Lặp vào ngày", "Repeat on day"], ["Chọn ngày trong tháng.", "Pick a day of the month."], ["Xóa khoản lặp?", "Delete recurring item?"], ["Các khoản đã ghi vào Chi tiêu vẫn giữ nguyên.", "Entries already recorded in Spending are kept."], ["Thêm ngày trong tháng, ví dụ: tiền nhà 3tr ngày 5.", "Add a day of the month, e.g. rent 3tr day 5."], ["Ngày phải từ 1 đến 31.", "Day must be between 1 and 31."], ["Chưa thấy số tiền. Ví dụ: tiền nhà 3tr.", "No amount found. Example: rent 3tr."], ["Đã thêm. Tự ghi vào Chi tiêu từ ngày ", "Added. Auto-recorded in Spending from day "], [" (tháng ngắn thì ghi ngày cuối tháng)", " (short months use the last day)"], ["Đã sửa. Áp dụng từ các tháng sau.", "Edited. Applies from next months."], ["Đã tạm dừng", "Paused"], ["Đã bật lại, tính từ tháng này trở đi", "Resumed, counting from this month"], ["Đã xóa khoản lặp", "Recurring item deleted"], ["Đã tự ghi ", "Auto-recorded "], ["khoản chi lặp hàng tháng", "monthly recurring items"], ["Đã cập nhật ", "Updated "], ["mục từ máy khác", "items from another device"], ["Chưa có khoản thu chi nào để xuất", "No income or expenses to export"], ["Đã xuất ", "Exported "], ["khoản thu chi", "income/expense entries"], ["Không xuất được CSV", "Could not export CSV"], ["Thu lặp", "Recurring income"], ["Chi lặp", "Recurring expense"], ["còn trống ~", "free ~"], ["hôm nay", "today"], [" ngày trước", " days ago"],["Tìm ghi chú, chi tiêu, dự án","Search notes, spending, projects"],["Bộ nhớ máy","Device storage"],["Sao lưu gần nhất: ","Last backup: "],["Chưa sao lưu lần nào","Never backed up"],["Nhập lịch trình","Import itinerary"],["Xem trước lịch trình","Itinerary preview"],["Sao chép câu lệnh mẫu","Copy sample prompt"],["Đọc lịch trình","Read itinerary"],["Đang đọc…","Reading…"],["Quay lại","Back"],["Lịch gốc cho","Original plan for"],["người · mình đi","people · I'm going with"],["Ghi chú thêm (không bắt buộc)","Extra note (optional)"],["Ghi chú dự án (không bắt buộc)","Project note (optional)"],["Ghi chú khoản chi (không bắt buộc)","Item note (optional)"],["Ghi chú hoạt động (không bắt buộc)","Activity note (optional)"],["Ghi chú dự án (để trống để xóa):","Project note (leave empty to clear):"],["Ghi chú hoạt động (để trống để xóa):","Activity note (leave empty to clear):"],["Ghi chú khoản chi (để trống để xóa):","Item note (leave empty to clear):"],["Sửa ghi chú","Edit note"],["Ghi chú thêm","Extra note"],["Có số tiền → Chi tiêu  ·  Chọn Tag → Ghi chú","Amount → Spending  ·  Tag → Note"],["Ô địa chỉ để trống thì app tự đoán theo link hoặc tên quán.","Leave the address empty and the app guesses it from the link or place name."],["Ví dụ: 500k Nam tiền ăn.","Example: 500k Nam lunch."],["Ví dụ: 45k phở bò hoặc +15tr lương.","Example: 45k pho or +15tr salary."],["Tên tag mới (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Tên mới của tag (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Sửa tên tag đang chọn","Rename selected tag"],["Đã đổi tên tag","Tag renamed"],["Địa chỉ (số nhà, đường, quận). Để trống thì app tự đoán","Address (number, street, district). Leave empty to auto-guess"],["Sửa tag","Edit tag"],["Chưa có hoạt động. Gõ bên dưới, ví dụ: 8h phở bà Hai 60k. Số tiền là dự kiến, bấm vào số để sửa thành số đã chi thật thì mới ghi vào Chi tiêu.", "No activities yet. Type below, e.g. 8am pho 60k. Amounts are estimates; tap an amount to change it to the actual spend, and only then is it recorded in Spending."], ["Cho vay thì trừ khỏi Tổng ví, đi vay thì cộng vào. Khi thu hoặc trả lại thì Tổng ví hoàn lại tương ứng.", "Lending is deducted from the Total wallet, borrowing is added. When it is collected or repaid, the Total wallet is restored accordingly."], ["Gõ 2tr hoặc 800k vào ô hạn mức. Số đã chi lấy tự động từ các khoản chi trong tháng.", "Enter 2tr or 800k in a limit box. Spent amounts come automatically from this month's expenses."], ["Có dấu + là khoản thu. k = nghìn, tr = triệu (1tr2 = 1,2 triệu).", "A leading + marks income. k = thousand, tr = million (1tr2 = 1.2 million)."], ["Gõ số tiền và tên, ví dụ: 500k Nam tiền ăn. Rồi bấm Mình nợ hoặc Họ nợ mình.", "Enter an amount and name, e.g. 500k Nam lunch. Then tap I owe or They owe me."], ["Gõ gì cũng được, ví dụ: bún chả Hương Liên Hai Bà Trưng, ngon, nhớ quay lại", "Type anything, e.g. bun cha Huong Lien Hai Ba Trung, tasty, go back"], ["Số tiền là dự kiến. Bấm vào số để sửa thành số đã chi thật. Thêm vào Ngày", "Amounts are estimates. Tap an amount to change it to the actual spend. Add to Day"], ["Chưa có dự án. Gõ tên và ngân sách ở trên, ví dụ: đà lạt 3 ngày 5tr.", "No projects yet. Type a name and budget above, e.g. Da Lat 3 days 5tr."], ["Các khoản chưa sửa số. Kiểm tra số đã chi rồi ghi vào Chi tiêu:", "Items not yet adjusted. Check the amounts spent, then record them in Spending:"], ["Số dư ban đầu của ví (ví dụ 5tr, 2tr300). Nhập 0 để bỏ.", "Wallet starting balance (e.g. 5tr, 2tr300). Enter 0 to clear."], ["khoản chưa sửa số. Xác nhận xong là dự án hoàn thành.", "items still have estimated amounts. Confirm and the project will be completed."], ["Không lấy được vị trí. Hãy cho phép truy cập vị trí.", "Couldn't get your location. Please allow location access."], [" · chạm ngày kết thúc, hoặc bấm Xong nếu chỉ 1 ngày", " · tap the end date, or tap Done for a single day"], ["Chưa có ghi chú. Gõ vào ô phía trên để bắt đầu.", "No notes yet. Type in the box to start."], ["Tháng này chưa có giao dịch. Bấm nút + để thêm.", "No transactions this month. Tap + to add."], ["Đã điền Thu dự kiến ở mục Ngân sách = tổng ví (", "Filled Expected income in Budget = total wallet ("], ["Tạo dự án: đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Create a project: Da Lat 3 days 5tr, or just type a name"], ["Có số tiền ở cuối thì thành ngân sách dự án.", "An amount at the end becomes the project budget."], ["Gõ tên và số tiền ở cuối, ví dụ: vé xe 600k.", "Type a name with the amount at the end, e.g. bus ticket 600k."], ["Mã cần ít nhất 8 ký tự (chữ, số, - hoặc _)", "Code needs at least 8 characters (letters, digits, - or _)"], ["Gõ tên hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["45k phở bò · 1tr2 tiền điện · +15tr lương", "45k pho · 1tr2 electricity · +15tr salary"], ["). Bấm vào số ngân sách dự án để nhập.", "). Tap the project budget figure to enter it."], ["Gõ tên dự án, ví dụ: đà lạt 3 ngày 5tr", "Type a project name, e.g. Da Lat 3 days 5tr"], ["Gõ hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["Bấm một mục để lọc danh sách bên dưới", "Tap an item to filter the list below"], ["Chưa thấy số tiền. Ví dụ: 45k phở bò", "No amount found. Example: 45k pho"], ["Gõ tên và số tiền, ví dụ: vé xe 600k", "Type a name and amount, e.g. bus ticket 600k"], ["Bấm Mình nợ hoặc Họ nợ mình để lưu.", "Tap I owe or They owe me to save."], ["Bấm vào số ngân sách dự án để nhập.", "Tap the project budget figure to enter it."], ["Ngân sách dự án (ví dụ 5tr, 800k):", "Project budget (e.g. 5tr, 800k):"], ["đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Da Lat 3 days 5tr, or just type a name"], ["Thu chi theo ngày, nhóm theo tuần", "Income & expenses by day, grouped by week"], ["Giờ kết thúc phải sau giờ bắt đầu", "End time must be after start time"], ["Đây không phải link Google Maps.", "That is not a Google Maps link."], ["Thêm hạng mục: thuê xe máy 300k", "Add item: scooter rental 300k"], ["Có khoản chưa đọc được số tiền", "Some amounts couldn't be read"], ["Thêm + đầu số nếu là khoản thu", "Add + before the amount for income"], ["Thiết bị không hỗ trợ định vị", "This device doesn't support location"], ["Chưa đồng bộ được, sẽ thử lại", "Couldn't sync, will retry"], ["Đã bỏ khoản chi khỏi Chi tiêu", "Expense removed from Spending"], ["Dán link Google Maps vào đây", "Paste Google Maps link here"], ["Ghi chú không được để trống.", "A note can't be empty."], ["Không có giao dịch nào khớp.", "No matching transactions."], [". Bấm lại mục đó để bỏ lọc.", ". Tap it again to clear the filter."], ["Không phải, lưu làm ghi chú", "No, save as a note"], ["Không có ghi chú nào khớp.", "No matching notes."], [" dự án đang bật, tính vào:", " active projects, count toward:"], ["Hạn chót (không bắt buộc)", "Deadline (optional)"], ["Số tiền đã chi thật cho “", "Actual amount spent on “"], ["Tên không được để trống", "Name can't be empty"], ["Gõ số tiền, ví dụ: 1tr7", "Enter an amount, e.g. 1tr7"], ["Chưa đọc được số tiền.", "Couldn't read the amount."], ["Chưa đọc được số tiền", "Couldn't read the amount"], ["Chưa có khoản nợ nào.", "No debts yet."], ["Đã ghi vào Chi tiêu: ", "Added to Spending: "], ["Không thuộc dự án nào", "Not in any project"], ["Số dư chưa đọc được.", "Couldn't read the balance."], ["Hiện hoặc ẩn biểu đồ", "Show or hide chart"], ["Sửa số tiền thực tế", "Edit actual amount"], [" không trừ vào đâu)", " not deducted from anything)"], ["Tag này đã có rồi.", "This tag already exists."], ["Thêm khoản thu chi", "Add transaction"], ["Thu chi theo tháng", "Income & expenses by month"], ["Đã chi / ngân sách", "Spent / budget"], ["đã chi / ngân sách", "spent / budget"], ["Sửa số tiền đã chi", "Edit amount spent"], ["Tìm trong ghi chú", "Search notes"], ["Xóa tag đang chọn", "Delete selected tag"], ["Đã xong hết rồi 🎉", "All done 🎉"], ["Nhóm theo khu vực", "Group by area"], ["Giảm cỡ giao diện", "Decrease interface size"], ["Tăng cỡ giao diện", "Increase interface size"], ["Xem chi tiết ngày", "View day details"], ["Số dư chuyển sang", "Balance carried forward"], ["Đặt số dư ban đầu", "Set starting balance"], ["Sửa số dư ban đầu", "Edit starting balance"], ["Chưa có hoạt động", "No activities yet"], ["8h phở bà Hai 60k", "8am pho 60k"], ["trả Tuấn Anh 500k", "pay Tuan Anh 500k"], [" so với ngân sách", " vs budget"], ["khoản chưa sửa số", "items with estimated amounts"], ["Chọn ngày bắt đầu", "Choose start date"], ["Chạm ngày bắt đầu", "Tap the start date"], ["Bấm để chọn loại", "Tap to choose type"], ["Đánh dấu đã xong", "Mark as done"], ["Chưa bật đồng bộ", "Sync is off"], ["Đã xóa hoạt động", "Activity deleted"], ["Đã xóa khoản này", "Entry deleted"], ["Thu chi theo giờ", "Income & expenses by hour"], ["500k Nam tiền ăn", "500k Nam lunch"], ["Chỉ ghi chi tiêu", "Record as spending only"], ["Quá hạn · tự tắt", "Overdue · auto off"], ["thuê xe máy 300k", "scooter rental 300k"], ["Xóa giờ kết thúc", "Clear end time"], ["Tìm trên bản đồ", "Find on map"], ["(không ghi chú)", "(no note)"], ["Chưa rõ khu vực", "Unknown area"], ["Sao chép tất cả", "Copy all"], ["Đã đồng bộ lúc ", "Synced at "], ["Tạo ghi chú mới", "New note"], ["Đã xóa khoản nợ", "Debt deleted"], ["Họ đang nợ mình", "Owed to me"], ["Đã ghi vào Nợ: ", "Added to Debts: "], ["Dự kiến để dành", "Expected savings"], ["Số tiền thực tế", "Actual amount"], ["Chọn ngày dự án", "Choose project dates"], ["Xóa giờ bắt đầu", "Clear start time"], ["Bấm để đổi mục", "Tap to change category"], ["Lọc và sắp xếp", "Filter & sort"], ["Theo thời gian", "By time"], ["Mới nhất trước", "Newest first"], ["Đã lưu ghi chú", "Note saved"], ["Đã xóa ghi chú", "Note deleted"], ["Thêm khoản mới", "Add new entry"], ["Thêm hoạt động", "Add activity"], ["Ghi chi tất cả", "Record all"], [" khoản, tổng -", " items, total -"], ["” (ví dụ 75k):", "” (e.g. 75k):"], ["Cũ nhất trước", "Oldest first"], ["Đổi giao diện", "Switch theme"], ["Đang đồng bộ…", "Syncing…"], ["Đã xong dự án", "Project completed"], ["Thu tháng này", "Income this month"], ["Chi tháng này", "Spent this month"], ["Thêm khoản nợ", "Add debt"], ["Sửa giao dịch", "Edit transaction"], ["Xóa giao dịch", "Delete transaction"], ["Đang lọc mục ", "Filtering: "], ["Chi theo ngày", "Spending by day"], ["Đã tính vào “", "Counted toward “"], ["Tạo dự án mới", "New project"], ["Sửa ngân sách", "Edit budget"], ["Thêm hạng mục", "Add item"], [" hoạt động · ", " activities · "], [" vào Chi tiêu", " into Spending"], [" · tính vào “", " · counted toward “"], ["Xóa hoạt động", "Delete activity"], ["Việc cần làm", "To-do"], ["Thêm tag mới", "Add new tag"], ["Gần tôi nhất", "Nearest to me"], ["Theo mức giá", "By price"], ["Giá tăng dần", "Price: low to high"], ["Giá giảm dần", "Price: high to low"], ["Cỡ giao diện", "Interface size"], ["Đã xóa khoản", "Item deleted"], ["Đã xóa dự án", "Project deleted"], ["Mình đang nợ", "I owe"], ["Thêm thu chi", "Add transaction"], ["Sửa khoản nợ", "Edit debt"], ["Xóa khoản nợ", "Delete debt"], ["Xem cả tháng", "View whole month"], ["Tổng hạn mức", "Total limits"], ["Xong dự án. ", "Project finished. "], ["Dự báo tổng ", "Forecast total "], ["Giờ kết thúc", "End time"], ["Xóa hạng mục", "Delete item"], ["Tên tag mới", "New tag name"], ["Đã xóa tag ", "Deleted tag "], ["Sửa ghi chú", "Edit note"], ["Xóa ghi chú", "Delete note"], ["Theo vị trí", "By location"], ["Đã sao chép", "Copied"], ["Tháng trước", "Previous month"], ["Thu dự kiến", "Expected income"], ["đã chi thật", "actually spent"], ["Giờ bắt đầu", "Start time"], ["Mã đồng bộ", "Sync code"], ["Tạo mã mới", "New code"], ["Họ nợ mình", "They owe me"], ["Thay số cũ", "Replace old amount"], ["Đã xong · ", "Done · "], ["Xong dự án", "Finish project"], ["Tên dự án:", "Project name:"], ["Số đã chi ", "Amount spent "], ["Mở bản đồ", "Open map"], ["Tháng sau", "Next month"], ["Tháng này", "This month"], ["Theo ngày", "By day"], ["Cộng thêm", "Add on top"], ["Ngân sách", "Budget"], ["Tạo dự án", "Create project"], ["Xóa dự án", "Delete project"], ["Hoạt động", "Activities"], ["Thêm ngày", "Add day"], ["Xác nhận ", "Confirm "], ["Chọn ngày", "Choose date"], ["” đã chi ", "” spent "], ["Có trong ", "In "], ["Ngày mai ", "Tomorrow "], ["Dán link", "Paste link"], ["Hạn chót", "Deadline"], ["Hoàn tác", "Undo"], ["Ngôn ngữ", "Language"], ["Theo mục", "By category"], ["Giải trí", "Entertainment"], ["Sức khỏe", "Health"], ["Thu khác", "Other income"], ["Đã ghi -", "Recorded -"], ["Hạn mức ", "Limit "], ["Đang bật", "Active"], ["Quá hạn ", "Overdue "], ["Đến giờ ", "To "], ["Xóa ngày", "Clear dates"], ["Hôm nay ", "Today "], ["Chủ nhật", "Sunday"], ["Số tiền ", "Amount "], ["Quán ăn", "Food"], ["Cần nhớ", "To remember"], ["Ý tưởng", "Ideas"], ["Xóa tag", "Delete tag"], ["Xóa hạn", "Clear deadline"], ["Tự động", "Auto"], ["Cài đặt", "Settings"], ["Về 100%", "Reset to 100%"], ["Kết nối", "Connect"], ["Mình nợ", "I owe"], ["Biểu đồ", "Chart"], ["Ăn uống", "Food & drink"], ["Mua sắm", "Shopping"], ["Hóa đơn", "Bills"], ["Trả bớt", "Pay some back"], ["Thu bớt", "Collect some"], ["Đã thu ", "Collected "], ["Đã trả ", "Paid "], ["Tổng ví", "Total wallet"], ["Đã xong", "Done"], ["còn dư ", "spare "], ["Đã ghi ", "Recorded "], ["hạn mức", "limit"], ["Đã chi ", "Spent "], ["Sửa tên", "Rename"], ["Đã làm ", "Done: "], ["Từ giờ ", "From "], ["” của “", "” of “"], ["Hôm nay", "Today"], ["Hôm qua", "Yesterday"], ["Thứ hai", "Monday"], ["Thứ năm", "Thursday"], ["Thứ sáu", "Friday"], ["Thứ bảy", "Saturday"], ["(ví dụ ", "(e.g. "], ["Tất cả", "All"], ["Tháng ", "Month "], ["Đi lại", "Transport"], ["Thưởng", "Bonus"], ["đã thu", "collected"], ["đã trả", "paid"], ["Mở lại", "Reopen"], ["Đã ghi", "Recorded"], ["Đã tắt", "Off"], ["Để sau", "Later"], [" khoản", " items"], ["Thứ ba", "Tuesday"], ["Thứ tư", "Wednesday"], [" tháng", " months"], ["Đã chi", "Spent"], [" dòng", " lines"], ["Tuần ", "Week "], ["Lương", "Salary"], ["vượt ", "over "], ["Ngày ", "Day "], [" ngày", " days"], [" (dư ", " (surplus "], ["Còn ", "Left "], ["còn ", "left "]];
+var EX={"Tìm quán": "Find place", "Đồ nướng": "Grill", "Đỏ rượu": "Wine red", "Đổi quán": "Change place", "Dán link": "Paste link", "Tìm trên Google Maps": "Search Google Maps", "Đang tìm...": "Searching...", "Than": "Coal", "Màu sắc": "Colors", "Mặc định": "Default", "Chàm": "Indigo", "Phố đêm": "Night street", "Ghi chú": "Notes", "Chi tiêu": "Spending", "Dự án": "Projects", "Thu chi": "Income & expenses", "Nợ": "Debts", "Thu": "Income", "Chi": "Expense", "Xong": "Done", "Ghi chi": "Record", "Ngày": "Date", "Tuần": "Week", "Lưu": "Save", "Hủy": "Cancel", "Sửa": "Edit", "Xóa": "Delete", "Thêm": "Add", "Tạo": "Create", "Đóng": "Close", "Hẹn hò": "Dating", "Khác": "Other", "Đồng bộ": "Sync", "Ngắt": "Disconnect", "Dữ liệu": "Data", "Xuất CSV": "Export CSV", "Sao lưu": "Backup", "Khôi phục": "Restore", "+ Thêm": "+ Add", "Tạm dừng": "Pause", "Bật lại": "Resume"},PH=[["Chi tiêu lặp hàng tháng", "Monthly recurring expenses"], ["Chưa có khoản nào. Bấm + Thêm, ví dụ: tiền nhà 3tr, chọn ngày 5.", "None yet. Tap + Add, e.g. rent 3tr, pick day 5."], [" hàng tháng", " monthly"], [" · đang tạm dừng", " · paused"], ["Thêm khoản lặp hàng tháng", "Add monthly recurring item"], ["Sửa khoản lặp", "Edit recurring item"], ["Ví dụ: tiền nhà 3tr. Có dấu + là khoản thu, ví dụ: +15tr lương. Chọn ngày ở dưới.", "Example: rent 3tr. Use + for income, e.g. +15tr salary. Pick the day below."], ["Lặp vào ngày", "Repeat on day"], ["Chọn ngày trong tháng.", "Pick a day of the month."], ["Xóa khoản lặp?", "Delete recurring item?"], ["Các khoản đã ghi vào Chi tiêu vẫn giữ nguyên.", "Entries already recorded in Spending are kept."], ["Thêm ngày trong tháng, ví dụ: tiền nhà 3tr ngày 5.", "Add a day of the month, e.g. rent 3tr day 5."], ["Ngày phải từ 1 đến 31.", "Day must be between 1 and 31."], ["Chưa thấy số tiền. Ví dụ: tiền nhà 3tr.", "No amount found. Example: rent 3tr."], ["Đã thêm. Tự ghi vào Chi tiêu từ ngày ", "Added. Auto-recorded in Spending from day "], [" (tháng ngắn thì ghi ngày cuối tháng)", " (short months use the last day)"], ["Đã sửa. Áp dụng từ các tháng sau.", "Edited. Applies from next months."], ["Đã tạm dừng", "Paused"], ["Đã bật lại, tính từ tháng này trở đi", "Resumed, counting from this month"], ["Đã xóa khoản lặp", "Recurring item deleted"], ["Đã tự ghi ", "Auto-recorded "], ["khoản chi lặp hàng tháng", "monthly recurring items"], ["Đã cập nhật ", "Updated "], ["mục từ máy khác", "items from another device"], ["Chưa có khoản thu chi nào để xuất", "No income or expenses to export"], ["Đã xuất ", "Exported "], ["khoản thu chi", "income/expense entries"], ["Không xuất được CSV", "Could not export CSV"], ["Thu lặp", "Recurring income"], ["Chi lặp", "Recurring expense"], ["còn trống ~", "free ~"], ["hôm nay", "today"], [" ngày trước", " days ago"],["Tìm ghi chú, chi tiêu, dự án","Search notes, spending, projects"],["Bộ nhớ máy","Device storage"],["Sao lưu gần nhất: ","Last backup: "],["Chưa sao lưu lần nào","Never backed up"],["Nhập lịch trình","Import itinerary"],["Xem trước lịch trình","Itinerary preview"],["Sao chép câu lệnh mẫu","Copy sample prompt"],["Đọc lịch trình","Read itinerary"],["Đang đọc…","Reading…"],["Quay lại","Back"],["Lịch gốc cho","Original plan for"],["người · mình đi","people · I'm going with"],["Ghi chú thêm (không bắt buộc)","Extra note (optional)"],["Ghi chú dự án (không bắt buộc)","Project note (optional)"],["Ghi chú khoản chi (không bắt buộc)","Item note (optional)"],["Ghi chú hoạt động (không bắt buộc)","Activity note (optional)"],["Ghi chú dự án (để trống để xóa):","Project note (leave empty to clear):"],["Ghi chú hoạt động (để trống để xóa):","Activity note (leave empty to clear):"],["Ghi chú khoản chi (để trống để xóa):","Item note (leave empty to clear):"],["Sửa ghi chú","Edit note"],["Ghi chú thêm","Extra note"],["Có số tiền → Chi tiêu  ·  Chọn Tag → Ghi chú","Amount → Spending  ·  Tag → Note"],["Ô địa chỉ để trống thì app tự đoán theo link hoặc tên quán.","Leave the address empty and the app guesses it from the link or place name."],["Ví dụ: 500k Nam tiền ăn.","Example: 500k Nam lunch."],["Ví dụ: 45k phở bò hoặc +15tr lương.","Example: 45k pho or +15tr salary."],["Tên tag mới (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Tên mới của tag (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Sửa tên tag đang chọn","Rename selected tag"],["Đã đổi tên tag","Tag renamed"],["Địa chỉ (số nhà, đường, quận). Để trống thì app tự đoán","Address (number, street, district). Leave empty to auto-guess"],["Sửa tag","Edit tag"],["Chưa có hoạt động. Gõ bên dưới, ví dụ: 8h phở bà Hai 60k. Số tiền là dự kiến, bấm vào số để sửa thành số đã chi thật thì mới ghi vào Chi tiêu.", "No activities yet. Type below, e.g. 8am pho 60k. Amounts are estimates; tap an amount to change it to the actual spend, and only then is it recorded in Spending."], ["Cho vay thì trừ khỏi Tổng ví, đi vay thì cộng vào. Khi thu hoặc trả lại thì Tổng ví hoàn lại tương ứng.", "Lending is deducted from the Total wallet, borrowing is added. When it is collected or repaid, the Total wallet is restored accordingly."], ["Gõ 2tr hoặc 800k vào ô hạn mức. Số đã chi lấy tự động từ các khoản chi trong tháng.", "Enter 2tr or 800k in a limit box. Spent amounts come automatically from this month's expenses."], ["Có dấu + là khoản thu. k = nghìn, tr = triệu (1tr2 = 1,2 triệu).", "A leading + marks income. k = thousand, tr = million (1tr2 = 1.2 million)."], ["Gõ số tiền và tên, ví dụ: 500k Nam tiền ăn. Rồi bấm Mình nợ hoặc Họ nợ mình.", "Enter an amount and name, e.g. 500k Nam lunch. Then tap I owe or They owe me."], ["Gõ gì cũng được, ví dụ: bún chả Hương Liên Hai Bà Trưng, ngon, nhớ quay lại", "Type anything, e.g. bun cha Huong Lien Hai Ba Trung, tasty, go back"], ["Số tiền là dự kiến. Bấm vào số để sửa thành số đã chi thật. Thêm vào Ngày", "Amounts are estimates. Tap an amount to change it to the actual spend. Add to Day"], ["Chưa có dự án. Gõ tên và ngân sách ở trên, ví dụ: đà lạt 3 ngày 5tr.", "No projects yet. Type a name and budget above, e.g. Da Lat 3 days 5tr."], ["Các khoản chưa sửa số. Kiểm tra số đã chi rồi ghi vào Chi tiêu:", "Items not yet adjusted. Check the amounts spent, then record them in Spending:"], ["Số dư ban đầu của ví (ví dụ 5tr, 2tr300). Nhập 0 để bỏ.", "Wallet starting balance (e.g. 5tr, 2tr300). Enter 0 to clear."], ["khoản chưa sửa số. Xác nhận xong là dự án hoàn thành.", "items still have estimated amounts. Confirm and the project will be completed."], ["Không lấy được vị trí. Hãy cho phép truy cập vị trí.", "Couldn't get your location. Please allow location access."], [" · chạm ngày kết thúc, hoặc bấm Xong nếu chỉ 1 ngày", " · tap the end date, or tap Done for a single day"], ["Chưa có ghi chú. Gõ vào ô phía trên để bắt đầu.", "No notes yet. Type in the box to start."], ["Tháng này chưa có giao dịch. Bấm nút + để thêm.", "No transactions this month. Tap + to add."], ["Đã điền Thu dự kiến ở mục Ngân sách = tổng ví (", "Filled Expected income in Budget = total wallet ("], ["Tạo dự án: đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Create a project: Da Lat 3 days 5tr, or just type a name"], ["Có số tiền ở cuối thì thành ngân sách dự án.", "An amount at the end becomes the project budget."], ["Gõ tên và số tiền ở cuối, ví dụ: vé xe 600k.", "Type a name with the amount at the end, e.g. bus ticket 600k."], ["Mã cần ít nhất 8 ký tự (chữ, số, - hoặc _)", "Code needs at least 8 characters (letters, digits, - or _)"], ["Gõ tên hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["45k phở bò · 1tr2 tiền điện · +15tr lương", "45k pho · 1tr2 electricity · +15tr salary"], ["). Bấm vào số ngân sách dự án để nhập.", "). Tap the project budget figure to enter it."], ["Gõ tên dự án, ví dụ: đà lạt 3 ngày 5tr", "Type a project name, e.g. Da Lat 3 days 5tr"], ["Gõ hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["Bấm một mục để lọc danh sách bên dưới", "Tap an item to filter the list below"], ["Chưa thấy số tiền. Ví dụ: 45k phở bò", "No amount found. Example: 45k pho"], ["Gõ tên và số tiền, ví dụ: vé xe 600k", "Type a name and amount, e.g. bus ticket 600k"], ["Bấm Mình nợ hoặc Họ nợ mình để lưu.", "Tap I owe or They owe me to save."], ["Bấm vào số ngân sách dự án để nhập.", "Tap the project budget figure to enter it."], ["Ngân sách dự án (ví dụ 5tr, 800k):", "Project budget (e.g. 5tr, 800k):"], ["đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Da Lat 3 days 5tr, or just type a name"], ["Thu chi theo ngày, nhóm theo tuần", "Income & expenses by day, grouped by week"], ["Giờ kết thúc phải sau giờ bắt đầu", "End time must be after start time"], ["Đây không phải link Google Maps.", "That is not a Google Maps link."], ["Thêm hạng mục: thuê xe máy 300k", "Add item: scooter rental 300k"], ["Có khoản chưa đọc được số tiền", "Some amounts couldn't be read"], ["Thêm + đầu số nếu là khoản thu", "Add + before the amount for income"], ["Thiết bị không hỗ trợ định vị", "This device doesn't support location"], ["Chưa đồng bộ được, sẽ thử lại", "Couldn't sync, will retry"], ["Đã bỏ khoản chi khỏi Chi tiêu", "Expense removed from Spending"], ["Dán link Google Maps vào đây", "Paste Google Maps link here"], ["Ghi chú không được để trống.", "A note can't be empty."], ["Không có giao dịch nào khớp.", "No matching transactions."], [". Bấm lại mục đó để bỏ lọc.", ". Tap it again to clear the filter."], ["Không phải, lưu làm ghi chú", "No, save as a note"], ["Không có ghi chú nào khớp.", "No matching notes."], [" dự án đang bật, tính vào:", " active projects, count toward:"], ["Hạn chót (không bắt buộc)", "Deadline (optional)"], ["Số tiền đã chi thật cho “", "Actual amount spent on “"], ["Tên không được để trống", "Name can't be empty"], ["Gõ số tiền, ví dụ: 1tr7", "Enter an amount, e.g. 1tr7"], ["Chưa đọc được số tiền.", "Couldn't read the amount."], ["Chưa đọc được số tiền", "Couldn't read the amount"], ["Chưa có khoản nợ nào.", "No debts yet."], ["Đã ghi vào Chi tiêu: ", "Added to Spending: "], ["Không thuộc dự án nào", "Not in any project"], ["Số dư chưa đọc được.", "Couldn't read the balance."], ["Hiện hoặc ẩn biểu đồ", "Show or hide chart"], ["Sửa số tiền thực tế", "Edit actual amount"], [" không trừ vào đâu)", " not deducted from anything)"], ["Tag này đã có rồi.", "This tag already exists."], ["Thêm khoản thu chi", "Add transaction"], ["Thu chi theo tháng", "Income & expenses by month"], ["Đã chi / ngân sách", "Spent / budget"], ["đã chi / ngân sách", "spent / budget"], ["Sửa số tiền đã chi", "Edit amount spent"], ["Tìm trong ghi chú", "Search notes"], ["Xóa tag đang chọn", "Delete selected tag"], ["Đã xong hết rồi 🎉", "All done 🎉"], ["Nhóm theo khu vực", "Group by area"], ["Giảm cỡ giao diện", "Decrease interface size"], ["Tăng cỡ giao diện", "Increase interface size"], ["Xem chi tiết ngày", "View day details"], ["Số dư chuyển sang", "Balance carried forward"], ["Đặt số dư ban đầu", "Set starting balance"], ["Sửa số dư ban đầu", "Edit starting balance"], ["Chưa có hoạt động", "No activities yet"], ["8h phở bà Hai 60k", "8am pho 60k"], ["trả Tuấn Anh 500k", "pay Tuan Anh 500k"], [" so với ngân sách", " vs budget"], ["khoản chưa sửa số", "items with estimated amounts"], ["Chọn ngày bắt đầu", "Choose start date"], ["Chạm ngày bắt đầu", "Tap the start date"], ["Bấm để chọn loại", "Tap to choose type"], ["Đánh dấu đã xong", "Mark as done"], ["Chưa bật đồng bộ", "Sync is off"], ["Đã xóa hoạt động", "Activity deleted"], ["Đã xóa khoản này", "Entry deleted"], ["Thu chi theo giờ", "Income & expenses by hour"], ["500k Nam tiền ăn", "500k Nam lunch"], ["Chỉ ghi chi tiêu", "Record as spending only"], ["Quá hạn · tự tắt", "Overdue · auto off"], ["thuê xe máy 300k", "scooter rental 300k"], ["Xóa giờ kết thúc", "Clear end time"], ["Tìm trên bản đồ", "Find on map"], ["(không ghi chú)", "(no note)"], ["Chưa rõ khu vực", "Unknown area"], ["Sao chép tất cả", "Copy all"], ["Đã đồng bộ lúc ", "Synced at "], ["Tạo ghi chú mới", "New note"], ["Đã xóa khoản nợ", "Debt deleted"], ["Họ đang nợ mình", "Owed to me"], ["Đã ghi vào Nợ: ", "Added to Debts: "], ["Dự kiến để dành", "Expected savings"], ["Số tiền thực tế", "Actual amount"], ["Chọn ngày dự án", "Choose project dates"], ["Xóa giờ bắt đầu", "Clear start time"], ["Bấm để đổi mục", "Tap to change category"], ["Lọc và sắp xếp", "Filter & sort"], ["Theo thời gian", "By time"], ["Mới nhất trước", "Newest first"], ["Đã lưu ghi chú", "Note saved"], ["Đã xóa ghi chú", "Note deleted"], ["Thêm khoản mới", "Add new entry"], ["Thêm hoạt động", "Add activity"], ["Ghi chi tất cả", "Record all"], [" khoản, tổng -", " items, total -"], ["” (ví dụ 75k):", "” (e.g. 75k):"], ["Cũ nhất trước", "Oldest first"], ["Đổi giao diện", "Switch theme"], ["Đang đồng bộ…", "Syncing…"], ["Đã xong dự án", "Project completed"], ["Thu tháng này", "Income this month"], ["Chi tháng này", "Spent this month"], ["Thêm khoản nợ", "Add debt"], ["Sửa giao dịch", "Edit transaction"], ["Xóa giao dịch", "Delete transaction"], ["Đang lọc mục ", "Filtering: "], ["Chi theo ngày", "Spending by day"], ["Đã tính vào “", "Counted toward “"], ["Tạo dự án mới", "New project"], ["Sửa ngân sách", "Edit budget"], ["Thêm hạng mục", "Add item"], [" hoạt động · ", " activities · "], [" vào Chi tiêu", " into Spending"], [" · tính vào “", " · counted toward “"], ["Xóa hoạt động", "Delete activity"], ["Việc cần làm", "To-do"], ["Thêm tag mới", "Add new tag"], ["Gần tôi nhất", "Nearest to me"], ["Theo mức giá", "By price"], ["Giá tăng dần", "Price: low to high"], ["Giá giảm dần", "Price: high to low"], ["Cỡ giao diện", "Interface size"], ["Đã xóa khoản", "Item deleted"], ["Đã xóa dự án", "Project deleted"], ["Mình đang nợ", "I owe"], ["Thêm thu chi", "Add transaction"], ["Sửa khoản nợ", "Edit debt"], ["Xóa khoản nợ", "Delete debt"], ["Xem cả tháng", "View whole month"], ["Tổng hạn mức", "Total limits"], ["Xong dự án. ", "Project finished. "], ["Dự báo tổng ", "Forecast total "], ["Giờ kết thúc", "End time"], ["Xóa hạng mục", "Delete item"], ["Tên tag mới", "New tag name"], ["Đã xóa tag ", "Deleted tag "], ["Sửa ghi chú", "Edit note"], ["Xóa ghi chú", "Delete note"], ["Theo vị trí", "By location"], ["Đã sao chép", "Copied"], ["Tháng trước", "Previous month"], ["Thu dự kiến", "Expected income"], ["đã chi thật", "actually spent"], ["Giờ bắt đầu", "Start time"], ["Mã đồng bộ", "Sync code"], ["Tạo mã mới", "New code"], ["Họ nợ mình", "They owe me"], ["Thay số cũ", "Replace old amount"], ["Đã xong · ", "Done · "], ["Xong dự án", "Finish project"], ["Tên dự án:", "Project name:"], ["Số đã chi ", "Amount spent "], ["Mở bản đồ", "Open map"], ["Tháng sau", "Next month"], ["Tháng này", "This month"], ["Theo ngày", "By day"], ["Cộng thêm", "Add on top"], ["Ngân sách", "Budget"], ["Tạo dự án", "Create project"], ["Xóa dự án", "Delete project"], ["Hoạt động", "Activities"], ["Thêm ngày", "Add day"], ["Xác nhận ", "Confirm "], ["Chọn ngày", "Choose date"], ["” đã chi ", "” spent "], ["Có trong ", "In "], ["Ngày mai ", "Tomorrow "], ["Dán link", "Paste link"], ["Hạn chót", "Deadline"], ["Hoàn tác", "Undo"], ["Ngôn ngữ", "Language"], ["Theo mục", "By category"], ["Giải trí", "Entertainment"], ["Sức khỏe", "Health"], ["Thu khác", "Other income"], ["Đã ghi -", "Recorded -"], ["Hạn mức ", "Limit "], ["Đang bật", "Active"], ["Quá hạn ", "Overdue "], ["Đến giờ ", "To "], ["Xóa ngày", "Clear dates"], ["Hôm nay ", "Today "], ["Chủ nhật", "Sunday"], ["Số tiền ", "Amount "], ["Quán ăn", "Food"], ["Cần nhớ", "To remember"], ["Ý tưởng", "Ideas"], ["Xóa tag", "Delete tag"], ["Xóa hạn", "Clear deadline"], ["Tự động", "Auto"], ["Cài đặt", "Settings"], ["Về 100%", "Reset to 100%"], ["Kết nối", "Connect"], ["Mình nợ", "I owe"], ["Biểu đồ", "Chart"], ["Ăn uống", "Food & drink"], ["Mua sắm", "Shopping"], ["Hóa đơn", "Bills"], ["Trả bớt", "Pay some back"], ["Thu bớt", "Collect some"], ["Đã thu ", "Collected "], ["Đã trả ", "Paid "], ["Tổng ví", "Total wallet"], ["Đã xong", "Done"], ["còn dư ", "spare "], ["Đã ghi ", "Recorded "], ["hạn mức", "limit"], ["Đã chi ", "Spent "], ["Sửa tên", "Rename"], ["Đã làm ", "Done: "], ["Từ giờ ", "From "], ["” của “", "” of “"], ["Hôm nay", "Today"], ["Hôm qua", "Yesterday"], ["Thứ hai", "Monday"], ["Thứ năm", "Thursday"], ["Thứ sáu", "Friday"], ["Thứ bảy", "Saturday"], ["(ví dụ ", "(e.g. "], ["Tất cả", "All"], ["Tháng ", "Month "], ["Đi lại", "Transport"], ["Thưởng", "Bonus"], ["đã thu", "collected"], ["đã trả", "paid"], ["Mở lại", "Reopen"], ["Đã ghi", "Recorded"], ["Đã tắt", "Off"], ["Để sau", "Later"], [" khoản", " items"], ["Thứ ba", "Tuesday"], ["Thứ tư", "Wednesday"], [" tháng", " months"], ["Đã chi", "Spent"], [" dòng", " lines"], ["Tuần ", "Week "], ["Lương", "Salary"], ["vượt ", "over "], ["Ngày ", "Day "], [" ngày", " days"], [" (dư ", " (surplus "], ["Còn ", "Left "], ["còn ", "left "]];
 var VIRE=/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ]/;
 var SKIP=".nolang,.txt,.tdesc,.pit span,.pfold,h3,textarea,input,script,style,.ed";
 function tr(s){
@@ -16380,7 +16540,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   function go(m){var c=cur(),v,a;if(m===c)return;a=OD.indexOf(m)>OD.indexOf(c)?"tabin-r":"tabin-l";
     if(m==="gym")logo.click();else{if(c==="gym")logo.click();if(tab!==m)setTab(m)}
     mark();v=document.getElementById(m+"View");if((m==="gym"||c==="gym")&&v){v.classList.remove("tabin-r","tabin-l");void v.offsetWidth;v.classList.add(a);setTimeout(function(){v.classList.remove(a)},620)}}
-  window.mySwipe=function(dx){var i=OD.indexOf(cur());go(OD[(i+(dx<0?1:3))%4])};
+  window.mySwipe=function(dx){var i=OD.indexOf(cur()),j=i+(dx<0?1:-1);if(j>=0&&j<OD.length)go(OD[j])};
   bx.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();
     if(b.classList.contains("my-ring")){hide();document.getElementById("dvBtn").click();return}
     if(b.classList.contains("my-find")){q.focus({preventScroll:true});window.scrollTo(0,0);scr();return}
@@ -16446,7 +16606,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
       function atTop() { return (window.pageYOffset || document.documentElement.scrollTop || 0) <= 0 }
       function blocked(t) {
         var b = document.body.classList;
-        if (b.contains("composing") || b.contains("editing") || b.contains("psheet") || b.contains("fabmove") || b.contains("pout") || b.contains("cout")) return true;
+        if (b.contains("composing") || b.contains("editing") || b.contains("psheet") || b.contains("fabmove") || b.contains("ndrag") || b.contains("pout") || b.contains("cout")) return true;
         if (document.querySelector(".sheet:not([hidden]),.edit,.camsheet,.camlive,.lb,#dvPanel.open")) return true;
         var l = document.getElementById("list"); if (l && l.classList.contains("reorder")) return true;
         var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
@@ -18422,104 +18582,6 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   schedule();
 })();
 </script>
-<style id="skin-kinh">
-  /* ===== Giao diện mặc định (tinh gọn): nền trung tính phẳng, giữ màu nhấn chàm #1f3a8a, không gradient/kính mờ/bóng xanh ===== */
-  :root[data-skin="kinh"] {
-    --bg: #f3f4f6; --surface: #ffffff; --ink: #14161f; --muted: #505666; --line: #d8dce6;
-    --accent: #1f3a8a; --accent-ink: #ffffff;
-    --k-good: #15803d; --k-bad: #be123c;
-  }
-  html:root[data-skin="kinh"] body {
-    background: var(--bg) !important;
-  }
-  /* Thanh tab trên cùng */
-  html:root[data-skin="kinh"] body .tabs {
-    background: color-mix(in srgb, var(--ink) 6%, var(--bg)) !important;
-    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;
-    border-radius: 12px !important;
-    padding: 3px !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  html:root[data-skin="kinh"] body .tabs .chip {
-    border-radius: 9px !important; border: 0 !important; background: transparent !important;
-    color: var(--muted) !important; font-weight: 600 !important; box-shadow: none !important;
-  }
-  html:root[data-skin="kinh"] body .tabs .chip[aria-pressed="true"] {
-    background: var(--surface) !important; color: var(--ink) !important;
-    font-weight: 700 !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .06) !important;
-  }
-  /* Thẻ ghi chú / giao dịch / ví / dự án: bề mặt phẳng, viền 1px mảnh, không bóng đổ nặng */
-  html:root[data-skin="kinh"] body #list .swrap, html:root[data-skin="kinh"] body #finBody .swrap {
-    margin-bottom: 8px !important; border-radius: 14px !important;
-  }
-  html:root[data-skin="kinh"] body .swcard, html:root[data-skin="kinh"] body .wallet, html:root[data-skin="kinh"] body .note,
-  html:root[data-skin="kinh"] body .pc, html:root[data-skin="kinh"] body .plmini {
-    background: var(--surface) !important; border: 1px solid var(--line) !important;
-    border-radius: 14px !important; box-shadow: none !important;
-  }
-  html:root[data-skin="kinh"] body #list .swcard { padding: 12px 14px !important }
-  /* Nhóm giao dịch theo ngày: cả khung là một thẻ phẳng, các dòng bên trong chia bằng đường kẻ mảnh */
-  html:root[data-skin="kinh"] body .tgc {
-    background: var(--surface) !important; border: 1px solid var(--line) !important;
-    border-radius: 14px !important; box-shadow: none !important;
-  }
-  html:root[data-skin="kinh"] body .tgc .swrap { margin: 0 !important; border-radius: 0 !important }
-  html:root[data-skin="kinh"] body .tgc .swcard { background: var(--surface) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important }
-  html:root[data-skin="kinh"] body .tgc .swrap + .swrap .swcard { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important }
-  /* Số tiền: giữ tabular-nums, chi màu chữ thường, thu xanh lá */
-  html:root[data-skin="kinh"] body .tamt,
-  html:root[data-skin="kinh"] body .big,
-  html:root[data-skin="kinh"] body .dh span:last-child { font-variant-numeric: tabular-nums }
-  html:root[data-skin="kinh"] body .tamt.bad { color: var(--ink) !important }
-  html:root[data-skin="kinh"] body .wallet { padding: 16px !important; border-radius: 14px !important }
-  html:root[data-skin="kinh"] body .wallet .good, html:root[data-skin="kinh"] body .good { color: var(--k-good) !important }
-  html:root[data-skin="kinh"] body .wallet .bad, html:root[data-skin="kinh"] body .bad { color: var(--k-bad) !important }
-  html:root[data-skin="kinh"] body .mnav button {
-    background: var(--surface) !important; border: 1px solid var(--line) !important;
-    border-radius: 999px !important; box-shadow: none !important;
-  }
-  /* Tiêu đề nhóm + tiêu đề ngày: chữ thường gọn gàng, không ép in hoa giãn chữ */
-  html:root[data-skin="kinh"] body .cgrp {
-    text-transform: none; font-size: 13px !important; letter-spacing: 0 !important;
-    font-weight: 700 !important; color: var(--muted); margin: 18px 4px 12px !important;
-  }
-  html:root[data-skin="kinh"] body #list > .cgrp:first-child { margin-top: 4px !important }
-  html:root[data-skin="kinh"] body .dh {
-    text-transform: none; font-size: 13px !important; letter-spacing: 0;
-    color: var(--muted) !important; margin-top: 18px !important;
-  }
-  html:root[data-skin="kinh"] body .dh b, html:root[data-skin="kinh"] body .dh span:last-child {
-    color: var(--ink); letter-spacing: 0; text-transform: none; font-size: 14px;
-  }
-  /* Chip lọc dưới đáy + chip địa chỉ */
-  html:root[data-skin="kinh"] body #filters .chip, html:root[data-skin="kinh"] body .frow .chip {
-    border-radius: 999px !important; background: var(--surface) !important;
-    border: 1px solid var(--line) !important; color: var(--ink) !important;
-    font-weight: 500 !important; box-shadow: none !important;
-  }
-  html:root[data-skin="kinh"] body #filters .chip[aria-pressed="true"] {
-    background: var(--accent) !important; border-color: transparent !important;
-    color: var(--accent-ink) !important; box-shadow: none !important;
-  }
-  html:root[data-skin="kinh"] body .frow { background: var(--surface) !important }
-  html:root[data-skin="kinh"] body a.pin {
-    background: rgba(31, 58, 138, .07) !important; border-color: rgba(31, 58, 138, .16) !important;
-    color: #1f3a8a !important; border-radius: 999px !important;
-  }
-  /* Nút tròn nổi (+): màu nhấn đặc, không gradient tím-hồng */
-  html:root[data-skin="kinh"] body .fab {
-    background: var(--accent) !important;
-    box-shadow: 0 4px 14px rgba(20, 22, 31, .22) !important;
-  }
-  /* Nút chính trong form/sheet */
-  html:root[data-skin="kinh"] body button.ok, html:root[data-skin="kinh"] body .sheet .ok { border-radius: 999px !important }
-  html:root[data-skin="kinh"] body .sheet > .box { border-radius: 20px 20px 0 0 !important }
-  html:root[data-skin="kinh"] body .fbtn {
-    background: var(--surface) !important; border: 1px solid var(--line) !important; box-shadow: none !important;
-  }
-</style>
 <style id="ne-mobile-unslop">
   /* ===== Nâng cấp giao diện Mobile (<=999px / cảm ứng) — giữ nguyên layout PC ===== */
   @media (max-width:999px), (pointer:coarse) {
@@ -20852,6 +20914,59 @@ window.addEventListener("click",function(e){
     .chip, .fbtn, .sbtn, .cam, .nlb, .fab, .add, .x, .cclose, .mnav button, .sm-btn, .dtn, .my-b > button, .my-pop button {
       transition: none !important;
     }
+  }
+  /* ===== Đổi màu icon hàng loạt (PC + Mobile) & Kéo thả ghi chú sang tag khác ===== */
+  .iccs { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; min-height: 44px; margin: 6px 0 0 }
+  .iccs::-webkit-scrollbar { display: none }
+  .iccs .icpv { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, currentColor 12%, var(--surface)) }
+  .iccs button { flex: none; display: grid; place-items: center; width: 38px; min-width: 38px; height: 38px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer }
+  .iccs button:not(.icau)::before { content: ""; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: var(--sw); transition: transform 150ms cubic-bezier(.23,1,.32,1) }
+  .iccs button:not(.icau):active::before { transform: scale(.9) }
+  .iccs button:not(.icau)[aria-pressed="true"]::before { box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--sw) }
+  .iccs .icau { width: auto; height: 34px; padding: 0 12px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 7%, var(--surface)); color: var(--ink); font-size: 13px; font-weight: 500 }
+  .iccs .icau[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink) }
+  .icbulk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px }
+  .icbulk[hidden] { display: none }
+  .icbulk .hint { margin: 0 2px 0 0; font-size: 12.5px }
+  .icbulk .chip { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px }
+  #tagSheet .tgicc { margin-top: 6px }
+
+  /* Animation giữ + kéo thẻ ghi chú sang tag khác */
+  #list .note.swcard { position: relative; transition: transform 180ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, opacity 180ms ease }
+  #list .note.swcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--accent) 11%, transparent); transform: scaleX(0); transform-origin: left center; opacity: 0; pointer-events: none }
+  #list .note.swcard.nholding { transform: scale(.97) !important; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important }
+  #list .note.swcard.nholding::after { opacity: 1; animation: neHold .35s linear forwards }
+  #list .note.swcard.ndragging { opacity: .28 !important; transform: scale(.97) !important }
+  body.ndrag, body.ndrag * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing !important }
+  .nghost {
+    position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+    display: flex; align-items: center; gap: 10px; padding: 11px 14px; box-sizing: border-box;
+    border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .08);
+    color: var(--ink); font-size: 15px; font-weight: 500; will-change: transform;
+    transition: box-shadow 200ms cubic-bezier(.23,1,.32,1), border-color 180ms ease, opacity 180ms ease;
+  }
+  .nghost.on-tgt { border-color: var(--accent); box-shadow: 0 18px 40px rgba(0, 0, 0, .22), 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent) }
+  .nghost.dropping { opacity: 0; transform: scale(.92) !important; transition: transform 180ms cubic-bezier(.23,1,.32,1), opacity 160ms ease }
+  .nghost .ng-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, currentColor 12%, var(--surface)) }
+  .nghost .ng-tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .nghost .ng-to { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap }
+  .nghost .ng-to[hidden] { display: none }
+  #filters .chip.ndrop {
+    transform: scale(1.06) !important; background: var(--accent) !important; color: var(--accent-ink) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent) !important;
+    transition: transform 160ms cubic-bezier(.23,1,.32,1), background 160ms ease !important;
+  }
+  #list > .cgrp.ndrop {
+    background: color-mix(in srgb, var(--accent) 13%, transparent) !important;
+    outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px;
+    padding-left: 10px !important; padding-right: 10px !important;
+    transition: background 160ms ease, padding 160ms cubic-bezier(.23,1,.32,1) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #list .note.swcard.nholding { transform: none !important }
+    #list .note.swcard.nholding::after { animation: none; transform: scaleX(1) }
+    .nghost { transition: opacity 150ms ease !important }
   }
 </style>
 </body>
