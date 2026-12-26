@@ -12916,6 +12916,13 @@ function renderNotes(){
     list=[];
     bOrd.forEach(function(k){var arr=buckets[k];if((tagHas(k,"l")&&sortBy==="new")||sortBy==="dish")arr=groupByDish(arr);list=list.concat(arr)});
     list.forEach(function(x){if(x.pin)return;var k=CATS[x.cat]?x.cat:"other";cnt[k]=(cnt[k]||0)+1;if(x.done)doneCnt[k]=(doneCnt[k]||0)+1});
+    if(FLM.matches){
+      KEYS.forEach(function(k){
+        if(!tagHas(k,"t")||tagHas(k,"h")||isLocked(k))return;
+        var dnAll=vis().filter(function(x){return !x.pin&&x.cat===k&&isDone(x)&&(!q||norm(x.text+" "+(x.note||"")).indexOf(q)>-1)});
+        if(dnAll.length){doneCnt[k]=dnAll.length;cnt[k]=(cnt[k]||0)+dnAll.length}
+      });
+    }
     gks=KEYS.filter(function(k){return cnt[k]});
   }
   var pinList=list.filter(function(x){return x.pin}),pinHd=false;
@@ -12945,6 +12952,9 @@ function renderNotes(){
     if(!buf.length)return;
     window.__noImg=ni;
     var act=buf.filter(function(it){return !it.done}),dn=buf.filter(function(it){return !!it.done});
+    if(filter==="all"&&!dn.length){
+      dn=vis().filter(function(it){return !it.pin&&it.cat===catK&&isDone(it)&&(!q||norm(it.text+" "+(it.note||"")).indexOf(q)>-1)});
+    }
     var qf=qAddCat===catK?'<form class="tbox-q" data-qform="'+catK+'"><input class="tbox-qi" type="text" placeholder="Thêm vào '+esc((CATS[catK]||CATS.other).n)+'..." autocomplete="off"><button type="submit">Thêm</button></form>':"";
     var bodyH=act.length?act.map(function(it){return isEd(it)?'<div class="note">'+editForm(it)+'</div>':noteCard(it,grouped)}).join(""):'<div class="tbox-empty">Đã xong hết 🎉</div>';
     var dnH="";
