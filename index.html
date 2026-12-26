@@ -15778,38 +15778,6 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$i("impShe
   document.addEventListener("touchcancel",function(){ok=false},{passive:true});
 })();
 
-/* Giữ ~0.5s trên thẻ giao dịch (điện thoại) để mở Sửa kèm animation chạy tiến trình */
-(function(){
-  var ht=null,at=null,card=null,sx=0,sy=0,swallow=0;
-  function clear(){
-    clearTimeout(at);clearTimeout(ht);at=ht=null;
-    if(card){card.classList.remove("holding");card=null}
-  }
-  document.addEventListener("touchstart",function(e){
-    clear();
-    if(!FLM.matches||e.touches.length!==1||editing)return;
-    if(document.querySelector(".sheet:not([hidden]),.lb,#dvPanel.open")||document.body.classList.contains("composing"))return;
-    var c=e.target.closest&&e.target.closest("#finBody .tx.swcard");
-    if(!c||!c.dataset.id||e.target.closest("a,button,input,textarea,img,.pick,.brlist,.fl-mn"))return;
-    var t=e.touches[0];sx=t.clientX;sy=t.clientY;card=c;
-    at=setTimeout(function(){if(card===c)c.classList.add("holding")},100);
-    ht=setTimeout(function(){
-      if(card!==c)return;
-      var id=c.dataset.id;clear();swallow=Date.now()+450;
-      if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}
-      startEdit(id);
-    },520);
-  },{passive:true});
-  document.addEventListener("touchmove",function(e){
-    if(!card||!e.touches.length)return;
-    var t=e.touches[0];
-    if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clear();
-  },{passive:true});
-  document.addEventListener("touchend",clear,{passive:true});
-  document.addEventListener("touchcancel",clear,{passive:true});
-  document.addEventListener("contextmenu",function(e){if(card||Date.now()<swallow){e.preventDefault()}},true);
-  document.addEventListener("click",function(e){if(Date.now()<swallow){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
-})();
 /* Giữ thẻ ghi chú để kéo chuyển sang tag khác (có animation khi giữ + độ delay mượt khi di chuyển).
    Giữ đủ 420ms -> nhấc thẻ lên; kéo thả vào chip tag trên #filters hoặc nhóm .cgrp -> đổi tag; giữ rồi nhấc tay tại chỗ trên điện thoại -> mở Sửa. */
 (function(){
@@ -16349,10 +16317,12 @@ new MutationObserver(function(ms){ms.forEach(function(m){
 })();
 
 
-/* Chọn nhiều + kéo thả giao dịch: giữ lâu một dòng để chọn (vào chế độ chọn nhiều), chạm thêm dòng khác để chọn tiếp,
+/* Chọn nhiều + kéo thả giao dịch (Concept 3 y hệt ghi chú: vòng tiến trình quanh icon + thẻ giấy 6 chấm lò xo nghiêng):
+   giữ lâu một dòng để chọn (vào chế độ chọn nhiều), chạm thêm dòng khác để chọn tiếp,
    rồi kéo một dòng đã chọn vào cụm ngày / cụm tag để chuyển cả nhóm. Chuột: kéo là chuyển luôn; Ctrl/Shift + bấm cũng chọn được. */
 (function(){
-  var dr=null,sup=0,ghost=null,raf=0,lastY=0,sel={},bar=null;
+  var dr=null,sup=0,ghost=null,ring=null,raf=0,lastY=0,sel={},bar=null,HOLD_MS=350,ANIM_MS=60,LAG=0.22;
+  function clearRing(){if(ring){ring.remove();ring=null}}
   function selIds(){return Object.keys(sel).filter(function(k){var x=findFin(k);return x&&!x.del})}
   function row(el){return el&&el.closest?el.closest("#finBody .txw[data-id]"):null}
   function scroller(el){while(el&&el!==document.body&&el.nodeType===1){var cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2)return el;el=el.parentElement}return document.scrollingElement||document.documentElement}
@@ -16369,7 +16339,14 @@ new MutationObserver(function(ms){ms.forEach(function(m){
     if(t.gk){var i=t.gk.indexOf(":");if(t.gk.slice(0,i)===x.t)nc=t.gk.slice(i+1)}
     return(nd===x.day&&nc===x.cat)?null:{day:nd,cat:nc}}
   function planAll(ids,t){var any=false,res={};ids.forEach(function(id){var x=findFin(id),p=x&&plan(x,t);if(p){res[id]=p;any=true}});return any?res:null}
-  function clr(){Array.prototype.forEach.call(document.querySelectorAll("#finBody .txdrop"),function(e){e.classList.remove("txdrop")})}
+  function targetMeta(t,p){
+    if(!t||!p)return null;
+    var id0=Object.keys(p)[0],x0=findFin(id0),pr=p[id0];if(!x0||!pr)return null;
+    var parts=[],tc="var(--accent)";
+    if(pr.cat!==x0.cat){parts.push(catName({t:x0.t,cat:pr.cat}));tc=catColor({t:x0.t,cat:pr.cat})}
+    if(pr.day!==x0.day)parts.push(dayLabel(pr.day));
+    return{lb:parts.join(" · "),tc:tc}}
+  function clr(){Array.prototype.forEach.call(document.querySelectorAll("#finBody .txdrop"),function(e){e.classList.remove("txdrop");e.style.removeProperty("--tc")})}
   /* hiện trạng chọn: tô dòng, thanh "Đã chọn N" */
   function apply(){
     var ids=selIds(),cur={};ids.forEach(function(k){cur[k]=1});sel=cur;
@@ -16384,39 +16361,77 @@ new MutationObserver(function(ms){ms.forEach(function(m){
   window.txSelApply=apply;
   function toggle(id){if(sel[id])delete sel[id];else sel[id]=1;apply()}
   function hold(){
-    if(!dr||dr.on||dr.held)return;dr.held=true;
+    if(!dr||dr.on||dr.held)return;
+    clearRing();dr.held=true;
     if(!sel[dr.id])sel[dr.id]=1;apply();dr.row.classList.remove("txpress");
-    try{if(navigator.vibrate)navigator.vibrate(14)}catch(e){}}
+    try{if(navigator.vibrate)navigator.vibrate(15)}catch(e){}
+    begin()}
   function begin(){
-    if(!dr||dr.on)return;dr.on=true;clearTimeout(dr.tm);
+    if(!dr||dr.on)return;
+    clearRing();dr.on=true;clearTimeout(dr.at);clearTimeout(dr.tm);
     var x=findFin(dr.id);if(!x){end(true);return}
     var all=selIds();dr.ids=(sel[dr.id]&&all.length>1)?all:[dr.id];
     document.body.classList.add("txdrag");dr.row.classList.remove("txpress");
     dr.ids.forEach(function(id){var r=document.querySelector('#finBody .txw[data-id="'+id+'"]');if(r)r.classList.add("txdragging")});
     try{window.getSelection().removeAllRanges()}catch(e){}
-    ghost=document.createElement("div");ghost.className="txghost";
-    ghost.innerHTML=dr.ids.length>1?"<span>"+dr.ids.length+" khoản</span><span></span>":"<span>"+esc(x.desc||"")+"</span><span>"+(x.t==="in"?"+":"")+money(x.amt)+"</span>";
-    document.body.appendChild(ghost);move(dr.x,dr.y);
-    dr.sc=scroller(document.getElementById("finBody"));loop()}
+    var rw=dr.row.getBoundingClientRect();
+    ghost=document.createElement("div");ghost.className="nghost txghost-c3";
+    ghost.style.fontFamily=getComputedStyle(document.body).fontFamily;
+    var gw=Math.max(240,Math.min(rw.width||320,320,innerWidth-32));
+    ghost.style.width=gw+"px";
+    var grip='<span class="ng-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="15" cy="18" r="2"/></svg></span>';
+    var icH='<span class="ng-ic" style="color:'+catColor(x)+'">'+catIco(x)+'</span>';
+    var txH=dr.ids.length>1?'<span class="ng-tx">'+dr.ids.length+' khoản</span>':'<span class="ng-tx">'+esc(mbTitle(x)||x.desc||"")+'</span><span class="ng-amt '+(x.t==="in"?"good":"bad")+'">'+(x.t==="in"?"+":"")+money(x.amt)+'</span>';
+    ghost.innerHTML=grip+icH+txH+'<span class="ng-to" hidden></span>';
+    document.documentElement.appendChild(ghost);
+    var gr=ghost.getBoundingClientRect();
+    dr.gx=dr.x-gr.width/2;dr.gy=dr.y-gr.height/2;dr.vx=0;dr.vy=0;
+    ghost.style.transform="translate3d("+dr.gx.toFixed(1)+"px,"+dr.gy.toFixed(1)+"px,0) scale(0.95)";
+    dr.sc=scroller(document.getElementById("finBody"));
+    updTarget(dr.x,dr.y);
+    loop()}
+  function updTarget(cx,cy){
+    if(!dr)return;
+    clr();var t=hit(cx,cy);dr.p=planAll(dr.ids,t);
+    var m=dr.p?targetMeta(t,dr.p):null;
+    if(m&&t){t.el.style.setProperty("--tc",m.tc);t.el.classList.add("txdrop")}
+    if(ghost){
+      var bd=ghost.querySelector(".ng-to");
+      if(bd){
+        if(m&&m.lb){bd.textContent="→ "+m.lb;bd.style.setProperty("--tc",m.tc);bd.hidden=false}
+        else bd.hidden=true}
+      if(m)ghost.style.setProperty("--tc",m.tc);
+      ghost.classList.toggle("on-tgt",!!m)}}
   function move(cx,cy){
     dr.x=cx;dr.y=cy;lastY=cy;
-    if(ghost)ghost.style.transform="translate3d("+(cx+14)+"px,"+(cy+10)+"px,0)";
-    clr();var t=hit(cx,cy);dr.p=planAll(dr.ids,t);if(dr.p&&t)t.el.classList.add("txdrop")}
+    updTarget(cx,cy)}
   function loop(){
-    if(!dr||!dr.on)return;
-    var sc=dr.sc,doc=sc===document.scrollingElement||sc===document.documentElement,
-        r=doc?{top:0,bottom:innerHeight}:sc.getBoundingClientRect(),z=70,v=0;
-    if(lastY<r.top+z)v=-Math.ceil((r.top+z-lastY)/5);else if(lastY>r.bottom-z)v=Math.ceil((lastY-(r.bottom-z))/5);
-    if(v){v=Math.max(-22,Math.min(22,v));if(doc)window.scrollBy(0,v);else sc.scrollTop+=v;move(dr.x,dr.y)}
+    if(!dr||!dr.on||!ghost)return;
+    var gr=ghost.getBoundingClientRect();
+    var tx=dr.x-gr.width/2,ty=dr.y-gr.height/2;
+    var k=LAG*0.9,d=0.72;
+    dr.vx=(dr.vx+(tx-dr.gx)*k)*d;
+    dr.vy=(dr.vy+(ty-dr.gy)*k)*d;
+    dr.gx+=dr.vx;dr.gy+=dr.vy;
+    var rot=Math.max(-5,Math.min(5,dr.vx*0.45));
+    ghost.style.transform="translate3d("+dr.gx.toFixed(1)+"px,"+dr.gy.toFixed(1)+"px,0) scale(1.02) rotate("+rot.toFixed(2)+"deg)";
+    if(dr.moved){
+      var sc=dr.sc,doc=sc===document.scrollingElement||sc===document.documentElement,
+          r=doc?{top:0,bottom:innerHeight}:sc.getBoundingClientRect(),z=70,v=0;
+      if(lastY<r.top+z)v=-Math.ceil((r.top+z-lastY)/5);else if(lastY>r.bottom-z)v=Math.ceil((lastY-(r.bottom-z))/5);
+      if(v){v=Math.max(-22,Math.min(22,v));if(doc)window.scrollBy(0,v);else sc.scrollTop+=v;updTarget(dr.x,dr.y)}}
     raf=requestAnimationFrame(loop)}
   function end(cancel){
-    if(!dr)return;var d=dr;dr=null;clearTimeout(d.tm);cancelAnimationFrame(raf);clr();
+    if(!dr)return;var d=dr;dr=null;clearTimeout(d.at);clearTimeout(d.tm);cancelAnimationFrame(raf);clearRing();clr();
     d.row.classList.remove("txpress");document.body.classList.remove("txdrag");
     Array.prototype.forEach.call(document.querySelectorAll("#finBody .txdragging"),function(r){r.classList.remove("txdragging")});
-    if(ghost){ghost.remove();ghost=null}
-    if(!d.on){if(d.held)sup=Date.now()+450;return}
+    var g=ghost;ghost=null;
+    if(!d.on){if(g)g.remove();if(d.held)sup=Date.now()+450;return}
     sup=Date.now()+450;
-    if(cancel||!d.p)return;
+    if(cancel||!d.p||!d.moved){
+      if(g){g.style.transition="transform 180ms cubic-bezier(.23,1,.32,1), opacity 160ms ease";g.style.opacity="0";setTimeout(function(){g.remove()},190)}
+      return}
+    if(g){g.style.transition="transform 160ms cubic-bezier(.23,1,.32,1), opacity 140ms ease";g.style.transform+=" scale(0.88)";g.style.opacity="0";setTimeout(function(){g.remove()},170)}
     var ch=d.ids.map(findFin).filter(function(x){return x&&d.p[x.id]});if(!ch.length)return;
     var sn=snapOf(ch),pd={},pc={},now=Date.now();
     ch.forEach(function(x){var p=d.p[x.id];
@@ -16431,21 +16446,46 @@ new MutationObserver(function(ms){ms.forEach(function(m){
     var r=row(e.target);if(!r||e.target.closest("button,a,input,textarea,select,img,.swact"))return;
     if(!e.target.closest(".swcard")||r.classList.contains("swiped"))return;
     var id=r.dataset.id;if(editing==id)return;
-    dr={id:id,row:r,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,pid:e.pointerType,on:false,held:false,p:null,ids:[id]};
-    if(e.pointerType!=="mouse")r.classList.add("txpress");
-    dr.tm=setTimeout(hold,sel[id]?220:450)},true);
-  document.addEventListener("pointermove",function(e){
-    if(!dr)return;var mv=Math.abs(e.clientX-dr.sx)+Math.abs(e.clientY-dr.sy);
+    dr={id:id,row:r,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,gx:0,gy:0,vx:0,vy:0,pid:e.pointerType,pointerId:e.pointerId,on:false,held:false,moved:false,p:null,ids:[id],at:null,tm:null};
+    var wait=sel[id]?220:HOLD_MS;
+    if(e.pointerType!=="mouse"){
+      dr.at=setTimeout(function(){
+        if(!dr||dr.on||dr.held)return;
+        dr.row.classList.add("txpress");
+        var grp=dr.row.closest(".tgg"),ico=grp&&grp.querySelector(":scope > .tgh > svg");
+        if(!ico||!ico.getBoundingClientRect().width){var sec=dr.row.closest(".tgc");if(sec&&sec.previousElementSibling&&sec.previousElementSibling.classList.contains("tagsec"))ico=sec.previousElementSibling.querySelector("svg")}
+        if(ico){
+          var ir=ico.getBoundingClientRect();
+          if(ir.width>0&&ir.height>0){
+            clearRing();
+            ring=document.createElementNS("http://www.w3.org/2000/svg","svg");
+            ring.setAttribute("class","ne-ic-ring ne-ic-ring-fx");
+            ring.setAttribute("viewBox","0 0 50 50");
+            ring.style.left=(ir.left-3)+"px";ring.style.top=(ir.top-3)+"px";
+            ring.style.width=(ir.width+6)+"px";ring.style.height=(ir.height+6)+"px";
+            ring.innerHTML='<circle cx="25" cy="25" r="23"/>';
+            document.documentElement.appendChild(ring);
+          }
+        }
+      },ANIM_MS);
+    }
+    dr.tm=setTimeout(hold,wait)},true);
+  function onTxMove(cx,cy,ev){
+    if(!dr)return;var mv=Math.hypot(cx-dr.sx,cy-dr.sy);
     if(!dr.on){
-      if(dr.pid==="mouse"){if(mv>6){clearTimeout(dr.tm);begin()}}
-      else if(dr.held){if(mv>10)begin()}
-      else if(mv>10){clearTimeout(dr.tm);dr.row.classList.remove("txpress");dr=null;return}
+      if(dr.pid==="mouse"){if(mv>6){dr.moved=true;clearTimeout(dr.at);clearTimeout(dr.tm);begin()}}
+      else if(dr.held){if(mv>8){dr.moved=true;begin()}}
+      else if(mv>10){clearTimeout(dr.at);clearTimeout(dr.tm);clearRing();dr.row.classList.remove("txpress");dr=null;return}
       if(!dr||!dr.on)return}
-    e.preventDefault();move(e.clientX,e.clientY)},{passive:false});
-  document.addEventListener("pointerup",function(){end(false)});
-  document.addEventListener("pointercancel",function(){if(dr&&dr.on&&dr.pid!=="mouse")return;end(true)});
+    if(!dr.moved&&mv>8)dr.moved=true;
+    if(ev&&ev.cancelable)ev.preventDefault();
+    move(cx,cy)}
+  document.addEventListener("pointermove",function(e){if(dr&&e.pointerId===dr.pointerId)onTxMove(e.clientX,e.clientY,e)},{passive:false});
+  document.addEventListener("pointerup",function(e){if(dr&&e.pointerId===dr.pointerId)end(false)});
+  document.addEventListener("pointercancel",function(e){if(dr&&e.pointerId===dr.pointerId&&!dr.on&&!dr.held)end(true)});
   document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(dr)end(true);else if(selIds().length){sel={};apply()}});
-  document.addEventListener("touchmove",function(e){if(dr&&(dr.on||dr.held)&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener("touchmove",function(e){if(dr&&(dr.on||dr.held)&&e.touches.length){onTxMove(e.touches[0].clientX,e.touches[0].clientY,e)}},{passive:false});
+  document.addEventListener("touchend",function(){if(dr&&(dr.on||dr.held))end(false)},{passive:true});
   document.addEventListener("contextmenu",function(e){if(dr&&dr.pid!=="mouse"&&row(e.target))e.preventDefault()});
   document.addEventListener("dragstart",function(e){if(dr&&row(e.target))e.preventDefault()},true);
   /* chạm / bấm: đang ở chế độ chọn (hoặc giữ Ctrl/Shift) thì chọn - bỏ chọn dòng thay vì mở Sửa/Xóa */
@@ -20970,7 +21010,8 @@ window.addEventListener("click",function(e){
   html:root:root:root[data-skin] body main #notesView #list .note.swcard.nholding > .nic-g,
   #list .note.swcard.nholding .nic-i,
   html:root:root:root[data-skin] body main #notesView #list .note.swcard.nholding > .ck { position: relative !important; overflow: visible !important }
-  .ne-ic-ring, html:root:root:root body #list .note.swcard > .nic-g svg.ne-ic-ring, html:root:root:root body #list > .ngg > .ngg-ic > .nic-g svg.ne-ic-ring { position: absolute; inset: -3px; width: calc(100% + 6px) !important; height: calc(100% + 6px) !important; pointer-events: none; transform: rotate(-90deg) }
+  .ne-ic-ring { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); pointer-events: none; transform: rotate(-90deg) }
+  html:root:root:root body #list .note.swcard > .nic-g svg.ne-ic-ring, html:root:root:root body #list > .ngg > .ngg-ic > .nic-g svg.ne-ic-ring { width: calc(100% + 6px) !important; height: calc(100% + 6px) !important }
   .ne-ic-ring circle { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 151; stroke-dashoffset: 151; animation: neRingFill 300ms linear forwards }
   @keyframes neRingFill { to { stroke-dashoffset: 0 } }
   #list .note.swcard.ndragging { opacity: .24 !important; transform: scale(.97) !important; border-style: dashed !important }
@@ -21004,6 +21045,18 @@ window.addEventListener("click",function(e){
     box-shadow: inset 0 0 0 1.5px var(--tc, var(--accent)) !important;
     border-radius: 10px; padding-left: 12px !important; padding-right: 12px !important;
     transition: background 160ms ease, padding 180ms cubic-bezier(.23,1,.32,1) !important;
+  }
+  .ne-ic-ring-fx { position: fixed !important; inset: auto !important; z-index: 9998; pointer-events: none; transform: rotate(-90deg) }
+  .nghost .ng-amt { flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 2px }
+  .nghost .ng-amt.good { color: var(--good, #15803d) }
+  .nghost .ng-amt.bad { color: var(--ink) }
+  .txw.txdragging { opacity: .24 !important; transform: scale(.97) !important }
+  #finBody .txdrop {
+    background: color-mix(in srgb, var(--tc, var(--accent)) 14%, transparent) !important;
+    outline: 0 !important;
+    box-shadow: inset 0 0 0 1.5px var(--tc, var(--accent)) !important;
+    border-radius: 12px !important;
+    transition: background 160ms ease, box-shadow 160ms ease !important;
   }
   @media (prefers-reduced-motion: reduce) {
     #list .note.swcard.nholding { transform: none !important }
