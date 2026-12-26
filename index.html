@@ -10522,6 +10522,29 @@ html body main #notesView #list .swrap>.note.swcard>.nmain{flex:1 1 0;min-width:
 .txt .nic svg{width:20px;height:20px;display:block}
 #icSheet .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-height:min(82vh,580px);display:flex;flex-direction:column}
 #icSheet .icq{width:100%;margin:8px 0 0}
+/* Bảng Tìm quán: neo ở trên, cao cố định để danh sách không nhảy khi gõ */
+#qpSheet{z-index:70;align-items:flex-start}
+#qpSheet .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px!important;height:min(calc(var(--vvh,100dvh) - 32px),560px);box-sizing:border-box;display:flex;flex-direction:column}
+#qpSheet .box>*{flex:none}
+#qpSheet #qpQ{width:100%;box-sizing:border-box;margin:8px 0 0;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#qpSheet #qpL{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:8px -8px 0}
+#qpSheet .qpr{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;box-shadow:none;cursor:pointer}
+#qpSheet .qpr:active,#qpSheet .qpr:focus-visible{background:var(--bg)}
+#qpSheet .qpr svg{width:20px;height:20px;flex:none;color:#e8566f}
+#qpSheet .qpr span{flex:1;min-width:0}
+#qpSheet .qpr b,#qpSheet .qpr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qpSheet .qpr b{font-size:16px;font-weight:600}
+#qpSheet .qpr small{font-size:13px;color:var(--muted);margin-top:2px}
+#qpSheet .qpr i{flex:none;font-style:normal;font-size:13px;color:var(--muted)}
+#qpSheet .qpm{padding:14px 8px;color:var(--muted);font-size:14px;line-height:1.5}
+#qpSheet .qpf{display:flex;gap:8px;margin-bottom:14px;padding-top:10px;border-top:1px solid var(--line)}
+#qpSheet .qpf>a.qpga{flex:1.7}
+#qpSheet .qpf>*{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0 10px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.edit .lkq,.brrow .lkq{flex:none;width:36px;height:36px;padding:0;border:0;background:none;box-shadow:none;color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.lkq svg{width:20px;height:20px;display:block}
+.edit .lkw>.lkq{position:absolute;right:3px;top:50%;transform:translateY(-50%)}
+.edit .lkw:has(>.lkq) .ed{padding-right:44px!important}
+@media (max-width:700px){html:root:root[data-skin] body .edit .lkw>.lkq{position:static!important;transform:none!important;height:44px!important;margin-right:-8px!important}html:root:root[data-skin] body .edit .lkw:has(>.lkq) .ed{padding-right:0!important}}
 #icSheet .icauto{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:9px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer;font:inherit;text-align:left}
 #icSheet .icauto[aria-pressed=true],#icSheet .icgrid button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 #icSheet .icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;overflow:auto;margin-top:10px;padding:2px}
@@ -11031,6 +11054,14 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
       <button type="button" class="icauto" id="icAuto" data-icset="" aria-label="Icon tự động"></button>
       <input id="icQ" class="fin-in icq" type="text" aria-label="Tìm icon" placeholder="Tìm icon: xe, cafe, áo, phim…" autocomplete="off" enterkeyhint="search">
       <div class="icgrid" id="icGrid"></div>
+    </div>
+  </div>
+  <div id="qpSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="qpT">
+    <div class="box">
+      <div class="shead"><b id="qpT">Tìm quán</b><button type="button" class="x" data-qpx="1" aria-label="Đóng"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <input id="qpQ" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Tên quán hoặc link Google Maps" placeholder="Tên quán, thêm tên đường nếu nhớ">
+      <div id="qpL" aria-live="polite"></div>
+      <div class="qpf"><a id="qpG" class="qpga" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Tìm trên Google Maps</a><button type="button" data-qppaste="1">Dán link</button></div>
     </div>
   </div>
   <div id="dlgSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
@@ -11627,6 +11658,11 @@ function attach(id,txt,auto){
   var replaced=!!n.link&&n.link!==u;
   n.link=u;delete n.addr;geoClear(n);if(typeof geoTried2!=="undefined")delete geoTried2[n.id+":c"];n.upd=Date.now();if(pending==id)setPending(null);save();render();sync();
   toast(replaced?"Đã thay bằng link bản đồ mới":"Đã gắn link bản đồ");
+  if(n.nmA&&n.text.split("\n")[0].trim()===n.nmA)qpResolve(u).then(function(p){
+    if(!p||!p.name||n.del||editing==n.id||n.text.split("\n")[0].trim()!==n.nmA)return;
+    var old=n.text,oa=n.nmA;n.text=qpRename(old,p.name);n.nmA=n.text.split("\n")[0].trim();n.upd=Date.now();save();render();sync();
+    qpUndo("Đã đổi tên thành "+p.name,function(){n.text=old;n.nmA=oa;n.upd=Date.now();save();render();sync()});
+  });
   return true;
 }
 function pasteInto(id,manual){
@@ -11928,14 +11964,15 @@ function renderInTags(){
   }
   if(tagHas(inCat,"d"))h+='<label class="meta indue duechip" title="Hạn chót (không bắt buộc)"><span class="duetxt">⏰ '+esc(dueShort(inDue))+'</span><input type="datetime-local" class="date" id="inDue" data-indue="1" value="'+esc(inDue||"")+'" aria-label="Hạn chót (không bắt buộc)"></label>';
   if(FLM.matches?(inLink||inWait||inBusy):tagHas(inCat,"l")){h+='<div class="meta">';
-    if(inBusy)h+='<span class="chip">📍 Đang lấy địa chỉ…</span>';
+    if(inBusy)h+='<span class="chip">📍 Đang lấy địa chỉ…</span><button type="button" class="chip" data-qp="in">Tìm quán</button>';
     else if(inLink){
       var ilb=compactAddr(inAddr)||"Mở bản đồ";
       h+='<a class="chip" href="'+esc(inLink)+'" target="_blank" rel="noopener noreferrer" data-inopenmap="1" title="Bấm để mở Google Maps; copy link mới quay lại sẽ tự thay">📍 '+esc(ilb)+'</a>';
       if(inWait)h+='<button type="button" class="chip" data-inpaste="1" title="Thay bằng link Google Maps vừa sao chép">📋 Thay link</button>';
+      h+='<button type="button" class="chip" data-qp="in" title="Tìm đúng quán, tự đổi tên và địa chỉ">Đổi quán</button>';
       h+='<button type="button" class="chip" data-inclrloc="1" aria-label="Xóa vị trí" title="Xóa vị trí">✕</button>';
     }else{
-      h+='<button type="button" class="chip" data-ingps="1" aria-pressed="false" title="Tự lấy địa chỉ quán hoặc vị trí hiện tại">📍 Lấy địa chỉ</button>';
+      h+='<button type="button" class="chip" data-ingps="1" aria-pressed="false" title="Tự lấy địa chỉ quán hoặc vị trí hiện tại">📍 Lấy địa chỉ</button><button type="button" class="chip" data-qp="in">Tìm quán</button>';
       if(inWait)h+='<button type="button" class="chip" data-inpaste="1" title="Dán link Google Maps vừa sao chép">📋 Dán link</button>';
     }
     h+='</div>'}
@@ -11961,7 +11998,7 @@ function addNote(forceRaw,forceNote){
     }
   }
   var flTel="";if(forceRaw===undefined&&FLM.matches&&flIn.t.trim()){flTel=telDigits(flIn.t);if(!telOk(flTel)){inMsg("Số hotline chưa đúng. Ví dụ: 0901 234 567 hoặc 1900 1234.");return}}
-  var nn0={id:Date.now(),text:clean(raw),cat:(forceRaw===undefined&&inCat&&CATS[inCat])?inCat:classify(raw),area:area(raw),due:(forceRaw===undefined&&tagHas(inCat,"d"))?inDue:"",ts:Date.now(),upd:Date.now()};if(nt)nn0.note=nt;if(forceRaw===undefined&&(FLM.matches||tagHas(inCat,"l"))&&inLink){nn0.link=inLink;if(inAddr)nn0.addr=inAddr}if(forceRaw===undefined&&FLM.matches){if(flIn.so&&flIn.s)nn0.score=flIn.s;if(flTel){nn0.tel=flTel;nn0.telSrc="u"}flReset()}var im1=forceRaw===undefined?takeImgs():(carryImg||[]);carryImg=null;if(im1.length)nn0.img=im1;notes.unshift(nn0);
+  var nn0={id:Date.now(),text:clean(raw),cat:(forceRaw===undefined&&inCat&&CATS[inCat])?inCat:classify(raw),area:area(raw),due:(forceRaw===undefined&&tagHas(inCat,"d"))?inDue:"",ts:Date.now(),upd:Date.now()};if(nt)nn0.note=nt;if(forceRaw===undefined&&(FLM.matches||tagHas(inCat,"l"))&&inLink){nn0.link=inLink;if(inAddr)nn0.addr=inAddr;if(inAutoNm&&clean(raw).split("\n")[0].trim()===inAutoNm)nn0.nmA=inAutoNm;qpGeoSet(nn0)}if(forceRaw===undefined)inAutoNm="";if(forceRaw===undefined&&FLM.matches){if(flIn.so&&flIn.s)nn0.score=flIn.s;if(flTel){nn0.tel=flTel;nn0.telSrc="u"}flReset()}var im1=forceRaw===undefined?takeImgs():(carryImg||[]);carryImg=null;if(im1.length)nn0.img=im1;notes.unshift(nn0);
   if(forceRaw===undefined){el.value="";ne.value="";growIn();inMsg((inCat&&CATS[inCat]&&(tagHas(inCat,"h")||tagHas(inCat,"p")))?"Đã lưu vào tag "+esc(CATS[inCat].n)+" (không hiện ở Tất cả)":(MQM.matches?"Đã lưu ghi chú":""));inCat="";inDue="";inOpen=false;inLoc=null;inLink="";inAddr="";inPrevLink="";inWait=false;inBusy=false;renderInTags()}
   save();render();sync();refocus(el);
 }
@@ -12117,7 +12154,7 @@ function stripAddr(x){
   return w.join(" ")+rest;
 }
 /* ===== Chi nhánh (x.br) + lưu vị trí hiện tại (GPS) ===== */
-var brOpen=null,brMsg="",editBr=[],inLoc=null,inLink="",inAddr="",inPrevLink="",inWait=false,inBusy=false;
+var brOpen=null,brMsg="",editBr=[],inLoc=null,inLink="",inAddr="",inPrevLink="",inWait=false,inBusy=false,inAutoNm="",inReq=0;
 function gpsUrl(ll){return"https://www.google.com/maps?q="+ll[0]+","+ll[1]}
 function getGps(cb){
   if(!navigator.geolocation){cb(null,"Thiết bị không hỗ trợ định vị");return}
@@ -12149,7 +12186,7 @@ function brEditor(){
   editBr.forEach(function(b,i){
     var cl=brCoords(b),val=b.addr||(cl?"":(b.link||""));
     h+='<div class="brrow"><input class="ed brl" data-brl="'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="40" aria-label="Tên chi nhánh" placeholder="Tên chi nhánh" value="'+esc(b.l||"")+'">'+
-       '<input class="ed" data-brk="'+i+'" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Link hoặc địa chỉ chi nhánh" placeholder="'+(cl?"📍 Đã lưu vị trí (tự điền địa chỉ)":"Link hoặc địa chỉ")+'" value="'+esc(val)+'">'+
+       '<input class="ed" data-brk="'+i+'" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Link hoặc địa chỉ chi nhánh" placeholder="'+(cl?"📍 Đã lưu vị trí (tự điền địa chỉ)":"Link hoặc địa chỉ")+'" value="'+esc(val)+'">'+qpBtn("br:"+i)+
        '<button type="button" class="brx" data-brdel="'+i+'" aria-label="Xóa chi nhánh"><svg class="ne-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'});
   var has=!!((editLink||"").trim()||(editAddr||"").trim());
   if(brMsg)h+='<div class="hint nh" style="margin-top:6px">'+esc(brMsg)+'</div>';
@@ -12159,8 +12196,8 @@ function brGps(){
   getGps(function(ll,acc){
     if(!ll){brMsg=acc;render();return}
     var url=gpsUrl(ll),m=" (sai số khoảng "+Math.round(acc)+" m)";
-    if(!(editLink||"").trim()&&!(editAddr||"").trim()){editLink=url;brMsg="Đã lấy vị trí hiện tại"+m+". Bấm Lưu để chốt."}
-    else{editBr.push({id:Date.now(),l:"",link:url,addr:""});brMsg="Đã thêm chi nhánh tại đây"+m+". Đặt tên rồi bấm Lưu."}
+    if(!(editLink||"").trim()&&!(editAddr||"").trim()){editLink=url;brMsg="Đã lấy vị trí hiện tại"+m+". Sai quán thì bấm kính lúp để tìm."}
+    else{editBr.push({id:Date.now(),l:"",link:url,addr:""});brMsg="Đã thêm chi nhánh tại đây"+m+". Sai quán thì bấm kính lúp ở dòng đó để tìm."}
     render();
   });
 }
@@ -12982,8 +13019,9 @@ function autoLocatePlace(q,strict){
 }
 function fillInName(nm){
   nm=String(nm||"").trim();if(!nm)return;
-  var el=document.getElementById("in");if(!el||el.value.trim())return;
-  el.value=nm;growIn();
+  /* chỉ điền khi ô trống, hoặc ô đang là tên máy tự điền lần trước (người dùng chưa sửa) */
+  var el=document.getElementById("in");if(!el||(el.value.trim()&&el.value.trim()!==inAutoNm))return;
+  el.value=inAutoNm=nm;growIn();
 }
 function placeNameFromLink(link){
   try{
@@ -13016,13 +13054,14 @@ function pickNearbyPlace(ll,j){
 }
 function inAutoLoc(){
   var raw=(document.getElementById("in").value||"").split("\n")[0].replace(/#\S+/g,"").replace(/https?:\/\/\S+/g,"").trim();
-  inBusy=true;inWait=false;renderInTags();
+  var rq=++inReq;inBusy=true;inWait=false;renderInTags();
   if(!raw){
     getGps(function(ll,acc){
-      if(!ll){inBusy=false;renderInTags();inMsg(acc);return}
+      if(rq!==inReq)return;
+      if(!ll){inBusy=false;renderInTags();inMsg(esc(acc)+' <button class="lnk" data-qp="in" style="padding:0 0 0 6px">Tìm quán</button>');return}
       var gl=gpsUrl(ll);
       inLink=gl;inAddr="";inBusy=false;renderInTags();
-      inMsg("Đã lấy vị trí hiện tại. Bấm vào địa chỉ nếu muốn đổi trên Maps.");
+      inMsg("Đã lấy vị trí hiện tại. Không phải quán này thì bấm Đổi quán.");
       fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=vi&zoom=18&lat="+ll[0]+"&lon="+ll[1])
         .then(function(r){return r.json()}).then(function(j){
           if(inLink!==gl)return;
@@ -13033,12 +13072,13 @@ function inAutoLoc(){
     return;
   }
   autoLocatePlace(raw).then(function(r){
+    if(rq!==inReq)return;
     inBusy=false;
     if(r&&r.addr){
       inAddr=r.addr;
       inLink=(r.lat&&r.lon)?("https://www.google.com/maps?q="+r.lat.toFixed(6)+","+r.lon.toFixed(6)):("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(raw+", "+r.addr));
       inWait=false;renderInTags();
-      inMsg("Đã tự lấy địa chỉ. Nếu sai, bấm vào địa chỉ để mở Maps và copy link mới.");
+      inMsg("Đã tự lấy địa chỉ. Nếu sai thì bấm Đổi quán.");
     }else{
       inAddr="";
       inLink="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(raw+(prov({text:raw})?"":" Hà Nội"));
@@ -13053,7 +13093,7 @@ function inPaste(manual){
     var m=(txt||"").match(MAPRE);if(!m)return false;
     if(!manual&&inPrevLink&&m[0]===inPrevLink)return false;
     inLink=m[0];inAddr=mapLinkAddress(m[0])||"";inPrevLink="";inWait=false;renderInTags();
-    fillInName(placeNameFromLink(m[0]));
+    qpFromLink("in",m[0]);
     toast("Đã thay bằng link Google Maps mới");
     var ie=document.getElementById("in");try{ie.focus()}catch(x){}return true
   }
@@ -14337,7 +14377,7 @@ function editForm(x){
   if(!x.fin)h+='<div class="nlw"><textarea class="ed" data-ef="1" rows="3" aria-label="Sửa ghi chú">'+esc(editVal)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>';
   if(tx&&!x.mbCard)h+=mbEditHint(x);
   var noteH='<div class="nlw s" style="margin-top:8px"><textarea class="ed" data-enote="1" rows="'+(mbTransfer(x)?Math.min(5,editNote.split("\n").length):1)+'" maxlength="'+(mbTransfer(x)?600:200)+'" autocomplete="off" enterkeyhint="done" aria-label="Ghi chú thêm" placeholder="'+(tx?"Thêm ghi chú":"Ghi chú thêm (không bắt buộc)")+'" >'+esc(editNote)+'</textarea><button type="button" class="nlb" aria-label="Xuống dòng" title="Xuống dòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a2 2 0 0 1-2 2H5"/><path d="M9 10l-4 4 4 4"/></svg></button></div>',camH=camBtn("edit"),thumbH='<div class="thumbs" id="ph-ed">'+pendStrip(editImgs,"edit")+'</div>';
-  if(food){var lkOpen=editLkFor===x.id||!!(editLink||"").trim()||editBr.length>0,pinBtn='<button type="button" class="chip lkpin" data-lkopen="1" aria-label="Thêm link vị trí" title="Thêm link vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>';tools=(lkOpen?'<button type="button" class="chip" data-bradd="1">＋ Chi nhánh</button>':pinBtn)+camH;h+=noteH+(lkOpen?'<div class="lkw"><button type="button" class="lkgps" data-brgps="1" aria-label="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'" title="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M12 13v9"/></svg></button><input class="ed" data-elink="1" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Link vị trí hoặc địa chỉ" placeholder="Link Google Maps hoặc địa chỉ" value="'+esc(editLink)+'"></div>':'')+(lkOpen?'<div class="lkw"><span class="lkgps" aria-hidden="true" style="pointer-events:none;color:var(--muted)">'+IC_TEL+'</span><input class="ed" data-etel="1" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" aria-label="Hotline" placeholder="Hotline (tự lấy theo bản đồ, có thể sửa)" value="'+esc(editTel)+'"></div>':'')+'</div>'+brEditor()+thumbH}
+  if(food){var lkOpen=editLkFor===x.id||!!(editLink||"").trim()||editBr.length>0,pinBtn='<button type="button" class="chip lkpin" data-lkopen="1" aria-label="Thêm link vị trí" title="Thêm link vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>';tools=(lkOpen?'<button type="button" class="chip" data-bradd="1">＋ Chi nhánh</button>':pinBtn)+camH;h+=noteH+(lkOpen?'<div class="lkw"><button type="button" class="lkgps" data-brgps="1" aria-label="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'" title="'+(hasLoc?"Thêm chi nhánh ở vị trí hiện tại":"Lấy vị trí hiện tại")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="currentColor"/><path d="M12 13v9"/></svg></button><input class="ed" data-elink="1" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Link vị trí hoặc địa chỉ" placeholder="Link Google Maps hoặc địa chỉ" value="'+esc(editLink)+'">'+qpBtn("edit")+'</div>':'')+(lkOpen?'<div class="lkw"><span class="lkgps" aria-hidden="true" style="pointer-events:none;color:var(--muted)">'+IC_TEL+'</span><input class="ed" data-etel="1" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="done" aria-label="Hotline" placeholder="Hotline (tự lấy theo bản đồ, có thể sửa)" value="'+esc(editTel)+'"></div>':'')+'</div>'+brEditor()+thumbH}
   else{tools=camH;h+=noteH+'</div>'+thumbH}
   if(debt)h+='<div class="meta" style="gap:6px">Lãi suất <input class="ed" data-erate="1" type="text" inputmode="text" autocomplete="off" placeholder="0" aria-label="Lãi suất" value="'+esc(editRate)+'" style="width:70px;text-align:right"> % <select class="ed" data-eper="1" aria-label="Kỳ tính lãi" style="width:auto"><option value="m"'+(editPer==="m"?" selected":"")+'>/ tháng</option><option value="y"'+(editPer==="y"?" selected":"")+'>/ năm</option></select></div><div class="meta" style="gap:6px">Hạn trả <input type="date" class="date" data-eddy="1" value="'+esc(editDueDay)+'" aria-label="Hạn trả nợ"></div>';
   if(debt)h+='<div class="meta"><button class="chip" data-edir="owe" aria-pressed="'+(editDir==="owe")+'">Mình nợ</button><button class="chip" data-edir="lent" aria-pressed="'+(editDir==="lent")+'">Họ nợ mình</button></div>';
@@ -14400,7 +14440,7 @@ function saveEdit0(id){
     x.score=editScore>0?editScore:0;if(!x.score)delete x.score;delete x.star;if(editIcc)x.icc=editIcc;else delete x.icc;var lk0=x.link||"";if(lkM){x.link=lkM[0];x.addr=lkM[0]===lk0?(editAddr||"").trim().slice(0,120):""}else{x.link=lkIn?lk0:"";x.addr=lkIn.slice(0,120)}delete geoTried2[x.id+":p"];
     x.br=editBr.map(function(b){var lk=(b.link||"").match(/https?:\/\/\S+/i);return{id:b.id||Date.now(),l:(b.l||"").trim().slice(0,40),link:lk?lk[0]:"",addr:(b.addr||"").trim().slice(0,120)}}).filter(function(b){return b.link||b.addr||b.l});
     if(!x.br.length)delete x.br;
-    x.text=clean(raw);geoClear(x);if(!(editTel||"").trim()){if(oldTel){delete x.tel;delete x.telSrc;geoTried2[x.id+":t2"]=1;try{localStorage.setItem("geotried2",JSON.stringify(geoTried2))}catch(e){}}}else if(tD0!==oldTel||oldTelSrc==="u"){x.tel=tD0;x.telSrc="u"}x.area=area(raw);delete geoTried2[x.id+":n"];delete geoTried2[x.id+":c"];if(editCat&&CATS[editCat]&&editCat!==x.cat)x.cat=editCat;else if(x.cat==="other")x.cat=classify(raw);x.due=tagHas(x.cat,"d")?(editDue||""):"";
+    x.text=clean(raw);geoClear(x);if(!(editTel||"").trim()){if(oldTel){delete x.tel;delete x.telSrc;geoTried2[x.id+":t2"]=1;try{localStorage.setItem("geotried2",JSON.stringify(geoTried2))}catch(e){}}}else if(tD0!==oldTel||oldTelSrc==="u"){x.tel=tD0;x.telSrc="u"}x.area=area(raw);if(x.nmA&&x.text.split("\n")[0].trim()!==x.nmA)delete x.nmA;qpGeoSet(x);delete geoTried2[x.id+":n"];delete geoTried2[x.id+":c"];if(editCat&&CATS[editCat]&&editCat!==x.cat)x.cat=editCat;else if(x.cat==="other")x.cat=classify(raw);x.due=tagHas(x.cat,"d")?(editDue||""):"";
   }else{
     if(x.source==="mb"){
       var amount=mbAmount.trim(),value=/^[+-]?\d+$/.test(amount)?Math.abs(Number(amount)):(parseTok(amount.replace(/^[+-]/,""))||{}).v;
@@ -14589,6 +14629,170 @@ function geoFill(){
     if(ch){n.upd=Date.now();save();sync()}
   }).catch(function(){}).then(function(){geoNow=null;if(!editing)renderNotes();setTimeout(function(){geoBusy=false;geoFill()},1200)});
 }
+/* ===================== TÌM QUÁN (#qpSheet) =====================
+   Dùng khi vị trí lấy nhầm: gõ tên quán hoặc dán link Google Maps, chọn một dòng là thay CẢ vị trí, địa chỉ và tên quán.
+   qpCtx: "in" = khung nhập, "edit" = vị trí chính trong form Sửa, "br:<i>" = chi nhánh thứ i (chỉ đổi tên chi nhánh, không đổi tên quán).
+   Kết quả = {name,label,link,g}. g = đường/khu vực đã biết, qpGeoSet() chép vào thẻ lúc lưu (cùng trường với geoFill nên không tra lại).
+   Đổi tên giữ nguyên giá tiền, #tag và các dòng dưới; có nút Hoàn tác. */
+var qpCtx="",qpSeq=0,qpT=null,qpRows=[],qpWait=false,qpSeen="",qpGeo={};
+var IC_SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>';
+function qpBtn(ctx){return'<button type="button" class="lkq" data-qp="'+ctx+'" aria-label="Tìm quán" title="Tìm quán">'+IC_SRCH+'</button>'}
+function qpUndo(msg,fn){lastUndo=fn;toast(msg,true)}
+/* Bản đồ thiếu tên thành phố: trong 15 km quanh trung tâm thì biết chắc là HN hay HCM */
+function qpCity(c){return distKm(c,[21.028,105.852])<15?"HN":distKm(c,[10.777,106.7])<15?"HCM":""}
+function qpLabel(g){return compactAddr([g.st,g.d,g.pv].filter(Boolean).join(", "))}
+function qpPlace(name,c,g){
+  /* link tìm theo tên quanh toạ độ: mở ra đúng quán, và coords() đọc được toạ độ */
+  var link="https://www.google.com/maps/search/"+encodeURIComponent(name+(g.st?", "+g.st:""))+"/@"+c[0].toFixed(6)+","+c[1].toFixed(6)+",17z";
+  return{name:name,label:qpLabel(g),link:link,c:c,g:g};
+}
+function qpGeoSet(x){
+  var p=qpGeo[x.link],g=p&&p.g,c=coords(x);if(!p)return;
+  if(p.ad){x.addr=p.ad;return}
+  if(!g||!c||!g.d)return;
+  delete x.addr;x.area=g.d;x.areaGeo=1;x.geoC=c.join(",");
+  if(g.st){x.street=g.st;x.streetSrc="c"}
+  if(g.pv&&prov(x)!==g.pv)x.prov=g.pv;
+}
+function qpFirst(t){return String(t||"").split("\n")[0].replace(/https?:\/\/\S+/g,"").replace(/#\S+/g,"").split(/\s+/).filter(function(w){return w&&!strongAmt(w)}).join(" ").trim()}
+function qpSame(a,b){return nmWords(a).sort().join(" ")===nmWords(b).sort().join(" ")&&!!nmWords(a).length}
+function qpRename(t,name){
+  var ls=String(t||"").split("\n"),keep=ls[0].split(/\s+/).filter(function(w){return /^#\S/.test(w)||strongAmt(w)});
+  ls[0]=[name].concat(keep).join(" ");
+  /* link bản đồ cũ nằm trong chữ sẽ chỉ về chỗ cũ nên bỏ */
+  return ls.map(function(l){return l.replace(MAPRE,"").trim()}).filter(function(l,i){return i===0||l||!ls[i]}).join("\n");
+}
+/* Link Google Maps (kể cả link rút gọn) -> {name,label,link}; lỗi thì null */
+function qpResolve(u){
+  var go=SHORTRE.test(u)?fetch(RESOLVE_URL+"?u="+encodeURIComponent(u.replace(/^http:/,"https:")),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.url?unwrapMaps(j.url):""}):Promise.resolve(unwrapMaps(u));
+  return go.then(function(f){
+    if(!f||SHORTRE.test(f)||!MAPRE.test(f))return null;
+    var name=placeNameFromLink(f),c=coordsIn(f),ad=mapLinkAddress(f),p;
+    if(!name&&!c)return null;
+    if(!c)f=f.replace(/@-?\d+\.\d+,-?\d+\.\d+,[\d.]+z\/?/,"");
+    p={name:name,label:compactAddr(ad),link:f,c:c,g:null};
+    if(!c)return p;
+    return geoRev(c).then(function(j){var a=j&&j.address;if(a){p.g={st:streetOf(a),d:distOf(a),pv:provOf(a)||qpCity(c)};if(!p.label)p.label=qpLabel(p.g)}return p}).catch(function(){return p});
+  }).catch(function(){return null});
+}
+function qpSearch(q){
+  var pv=prov({text:q}),near=pv==="HCM"?[10.777,106.7]:userPos||[21.028,105.852];
+  /* bỏ tên thành phố đứng cuối: máy tìm hiểu nhầm thành một phần tên quán */
+  var qq=q.replace(/[,\s]+(HN|HCM|TPHCM|TP HCM)$/i,"").trim()||q,want=nmWords(qq);
+  function ai(strict){return autoLocatePlace(q,strict).then(function(r){
+    if(!r||!r.addr)return[];
+    var c=r.lat&&r.lon?[r.lat,r.lon]:null,nm=q.split(",")[0].trim(),p;
+    if(c){p=qpPlace(nm,c,{});p.ad=r.addr;p.label=compactAddr(r.addr);return[p]}
+    return[{name:nm,label:compactAddr(r.addr),ad:r.addr,link:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(nm+", "+r.addr),g:null}];
+  })}
+  return geoGet("https://photon.komoot.io/api/?limit=20&lat="+near[0]+"&lon="+near[1]+"&q="+encodeURIComponent(qq)).then(function(j){
+    var seen={},out=[],hit=false;
+    ((j&&j.features)||[]).forEach(function(f){
+      var p=f.properties||{},ll=f.geometry&&f.geometry.coordinates;
+      if(!p.name||!ll||(p.countrycode&&p.countrycode!=="VN")||!/^(amenity|shop|tourism|leisure|office|building|craft|historic)$/.test(p.osm_key||""))return;
+      var a=phAddr(f),o=qpPlace(p.name,[ll[1],ll[0]],{st:streetOf(a),d:distOf(a),pv:provOf(a)||qpCity([ll[1],ll[0]])}),k=norm(o.name+o.label);
+      if(seen[k])return;seen[k]=1;
+      var has=nmWords(p.name+" "+o.label);if(want.every(function(w){return has.indexOf(w)>-1}))hit=true;
+      out.push(o);
+    });
+    out=out.slice(0,12);
+    if(hit||!mbAIKey())return out;
+    return ai(true).then(function(r){return r.concat(out)});
+  },function(){return ai(false)});
+}
+function qpDraw(msg){
+  var L=document.getElementById("qpL");
+  L.innerHTML=qpRows.map(function(p,i){
+    var d=userPos&&p.c?fmtKm(distKm(userPos,p.c)):"";
+    return'<button type="button" class="qpr nolang" data-qpi="'+i+'">'+IC_PIN+'<span><b>'+esc(p.name||"Vị trí trong link")+'</b><small>'+esc(p.label||"")+'</small></span>'+(d?'<i>'+d+'</i>':'')+'</button>'}).join("")+(msg?'<div class="qpm">'+esc(msg)+'</div>':'');
+  L.scrollTop=0;
+}
+function qpRun(now){
+  var q=document.getElementById("qpQ").value.trim(),m=q.match(MAPRE),id=++qpSeq;clearTimeout(qpT);
+  document.getElementById("qpG").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(m||!q?"quán ăn":q+(prov({text:q})?"":" Hà Nội"));
+  if(!m&&q.length<2){qpRows=[];qpDraw("Gõ tên quán, hoặc dán link Google Maps. Chọn quán xong, tên và địa chỉ sẽ tự đổi theo.");return}
+  if(!qpRows.length)qpDraw("Đang tìm...");
+  qpT=setTimeout(function(){
+    (m?qpResolve(m[0]).then(function(p){return p?[p]:[]}):qpSearch(q)).catch(function(){return[]}).then(function(r){
+      if(id!==qpSeq)return;
+      qpRows=r;qpDraw(r.length?"":!navigator.onLine?"Đang mất mạng, chưa tìm được.":m?"Không đọc được quán từ link này. Thử sao chép lại link trong Google Maps.":"Chưa thấy quán này. Bấm Tìm trên Google Maps, chọn quán, bấm Chia sẻ rồi Sao chép link, quay lại đây là tự nhận.");
+    });
+  },now||m?0:450);
+}
+function qpOpen(ctx){
+  var t=ctx==="in"?document.getElementById("in").value:editVal,q=qpFirst(t),el=document.getElementById("qpQ");
+  if(ctx==="in"&&inAutoNm&&t.trim()===inAutoNm)q=""; /* tên máy tự điền theo chỗ đang đứng: chắc chắn sai nên để trống */
+  qpCtx=ctx;qpRows=[];qpWait=false;qpSeen="";el.value=q;
+  document.getElementById("qpSheet").hidden=false;try{applyKb()}catch(e){}
+  qpRun(true);
+  setTimeout(function(){try{el.focus();el.select()}catch(e){}},40);
+}
+function qpShut(){qpSeq++;clearTimeout(qpT);qpWait=false;qpCtx="";var s=document.getElementById("qpSheet"),a=document.activeElement;s.hidden=true;try{if(a&&s.contains(a))a.blur()}catch(e){}}
+/* Áp một quán vào đúng chỗ đang sửa */
+function qpApply(ctx,p){
+  qpGeo[p.link]=p;
+  var nm=(p.name||"").trim().slice(0,80),el=document.getElementById("in"),old;
+  if(ctx==="in"){
+    inReq++;inBusy=false;inLink=p.link;inAddr=p.ad||p.label||"";inPrevLink="";inWait=false;inMsg("");
+    old=el.value;var oa=inAutoNm;
+    if(nm&&!qpSame(qpFirst(old),nm)){el.value=qpRename(old,nm);inAutoNm=old.trim()&&old.trim()!==oa?"":el.value.trim();growIn();
+      if(old.trim()&&old.trim()!==oa)qpUndo("Đã đổi tên thành "+nm,function(){el.value=old;growIn()})}
+    renderInTags();return;
+  }
+  if(editing==null)return;
+  if(ctx==="edit"){
+    editLink=p.link;editAddr=p.ad||"";brMsg="Đã đổi vị trí"+(p.label?": "+p.label:"")+". Bấm Lưu để chốt.";old=editVal;
+    if(nm&&!qpSame(qpFirst(old),nm)){var id=editing;editVal=qpRename(old,nm);
+      qpUndo("Đã đổi tên thành "+nm,function(){if(editing===id){editVal=old;render()}})}
+  }else{
+    var b=editBr[+ctx.slice(3)];if(!b)return;
+    var l=qpSame(qpFirst(editVal),nm)&&p.g&&p.g.st?compactAddr(p.g.st):nm;
+    b.link=p.link;b.addr=(p.ad||p.label||"").slice(0,120);if(l)b.l=l.slice(0,40);
+    brMsg="Đã đổi chi nhánh. Bấm Lưu để chốt.";
+  }
+  render();
+}
+/* Dán link thẳng vào ô (không qua bảng): đọc tên quán trong link rồi áp như đã chọn */
+function qpFromLink(ctx,u){
+  var id=editing;
+  qpResolve(u).then(function(p){
+    if(!p)return;
+    if(ctx==="in"){if(inLink===u)qpApply("in",p);return}
+    if(editing==null||editing!==id)return;
+    if(ctx==="edit"?(editLink||"").trim()===u:(editBr[+ctx.slice(3)]||{}).link===u)qpApply(ctx,p);
+  });
+}
+function qpClip(manual){
+  function no(){if(manual){toast("Chưa có link Google Maps trong bộ nhớ tạm. Hãy dán vào ô tìm.");document.getElementById("qpQ").focus()}}
+  try{navigator.clipboard.readText().then(function(t){
+    var m=(t||"").match(MAPRE);if(!m){no();return}
+    if(!qpCtx||(!manual&&m[0]===qpSeen))return;
+    qpSeen=m[0];qpWait=false;document.getElementById("qpQ").value=m[0];qpRows=[];qpRun(true);
+  },no)}catch(e){no()}
+}
+function qpBack(){if(qpWait&&qpCtx&&!document.hidden)qpClip(false)}
+document.addEventListener("visibilitychange",qpBack);window.addEventListener("focus",qpBack);
+document.addEventListener("click",function(e){
+  var o=e.target.closest&&e.target.closest("[data-qp]");
+  if(o){e.preventDefault();e.stopPropagation();qpOpen(o.dataset.qp);return}
+  var s=document.getElementById("qpSheet");if(!s||s.hidden||!s.contains(e.target))return;
+  e.stopPropagation();
+  if(e.target===s||e.target.closest("[data-qpx]")){qpShut();return}
+  if(e.target.closest("#qpG")){qpWait=true;return}
+  if(e.target.closest("[data-qppaste]")){qpClip(true);return}
+  var b=e.target.closest("[data-qpi]");if(b){var p=qpRows[+b.dataset.qpi],c=qpCtx;qpShut();if(p)qpApply(c,p)}
+},true);
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="qpQ")qpRun()});
+document.addEventListener("keydown",function(e){
+  var s=document.getElementById("qpSheet");if(!s||s.hidden)return;
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();qpShut()}
+  else if(e.key==="Enter"&&e.target.id==="qpQ"){e.preventDefault();e.stopPropagation();qpRun(true)}
+},true);
+document.addEventListener("paste",function(e){
+  var d=e.target&&e.target.dataset;if(!d||!(d.elink||d.brk!==undefined))return;
+  var m=((e.clipboardData&&e.clipboardData.getData("text"))||"").match(MAPRE),ctx=d.elink?"edit":"br:"+d.brk;
+  if(m)setTimeout(function(){qpFromLink(ctx,m[0])},0);
+});
 setInterval(function(){if(!document.hidden&&!editing)geoFill()},6e4);
 window.addEventListener("online",function(){setTimeout(geoFill,1500)});
 /* Tự tra hotline: thử Overpass (nhiều máy chủ dự phòng + timeout gọn), nếu OSM không có và máy có khóa Gemini thì tra qua Gemini + Google Search. */
@@ -15684,7 +15888,7 @@ function setL(l){if(l===LANG)return;try{localStorage.setItem("ghichu_lang",l)}ca
 bV.addEventListener("click",function(){setL("vi")});bE.addEventListener("click",function(){setL("en")});
 if(LANG!=="en")return;
 document.documentElement.lang="en";
-var EX={"Than": "Coal", "Màu sắc": "Colors", "Mặc định": "Default", "Vở": "Notebook", "Chàm": "Indigo", "Phố đêm": "Night street", "Ghi chú": "Notes", "Chi tiêu": "Spending", "Dự án": "Projects", "Thu chi": "Income & expenses", "Nợ": "Debts", "Thu": "Income", "Chi": "Expense", "Xong": "Done", "Ghi chi": "Record", "Ngày": "Date", "Tuần": "Week", "Lưu": "Save", "Hủy": "Cancel", "Sửa": "Edit", "Xóa": "Delete", "Thêm": "Add", "Tạo": "Create", "Đóng": "Close", "Hẹn hò": "Dating", "Khác": "Other", "Đồng bộ": "Sync", "Ngắt": "Disconnect", "Dữ liệu": "Data", "Xuất CSV": "Export CSV", "Sao lưu": "Backup", "Khôi phục": "Restore", "+ Thêm": "+ Add", "Tạm dừng": "Pause", "Bật lại": "Resume"},PH=[["Chi tiêu lặp hàng tháng", "Monthly recurring expenses"], ["Chưa có khoản nào. Bấm + Thêm, ví dụ: tiền nhà 3tr, chọn ngày 5.", "None yet. Tap + Add, e.g. rent 3tr, pick day 5."], [" hàng tháng", " monthly"], [" · đang tạm dừng", " · paused"], ["Thêm khoản lặp hàng tháng", "Add monthly recurring item"], ["Sửa khoản lặp", "Edit recurring item"], ["Ví dụ: tiền nhà 3tr. Có dấu + là khoản thu, ví dụ: +15tr lương. Chọn ngày ở dưới.", "Example: rent 3tr. Use + for income, e.g. +15tr salary. Pick the day below."], ["Lặp vào ngày", "Repeat on day"], ["Chọn ngày trong tháng.", "Pick a day of the month."], ["Xóa khoản lặp?", "Delete recurring item?"], ["Các khoản đã ghi vào Chi tiêu vẫn giữ nguyên.", "Entries already recorded in Spending are kept."], ["Thêm ngày trong tháng, ví dụ: tiền nhà 3tr ngày 5.", "Add a day of the month, e.g. rent 3tr day 5."], ["Ngày phải từ 1 đến 31.", "Day must be between 1 and 31."], ["Chưa thấy số tiền. Ví dụ: tiền nhà 3tr.", "No amount found. Example: rent 3tr."], ["Đã thêm. Tự ghi vào Chi tiêu từ ngày ", "Added. Auto-recorded in Spending from day "], [" (tháng ngắn thì ghi ngày cuối tháng)", " (short months use the last day)"], ["Đã sửa. Áp dụng từ các tháng sau.", "Edited. Applies from next months."], ["Đã tạm dừng", "Paused"], ["Đã bật lại, tính từ tháng này trở đi", "Resumed, counting from this month"], ["Đã xóa khoản lặp", "Recurring item deleted"], ["Đã tự ghi ", "Auto-recorded "], ["khoản chi lặp hàng tháng", "monthly recurring items"], ["Đã cập nhật ", "Updated "], ["mục từ máy khác", "items from another device"], ["Chưa có khoản thu chi nào để xuất", "No income or expenses to export"], ["Đã xuất ", "Exported "], ["khoản thu chi", "income/expense entries"], ["Không xuất được CSV", "Could not export CSV"], ["Thu lặp", "Recurring income"], ["Chi lặp", "Recurring expense"], ["còn trống ~", "free ~"], ["hôm nay", "today"], [" ngày trước", " days ago"],["Tìm ghi chú, chi tiêu, dự án","Search notes, spending, projects"],["Bộ nhớ máy","Device storage"],["Sao lưu gần nhất: ","Last backup: "],["Chưa sao lưu lần nào","Never backed up"],["Nhập lịch trình","Import itinerary"],["Xem trước lịch trình","Itinerary preview"],["Sao chép câu lệnh mẫu","Copy sample prompt"],["Đọc lịch trình","Read itinerary"],["Đang đọc…","Reading…"],["Quay lại","Back"],["Lịch gốc cho","Original plan for"],["người · mình đi","people · I'm going with"],["Ghi chú thêm (không bắt buộc)","Extra note (optional)"],["Ghi chú dự án (không bắt buộc)","Project note (optional)"],["Ghi chú khoản chi (không bắt buộc)","Item note (optional)"],["Ghi chú hoạt động (không bắt buộc)","Activity note (optional)"],["Ghi chú dự án (để trống để xóa):","Project note (leave empty to clear):"],["Ghi chú hoạt động (để trống để xóa):","Activity note (leave empty to clear):"],["Ghi chú khoản chi (để trống để xóa):","Item note (leave empty to clear):"],["Sửa ghi chú","Edit note"],["Ghi chú thêm","Extra note"],["Có số tiền → Chi tiêu  ·  Chọn Tag → Ghi chú","Amount → Spending  ·  Tag → Note"],["Ô địa chỉ để trống thì app tự đoán theo link hoặc tên quán.","Leave the address empty and the app guesses it from the link or place name."],["Ví dụ: 500k Nam tiền ăn.","Example: 500k Nam lunch."],["Ví dụ: 45k phở bò hoặc +15tr lương.","Example: 45k pho or +15tr salary."],["Tên tag mới (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Tên mới của tag (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Sửa tên tag đang chọn","Rename selected tag"],["Đã đổi tên tag","Tag renamed"],["Địa chỉ (số nhà, đường, quận). Để trống thì app tự đoán","Address (number, street, district). Leave empty to auto-guess"],["Sửa tag","Edit tag"],["Chưa có hoạt động. Gõ bên dưới, ví dụ: 8h phở bà Hai 60k. Số tiền là dự kiến, bấm vào số để sửa thành số đã chi thật thì mới ghi vào Chi tiêu.", "No activities yet. Type below, e.g. 8am pho 60k. Amounts are estimates; tap an amount to change it to the actual spend, and only then is it recorded in Spending."], ["Cho vay thì trừ khỏi Tổng ví, đi vay thì cộng vào. Khi thu hoặc trả lại thì Tổng ví hoàn lại tương ứng.", "Lending is deducted from the Total wallet, borrowing is added. When it is collected or repaid, the Total wallet is restored accordingly."], ["Gõ 2tr hoặc 800k vào ô hạn mức. Số đã chi lấy tự động từ các khoản chi trong tháng.", "Enter 2tr or 800k in a limit box. Spent amounts come automatically from this month's expenses."], ["Có dấu + là khoản thu. k = nghìn, tr = triệu (1tr2 = 1,2 triệu).", "A leading + marks income. k = thousand, tr = million (1tr2 = 1.2 million)."], ["Gõ số tiền và tên, ví dụ: 500k Nam tiền ăn. Rồi bấm Mình nợ hoặc Họ nợ mình.", "Enter an amount and name, e.g. 500k Nam lunch. Then tap I owe or They owe me."], ["Gõ gì cũng được, ví dụ: bún chả Hương Liên Hai Bà Trưng, ngon, nhớ quay lại", "Type anything, e.g. bun cha Huong Lien Hai Ba Trung, tasty, go back"], ["Số tiền là dự kiến. Bấm vào số để sửa thành số đã chi thật. Thêm vào Ngày", "Amounts are estimates. Tap an amount to change it to the actual spend. Add to Day"], ["Chưa có dự án. Gõ tên và ngân sách ở trên, ví dụ: đà lạt 3 ngày 5tr.", "No projects yet. Type a name and budget above, e.g. Da Lat 3 days 5tr."], ["Các khoản chưa sửa số. Kiểm tra số đã chi rồi ghi vào Chi tiêu:", "Items not yet adjusted. Check the amounts spent, then record them in Spending:"], ["Số dư ban đầu của ví (ví dụ 5tr, 2tr300). Nhập 0 để bỏ.", "Wallet starting balance (e.g. 5tr, 2tr300). Enter 0 to clear."], ["khoản chưa sửa số. Xác nhận xong là dự án hoàn thành.", "items still have estimated amounts. Confirm and the project will be completed."], ["Không lấy được vị trí. Hãy cho phép truy cập vị trí.", "Couldn't get your location. Please allow location access."], [" · chạm ngày kết thúc, hoặc bấm Xong nếu chỉ 1 ngày", " · tap the end date, or tap Done for a single day"], ["Chưa có ghi chú. Gõ vào ô phía trên để bắt đầu.", "No notes yet. Type in the box to start."], ["Tháng này chưa có giao dịch. Bấm nút + để thêm.", "No transactions this month. Tap + to add."], ["Đã điền Thu dự kiến ở mục Ngân sách = tổng ví (", "Filled Expected income in Budget = total wallet ("], ["Tạo dự án: đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Create a project: Da Lat 3 days 5tr, or just type a name"], ["Có số tiền ở cuối thì thành ngân sách dự án.", "An amount at the end becomes the project budget."], ["Gõ tên và số tiền ở cuối, ví dụ: vé xe 600k.", "Type a name with the amount at the end, e.g. bus ticket 600k."], ["Mã cần ít nhất 8 ký tự (chữ, số, - hoặc _)", "Code needs at least 8 characters (letters, digits, - or _)"], ["Gõ tên hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["45k phở bò · 1tr2 tiền điện · +15tr lương", "45k pho · 1tr2 electricity · +15tr salary"], ["). Bấm vào số ngân sách dự án để nhập.", "). Tap the project budget figure to enter it."], ["Gõ tên dự án, ví dụ: đà lạt 3 ngày 5tr", "Type a project name, e.g. Da Lat 3 days 5tr"], ["Gõ hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["Bấm một mục để lọc danh sách bên dưới", "Tap an item to filter the list below"], ["Chưa thấy số tiền. Ví dụ: 45k phở bò", "No amount found. Example: 45k pho"], ["Gõ tên và số tiền, ví dụ: vé xe 600k", "Type a name and amount, e.g. bus ticket 600k"], ["Bấm Mình nợ hoặc Họ nợ mình để lưu.", "Tap I owe or They owe me to save."], ["Bấm vào số ngân sách dự án để nhập.", "Tap the project budget figure to enter it."], ["Ngân sách dự án (ví dụ 5tr, 800k):", "Project budget (e.g. 5tr, 800k):"], ["đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Da Lat 3 days 5tr, or just type a name"], ["Thu chi theo ngày, nhóm theo tuần", "Income & expenses by day, grouped by week"], ["Giờ kết thúc phải sau giờ bắt đầu", "End time must be after start time"], ["Đây không phải link Google Maps.", "That is not a Google Maps link."], ["Thêm hạng mục: thuê xe máy 300k", "Add item: scooter rental 300k"], ["Có khoản chưa đọc được số tiền", "Some amounts couldn't be read"], ["Thêm + đầu số nếu là khoản thu", "Add + before the amount for income"], ["Thiết bị không hỗ trợ định vị", "This device doesn't support location"], ["Chưa đồng bộ được, sẽ thử lại", "Couldn't sync, will retry"], ["Đã bỏ khoản chi khỏi Chi tiêu", "Expense removed from Spending"], ["Dán link Google Maps vào đây", "Paste Google Maps link here"], ["Ghi chú không được để trống.", "A note can't be empty."], ["Không có giao dịch nào khớp.", "No matching transactions."], [". Bấm lại mục đó để bỏ lọc.", ". Tap it again to clear the filter."], ["Không phải, lưu làm ghi chú", "No, save as a note"], ["Không có ghi chú nào khớp.", "No matching notes."], [" dự án đang bật, tính vào:", " active projects, count toward:"], ["Hạn chót (không bắt buộc)", "Deadline (optional)"], ["Số tiền đã chi thật cho “", "Actual amount spent on “"], ["Tên không được để trống", "Name can't be empty"], ["Gõ số tiền, ví dụ: 1tr7", "Enter an amount, e.g. 1tr7"], ["Chưa đọc được số tiền.", "Couldn't read the amount."], ["Chưa đọc được số tiền", "Couldn't read the amount"], ["Chưa có khoản nợ nào.", "No debts yet."], ["Đã ghi vào Chi tiêu: ", "Added to Spending: "], ["Không thuộc dự án nào", "Not in any project"], ["Số dư chưa đọc được.", "Couldn't read the balance."], ["Hiện hoặc ẩn biểu đồ", "Show or hide chart"], ["Sửa số tiền thực tế", "Edit actual amount"], [" không trừ vào đâu)", " not deducted from anything)"], ["Tag này đã có rồi.", "This tag already exists."], ["Thêm khoản thu chi", "Add transaction"], ["Thu chi theo tháng", "Income & expenses by month"], ["Đã chi / ngân sách", "Spent / budget"], ["đã chi / ngân sách", "spent / budget"], ["Sửa số tiền đã chi", "Edit amount spent"], ["Tìm trong ghi chú", "Search notes"], ["Xóa tag đang chọn", "Delete selected tag"], ["Đã xong hết rồi 🎉", "All done 🎉"], ["Nhóm theo khu vực", "Group by area"], ["Giảm cỡ giao diện", "Decrease interface size"], ["Tăng cỡ giao diện", "Increase interface size"], ["Xem chi tiết ngày", "View day details"], ["Số dư chuyển sang", "Balance carried forward"], ["Đặt số dư ban đầu", "Set starting balance"], ["Sửa số dư ban đầu", "Edit starting balance"], ["Chưa có hoạt động", "No activities yet"], ["8h phở bà Hai 60k", "8am pho 60k"], ["trả Tuấn Anh 500k", "pay Tuan Anh 500k"], [" so với ngân sách", " vs budget"], ["khoản chưa sửa số", "items with estimated amounts"], ["Chọn ngày bắt đầu", "Choose start date"], ["Chạm ngày bắt đầu", "Tap the start date"], ["Bấm để chọn loại", "Tap to choose type"], ["Đánh dấu đã xong", "Mark as done"], ["Chưa bật đồng bộ", "Sync is off"], ["Đã xóa hoạt động", "Activity deleted"], ["Đã xóa khoản này", "Entry deleted"], ["Thu chi theo giờ", "Income & expenses by hour"], ["500k Nam tiền ăn", "500k Nam lunch"], ["Chỉ ghi chi tiêu", "Record as spending only"], ["Quá hạn · tự tắt", "Overdue · auto off"], ["thuê xe máy 300k", "scooter rental 300k"], ["Xóa giờ kết thúc", "Clear end time"], ["Tìm trên bản đồ", "Find on map"], ["(không ghi chú)", "(no note)"], ["Chưa rõ khu vực", "Unknown area"], ["Sao chép tất cả", "Copy all"], ["Đã đồng bộ lúc ", "Synced at "], ["Tạo ghi chú mới", "New note"], ["Đã xóa khoản nợ", "Debt deleted"], ["Họ đang nợ mình", "Owed to me"], ["Đã ghi vào Nợ: ", "Added to Debts: "], ["Dự kiến để dành", "Expected savings"], ["Số tiền thực tế", "Actual amount"], ["Chọn ngày dự án", "Choose project dates"], ["Xóa giờ bắt đầu", "Clear start time"], ["Bấm để đổi mục", "Tap to change category"], ["Lọc và sắp xếp", "Filter & sort"], ["Theo thời gian", "By time"], ["Mới nhất trước", "Newest first"], ["Đã lưu ghi chú", "Note saved"], ["Đã xóa ghi chú", "Note deleted"], ["Thêm khoản mới", "Add new entry"], ["Thêm hoạt động", "Add activity"], ["Ghi chi tất cả", "Record all"], [" khoản, tổng -", " items, total -"], ["” (ví dụ 75k):", "” (e.g. 75k):"], ["Cũ nhất trước", "Oldest first"], ["Đổi giao diện", "Switch theme"], ["Đang đồng bộ…", "Syncing…"], ["Đã xong dự án", "Project completed"], ["Thu tháng này", "Income this month"], ["Chi tháng này", "Spent this month"], ["Thêm khoản nợ", "Add debt"], ["Sửa giao dịch", "Edit transaction"], ["Xóa giao dịch", "Delete transaction"], ["Đang lọc mục ", "Filtering: "], ["Chi theo ngày", "Spending by day"], ["Đã tính vào “", "Counted toward “"], ["Tạo dự án mới", "New project"], ["Sửa ngân sách", "Edit budget"], ["Thêm hạng mục", "Add item"], [" hoạt động · ", " activities · "], [" vào Chi tiêu", " into Spending"], [" · tính vào “", " · counted toward “"], ["Xóa hoạt động", "Delete activity"], ["Việc cần làm", "To-do"], ["Thêm tag mới", "Add new tag"], ["Gần tôi nhất", "Nearest to me"], ["Theo mức giá", "By price"], ["Giá tăng dần", "Price: low to high"], ["Giá giảm dần", "Price: high to low"], ["Cỡ giao diện", "Interface size"], ["Đã xóa khoản", "Item deleted"], ["Đã xóa dự án", "Project deleted"], ["Mình đang nợ", "I owe"], ["Thêm thu chi", "Add transaction"], ["Sửa khoản nợ", "Edit debt"], ["Xóa khoản nợ", "Delete debt"], ["Xem cả tháng", "View whole month"], ["Tổng hạn mức", "Total limits"], ["Xong dự án. ", "Project finished. "], ["Dự báo tổng ", "Forecast total "], ["Giờ kết thúc", "End time"], ["Xóa hạng mục", "Delete item"], ["Tên tag mới", "New tag name"], ["Đã xóa tag ", "Deleted tag "], ["Sửa ghi chú", "Edit note"], ["Xóa ghi chú", "Delete note"], ["Theo vị trí", "By location"], ["Đã sao chép", "Copied"], ["Tháng trước", "Previous month"], ["Thu dự kiến", "Expected income"], ["đã chi thật", "actually spent"], ["Giờ bắt đầu", "Start time"], ["Mã đồng bộ", "Sync code"], ["Tạo mã mới", "New code"], ["Họ nợ mình", "They owe me"], ["Thay số cũ", "Replace old amount"], ["Đã xong · ", "Done · "], ["Xong dự án", "Finish project"], ["Tên dự án:", "Project name:"], ["Số đã chi ", "Amount spent "], ["Mở bản đồ", "Open map"], ["Tháng sau", "Next month"], ["Tháng này", "This month"], ["Theo ngày", "By day"], ["Cộng thêm", "Add on top"], ["Ngân sách", "Budget"], ["Tạo dự án", "Create project"], ["Xóa dự án", "Delete project"], ["Hoạt động", "Activities"], ["Thêm ngày", "Add day"], ["Xác nhận ", "Confirm "], ["Chọn ngày", "Choose date"], ["” đã chi ", "” spent "], ["Có trong ", "In "], ["Ngày mai ", "Tomorrow "], ["Dán link", "Paste link"], ["Hạn chót", "Deadline"], ["Hoàn tác", "Undo"], ["Ngôn ngữ", "Language"], ["Theo mục", "By category"], ["Giải trí", "Entertainment"], ["Sức khỏe", "Health"], ["Thu khác", "Other income"], ["Đã ghi -", "Recorded -"], ["Hạn mức ", "Limit "], ["Đang bật", "Active"], ["Quá hạn ", "Overdue "], ["Đến giờ ", "To "], ["Xóa ngày", "Clear dates"], ["Hôm nay ", "Today "], ["Chủ nhật", "Sunday"], ["Số tiền ", "Amount "], ["Quán ăn", "Food"], ["Cần nhớ", "To remember"], ["Ý tưởng", "Ideas"], ["Xóa tag", "Delete tag"], ["Xóa hạn", "Clear deadline"], ["Tự động", "Auto"], ["Cài đặt", "Settings"], ["Về 100%", "Reset to 100%"], ["Kết nối", "Connect"], ["Mình nợ", "I owe"], ["Biểu đồ", "Chart"], ["Ăn uống", "Food & drink"], ["Mua sắm", "Shopping"], ["Hóa đơn", "Bills"], ["Trả bớt", "Pay some back"], ["Thu bớt", "Collect some"], ["Đã thu ", "Collected "], ["Đã trả ", "Paid "], ["Tổng ví", "Total wallet"], ["Đã xong", "Done"], ["còn dư ", "spare "], ["Đã ghi ", "Recorded "], ["hạn mức", "limit"], ["Đã chi ", "Spent "], ["Sửa tên", "Rename"], ["Đã làm ", "Done: "], ["Từ giờ ", "From "], ["” của “", "” of “"], ["Hôm nay", "Today"], ["Hôm qua", "Yesterday"], ["Thứ hai", "Monday"], ["Thứ năm", "Thursday"], ["Thứ sáu", "Friday"], ["Thứ bảy", "Saturday"], ["(ví dụ ", "(e.g. "], ["Tất cả", "All"], ["Tháng ", "Month "], ["Đi lại", "Transport"], ["Thưởng", "Bonus"], ["đã thu", "collected"], ["đã trả", "paid"], ["Mở lại", "Reopen"], ["Đã ghi", "Recorded"], ["Đã tắt", "Off"], ["Để sau", "Later"], [" khoản", " items"], ["Thứ ba", "Tuesday"], ["Thứ tư", "Wednesday"], [" tháng", " months"], ["Đã chi", "Spent"], [" dòng", " lines"], ["Tuần ", "Week "], ["Lương", "Salary"], ["vượt ", "over "], ["Ngày ", "Day "], [" ngày", " days"], [" (dư ", " (surplus "], ["Còn ", "Left "], ["còn ", "left "]];
+var EX={"Tìm quán": "Find place", "Đổi quán": "Change place", "Dán link": "Paste link", "Tìm trên Google Maps": "Search Google Maps", "Đang tìm...": "Searching...", "Than": "Coal", "Màu sắc": "Colors", "Mặc định": "Default", "Vở": "Notebook", "Chàm": "Indigo", "Phố đêm": "Night street", "Ghi chú": "Notes", "Chi tiêu": "Spending", "Dự án": "Projects", "Thu chi": "Income & expenses", "Nợ": "Debts", "Thu": "Income", "Chi": "Expense", "Xong": "Done", "Ghi chi": "Record", "Ngày": "Date", "Tuần": "Week", "Lưu": "Save", "Hủy": "Cancel", "Sửa": "Edit", "Xóa": "Delete", "Thêm": "Add", "Tạo": "Create", "Đóng": "Close", "Hẹn hò": "Dating", "Khác": "Other", "Đồng bộ": "Sync", "Ngắt": "Disconnect", "Dữ liệu": "Data", "Xuất CSV": "Export CSV", "Sao lưu": "Backup", "Khôi phục": "Restore", "+ Thêm": "+ Add", "Tạm dừng": "Pause", "Bật lại": "Resume"},PH=[["Chi tiêu lặp hàng tháng", "Monthly recurring expenses"], ["Chưa có khoản nào. Bấm + Thêm, ví dụ: tiền nhà 3tr, chọn ngày 5.", "None yet. Tap + Add, e.g. rent 3tr, pick day 5."], [" hàng tháng", " monthly"], [" · đang tạm dừng", " · paused"], ["Thêm khoản lặp hàng tháng", "Add monthly recurring item"], ["Sửa khoản lặp", "Edit recurring item"], ["Ví dụ: tiền nhà 3tr. Có dấu + là khoản thu, ví dụ: +15tr lương. Chọn ngày ở dưới.", "Example: rent 3tr. Use + for income, e.g. +15tr salary. Pick the day below."], ["Lặp vào ngày", "Repeat on day"], ["Chọn ngày trong tháng.", "Pick a day of the month."], ["Xóa khoản lặp?", "Delete recurring item?"], ["Các khoản đã ghi vào Chi tiêu vẫn giữ nguyên.", "Entries already recorded in Spending are kept."], ["Thêm ngày trong tháng, ví dụ: tiền nhà 3tr ngày 5.", "Add a day of the month, e.g. rent 3tr day 5."], ["Ngày phải từ 1 đến 31.", "Day must be between 1 and 31."], ["Chưa thấy số tiền. Ví dụ: tiền nhà 3tr.", "No amount found. Example: rent 3tr."], ["Đã thêm. Tự ghi vào Chi tiêu từ ngày ", "Added. Auto-recorded in Spending from day "], [" (tháng ngắn thì ghi ngày cuối tháng)", " (short months use the last day)"], ["Đã sửa. Áp dụng từ các tháng sau.", "Edited. Applies from next months."], ["Đã tạm dừng", "Paused"], ["Đã bật lại, tính từ tháng này trở đi", "Resumed, counting from this month"], ["Đã xóa khoản lặp", "Recurring item deleted"], ["Đã tự ghi ", "Auto-recorded "], ["khoản chi lặp hàng tháng", "monthly recurring items"], ["Đã cập nhật ", "Updated "], ["mục từ máy khác", "items from another device"], ["Chưa có khoản thu chi nào để xuất", "No income or expenses to export"], ["Đã xuất ", "Exported "], ["khoản thu chi", "income/expense entries"], ["Không xuất được CSV", "Could not export CSV"], ["Thu lặp", "Recurring income"], ["Chi lặp", "Recurring expense"], ["còn trống ~", "free ~"], ["hôm nay", "today"], [" ngày trước", " days ago"],["Tìm ghi chú, chi tiêu, dự án","Search notes, spending, projects"],["Bộ nhớ máy","Device storage"],["Sao lưu gần nhất: ","Last backup: "],["Chưa sao lưu lần nào","Never backed up"],["Nhập lịch trình","Import itinerary"],["Xem trước lịch trình","Itinerary preview"],["Sao chép câu lệnh mẫu","Copy sample prompt"],["Đọc lịch trình","Read itinerary"],["Đang đọc…","Reading…"],["Quay lại","Back"],["Lịch gốc cho","Original plan for"],["người · mình đi","people · I'm going with"],["Ghi chú thêm (không bắt buộc)","Extra note (optional)"],["Ghi chú dự án (không bắt buộc)","Project note (optional)"],["Ghi chú khoản chi (không bắt buộc)","Item note (optional)"],["Ghi chú hoạt động (không bắt buộc)","Activity note (optional)"],["Ghi chú dự án (để trống để xóa):","Project note (leave empty to clear):"],["Ghi chú hoạt động (để trống để xóa):","Activity note (leave empty to clear):"],["Ghi chú khoản chi (để trống để xóa):","Item note (leave empty to clear):"],["Sửa ghi chú","Edit note"],["Ghi chú thêm","Extra note"],["Có số tiền → Chi tiêu  ·  Chọn Tag → Ghi chú","Amount → Spending  ·  Tag → Note"],["Ô địa chỉ để trống thì app tự đoán theo link hoặc tên quán.","Leave the address empty and the app guesses it from the link or place name."],["Ví dụ: 500k Nam tiền ăn.","Example: 500k Nam lunch."],["Ví dụ: 45k phở bò hoặc +15tr lương.","Example: 45k pho or +15tr salary."],["Tên tag mới (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Tên mới của tag (tối đa 20 ký tự)","New tag name (max 20 characters)"],["Sửa tên tag đang chọn","Rename selected tag"],["Đã đổi tên tag","Tag renamed"],["Địa chỉ (số nhà, đường, quận). Để trống thì app tự đoán","Address (number, street, district). Leave empty to auto-guess"],["Sửa tag","Edit tag"],["Chưa có hoạt động. Gõ bên dưới, ví dụ: 8h phở bà Hai 60k. Số tiền là dự kiến, bấm vào số để sửa thành số đã chi thật thì mới ghi vào Chi tiêu.", "No activities yet. Type below, e.g. 8am pho 60k. Amounts are estimates; tap an amount to change it to the actual spend, and only then is it recorded in Spending."], ["Cho vay thì trừ khỏi Tổng ví, đi vay thì cộng vào. Khi thu hoặc trả lại thì Tổng ví hoàn lại tương ứng.", "Lending is deducted from the Total wallet, borrowing is added. When it is collected or repaid, the Total wallet is restored accordingly."], ["Gõ 2tr hoặc 800k vào ô hạn mức. Số đã chi lấy tự động từ các khoản chi trong tháng.", "Enter 2tr or 800k in a limit box. Spent amounts come automatically from this month's expenses."], ["Có dấu + là khoản thu. k = nghìn, tr = triệu (1tr2 = 1,2 triệu).", "A leading + marks income. k = thousand, tr = million (1tr2 = 1.2 million)."], ["Gõ số tiền và tên, ví dụ: 500k Nam tiền ăn. Rồi bấm Mình nợ hoặc Họ nợ mình.", "Enter an amount and name, e.g. 500k Nam lunch. Then tap I owe or They owe me."], ["Gõ gì cũng được, ví dụ: bún chả Hương Liên Hai Bà Trưng, ngon, nhớ quay lại", "Type anything, e.g. bun cha Huong Lien Hai Ba Trung, tasty, go back"], ["Số tiền là dự kiến. Bấm vào số để sửa thành số đã chi thật. Thêm vào Ngày", "Amounts are estimates. Tap an amount to change it to the actual spend. Add to Day"], ["Chưa có dự án. Gõ tên và ngân sách ở trên, ví dụ: đà lạt 3 ngày 5tr.", "No projects yet. Type a name and budget above, e.g. Da Lat 3 days 5tr."], ["Các khoản chưa sửa số. Kiểm tra số đã chi rồi ghi vào Chi tiêu:", "Items not yet adjusted. Check the amounts spent, then record them in Spending:"], ["Số dư ban đầu của ví (ví dụ 5tr, 2tr300). Nhập 0 để bỏ.", "Wallet starting balance (e.g. 5tr, 2tr300). Enter 0 to clear."], ["khoản chưa sửa số. Xác nhận xong là dự án hoàn thành.", "items still have estimated amounts. Confirm and the project will be completed."], ["Không lấy được vị trí. Hãy cho phép truy cập vị trí.", "Couldn't get your location. Please allow location access."], [" · chạm ngày kết thúc, hoặc bấm Xong nếu chỉ 1 ngày", " · tap the end date, or tap Done for a single day"], ["Chưa có ghi chú. Gõ vào ô phía trên để bắt đầu.", "No notes yet. Type in the box to start."], ["Tháng này chưa có giao dịch. Bấm nút + để thêm.", "No transactions this month. Tap + to add."], ["Đã điền Thu dự kiến ở mục Ngân sách = tổng ví (", "Filled Expected income in Budget = total wallet ("], ["Tạo dự án: đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Create a project: Da Lat 3 days 5tr, or just type a name"], ["Có số tiền ở cuối thì thành ngân sách dự án.", "An amount at the end becomes the project budget."], ["Gõ tên và số tiền ở cuối, ví dụ: vé xe 600k.", "Type a name with the amount at the end, e.g. bus ticket 600k."], ["Mã cần ít nhất 8 ký tự (chữ, số, - hoặc _)", "Code needs at least 8 characters (letters, digits, - or _)"], ["Gõ tên hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["45k phở bò · 1tr2 tiền điện · +15tr lương", "45k pho · 1tr2 electricity · +15tr salary"], ["). Bấm vào số ngân sách dự án để nhập.", "). Tap the project budget figure to enter it."], ["Gõ tên dự án, ví dụ: đà lạt 3 ngày 5tr", "Type a project name, e.g. Da Lat 3 days 5tr"], ["Gõ hoạt động, ví dụ: 8h phở bà Hai 60k", "Type an activity, e.g. 8am pho 60k"], ["Bấm một mục để lọc danh sách bên dưới", "Tap an item to filter the list below"], ["Chưa thấy số tiền. Ví dụ: 45k phở bò", "No amount found. Example: 45k pho"], ["Gõ tên và số tiền, ví dụ: vé xe 600k", "Type a name and amount, e.g. bus ticket 600k"], ["Bấm Mình nợ hoặc Họ nợ mình để lưu.", "Tap I owe or They owe me to save."], ["Bấm vào số ngân sách dự án để nhập.", "Tap the project budget figure to enter it."], ["Ngân sách dự án (ví dụ 5tr, 800k):", "Project budget (e.g. 5tr, 800k):"], ["đà lạt 3 ngày 5tr, hoặc chỉ gõ tên", "Da Lat 3 days 5tr, or just type a name"], ["Thu chi theo ngày, nhóm theo tuần", "Income & expenses by day, grouped by week"], ["Giờ kết thúc phải sau giờ bắt đầu", "End time must be after start time"], ["Đây không phải link Google Maps.", "That is not a Google Maps link."], ["Thêm hạng mục: thuê xe máy 300k", "Add item: scooter rental 300k"], ["Có khoản chưa đọc được số tiền", "Some amounts couldn't be read"], ["Thêm + đầu số nếu là khoản thu", "Add + before the amount for income"], ["Thiết bị không hỗ trợ định vị", "This device doesn't support location"], ["Chưa đồng bộ được, sẽ thử lại", "Couldn't sync, will retry"], ["Đã bỏ khoản chi khỏi Chi tiêu", "Expense removed from Spending"], ["Dán link Google Maps vào đây", "Paste Google Maps link here"], ["Ghi chú không được để trống.", "A note can't be empty."], ["Không có giao dịch nào khớp.", "No matching transactions."], [". Bấm lại mục đó để bỏ lọc.", ". Tap it again to clear the filter."], ["Không phải, lưu làm ghi chú", "No, save as a note"], ["Không có ghi chú nào khớp.", "No matching notes."], [" dự án đang bật, tính vào:", " active projects, count toward:"], ["Hạn chót (không bắt buộc)", "Deadline (optional)"], ["Số tiền đã chi thật cho “", "Actual amount spent on “"], ["Tên không được để trống", "Name can't be empty"], ["Gõ số tiền, ví dụ: 1tr7", "Enter an amount, e.g. 1tr7"], ["Chưa đọc được số tiền.", "Couldn't read the amount."], ["Chưa đọc được số tiền", "Couldn't read the amount"], ["Chưa có khoản nợ nào.", "No debts yet."], ["Đã ghi vào Chi tiêu: ", "Added to Spending: "], ["Không thuộc dự án nào", "Not in any project"], ["Số dư chưa đọc được.", "Couldn't read the balance."], ["Hiện hoặc ẩn biểu đồ", "Show or hide chart"], ["Sửa số tiền thực tế", "Edit actual amount"], [" không trừ vào đâu)", " not deducted from anything)"], ["Tag này đã có rồi.", "This tag already exists."], ["Thêm khoản thu chi", "Add transaction"], ["Thu chi theo tháng", "Income & expenses by month"], ["Đã chi / ngân sách", "Spent / budget"], ["đã chi / ngân sách", "spent / budget"], ["Sửa số tiền đã chi", "Edit amount spent"], ["Tìm trong ghi chú", "Search notes"], ["Xóa tag đang chọn", "Delete selected tag"], ["Đã xong hết rồi 🎉", "All done 🎉"], ["Nhóm theo khu vực", "Group by area"], ["Giảm cỡ giao diện", "Decrease interface size"], ["Tăng cỡ giao diện", "Increase interface size"], ["Xem chi tiết ngày", "View day details"], ["Số dư chuyển sang", "Balance carried forward"], ["Đặt số dư ban đầu", "Set starting balance"], ["Sửa số dư ban đầu", "Edit starting balance"], ["Chưa có hoạt động", "No activities yet"], ["8h phở bà Hai 60k", "8am pho 60k"], ["trả Tuấn Anh 500k", "pay Tuan Anh 500k"], [" so với ngân sách", " vs budget"], ["khoản chưa sửa số", "items with estimated amounts"], ["Chọn ngày bắt đầu", "Choose start date"], ["Chạm ngày bắt đầu", "Tap the start date"], ["Bấm để chọn loại", "Tap to choose type"], ["Đánh dấu đã xong", "Mark as done"], ["Chưa bật đồng bộ", "Sync is off"], ["Đã xóa hoạt động", "Activity deleted"], ["Đã xóa khoản này", "Entry deleted"], ["Thu chi theo giờ", "Income & expenses by hour"], ["500k Nam tiền ăn", "500k Nam lunch"], ["Chỉ ghi chi tiêu", "Record as spending only"], ["Quá hạn · tự tắt", "Overdue · auto off"], ["thuê xe máy 300k", "scooter rental 300k"], ["Xóa giờ kết thúc", "Clear end time"], ["Tìm trên bản đồ", "Find on map"], ["(không ghi chú)", "(no note)"], ["Chưa rõ khu vực", "Unknown area"], ["Sao chép tất cả", "Copy all"], ["Đã đồng bộ lúc ", "Synced at "], ["Tạo ghi chú mới", "New note"], ["Đã xóa khoản nợ", "Debt deleted"], ["Họ đang nợ mình", "Owed to me"], ["Đã ghi vào Nợ: ", "Added to Debts: "], ["Dự kiến để dành", "Expected savings"], ["Số tiền thực tế", "Actual amount"], ["Chọn ngày dự án", "Choose project dates"], ["Xóa giờ bắt đầu", "Clear start time"], ["Bấm để đổi mục", "Tap to change category"], ["Lọc và sắp xếp", "Filter & sort"], ["Theo thời gian", "By time"], ["Mới nhất trước", "Newest first"], ["Đã lưu ghi chú", "Note saved"], ["Đã xóa ghi chú", "Note deleted"], ["Thêm khoản mới", "Add new entry"], ["Thêm hoạt động", "Add activity"], ["Ghi chi tất cả", "Record all"], [" khoản, tổng -", " items, total -"], ["” (ví dụ 75k):", "” (e.g. 75k):"], ["Cũ nhất trước", "Oldest first"], ["Đổi giao diện", "Switch theme"], ["Đang đồng bộ…", "Syncing…"], ["Đã xong dự án", "Project completed"], ["Thu tháng này", "Income this month"], ["Chi tháng này", "Spent this month"], ["Thêm khoản nợ", "Add debt"], ["Sửa giao dịch", "Edit transaction"], ["Xóa giao dịch", "Delete transaction"], ["Đang lọc mục ", "Filtering: "], ["Chi theo ngày", "Spending by day"], ["Đã tính vào “", "Counted toward “"], ["Tạo dự án mới", "New project"], ["Sửa ngân sách", "Edit budget"], ["Thêm hạng mục", "Add item"], [" hoạt động · ", " activities · "], [" vào Chi tiêu", " into Spending"], [" · tính vào “", " · counted toward “"], ["Xóa hoạt động", "Delete activity"], ["Việc cần làm", "To-do"], ["Thêm tag mới", "Add new tag"], ["Gần tôi nhất", "Nearest to me"], ["Theo mức giá", "By price"], ["Giá tăng dần", "Price: low to high"], ["Giá giảm dần", "Price: high to low"], ["Cỡ giao diện", "Interface size"], ["Đã xóa khoản", "Item deleted"], ["Đã xóa dự án", "Project deleted"], ["Mình đang nợ", "I owe"], ["Thêm thu chi", "Add transaction"], ["Sửa khoản nợ", "Edit debt"], ["Xóa khoản nợ", "Delete debt"], ["Xem cả tháng", "View whole month"], ["Tổng hạn mức", "Total limits"], ["Xong dự án. ", "Project finished. "], ["Dự báo tổng ", "Forecast total "], ["Giờ kết thúc", "End time"], ["Xóa hạng mục", "Delete item"], ["Tên tag mới", "New tag name"], ["Đã xóa tag ", "Deleted tag "], ["Sửa ghi chú", "Edit note"], ["Xóa ghi chú", "Delete note"], ["Theo vị trí", "By location"], ["Đã sao chép", "Copied"], ["Tháng trước", "Previous month"], ["Thu dự kiến", "Expected income"], ["đã chi thật", "actually spent"], ["Giờ bắt đầu", "Start time"], ["Mã đồng bộ", "Sync code"], ["Tạo mã mới", "New code"], ["Họ nợ mình", "They owe me"], ["Thay số cũ", "Replace old amount"], ["Đã xong · ", "Done · "], ["Xong dự án", "Finish project"], ["Tên dự án:", "Project name:"], ["Số đã chi ", "Amount spent "], ["Mở bản đồ", "Open map"], ["Tháng sau", "Next month"], ["Tháng này", "This month"], ["Theo ngày", "By day"], ["Cộng thêm", "Add on top"], ["Ngân sách", "Budget"], ["Tạo dự án", "Create project"], ["Xóa dự án", "Delete project"], ["Hoạt động", "Activities"], ["Thêm ngày", "Add day"], ["Xác nhận ", "Confirm "], ["Chọn ngày", "Choose date"], ["” đã chi ", "” spent "], ["Có trong ", "In "], ["Ngày mai ", "Tomorrow "], ["Dán link", "Paste link"], ["Hạn chót", "Deadline"], ["Hoàn tác", "Undo"], ["Ngôn ngữ", "Language"], ["Theo mục", "By category"], ["Giải trí", "Entertainment"], ["Sức khỏe", "Health"], ["Thu khác", "Other income"], ["Đã ghi -", "Recorded -"], ["Hạn mức ", "Limit "], ["Đang bật", "Active"], ["Quá hạn ", "Overdue "], ["Đến giờ ", "To "], ["Xóa ngày", "Clear dates"], ["Hôm nay ", "Today "], ["Chủ nhật", "Sunday"], ["Số tiền ", "Amount "], ["Quán ăn", "Food"], ["Cần nhớ", "To remember"], ["Ý tưởng", "Ideas"], ["Xóa tag", "Delete tag"], ["Xóa hạn", "Clear deadline"], ["Tự động", "Auto"], ["Cài đặt", "Settings"], ["Về 100%", "Reset to 100%"], ["Kết nối", "Connect"], ["Mình nợ", "I owe"], ["Biểu đồ", "Chart"], ["Ăn uống", "Food & drink"], ["Mua sắm", "Shopping"], ["Hóa đơn", "Bills"], ["Trả bớt", "Pay some back"], ["Thu bớt", "Collect some"], ["Đã thu ", "Collected "], ["Đã trả ", "Paid "], ["Tổng ví", "Total wallet"], ["Đã xong", "Done"], ["còn dư ", "spare "], ["Đã ghi ", "Recorded "], ["hạn mức", "limit"], ["Đã chi ", "Spent "], ["Sửa tên", "Rename"], ["Đã làm ", "Done: "], ["Từ giờ ", "From "], ["” của “", "” of “"], ["Hôm nay", "Today"], ["Hôm qua", "Yesterday"], ["Thứ hai", "Monday"], ["Thứ năm", "Thursday"], ["Thứ sáu", "Friday"], ["Thứ bảy", "Saturday"], ["(ví dụ ", "(e.g. "], ["Tất cả", "All"], ["Tháng ", "Month "], ["Đi lại", "Transport"], ["Thưởng", "Bonus"], ["đã thu", "collected"], ["đã trả", "paid"], ["Mở lại", "Reopen"], ["Đã ghi", "Recorded"], ["Đã tắt", "Off"], ["Để sau", "Later"], [" khoản", " items"], ["Thứ ba", "Tuesday"], ["Thứ tư", "Wednesday"], [" tháng", " months"], ["Đã chi", "Spent"], [" dòng", " lines"], ["Tuần ", "Week "], ["Lương", "Salary"], ["vượt ", "over "], ["Ngày ", "Day "], [" ngày", " days"], [" (dư ", " (surplus "], ["Còn ", "Left "], ["còn ", "left "]];
 var VIRE=/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ]/;
 var SKIP=".nolang,.txt,.tdesc,.pit span,.pfold,h3,textarea,input,script,style,.ed";
 function tr(s){
