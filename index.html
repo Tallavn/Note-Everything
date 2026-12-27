@@ -12875,7 +12875,13 @@ document.addEventListener("click",function(e){
   if(td){
     e.preventDefault();e.stopPropagation();
     var tk=td.dataset.tdone;
-    tDoneOpen[tk]=!tDoneOpen[tk];
+    if(window.cgCol&&window.cgCol[tk]===1){
+      delete window.cgCol[tk];
+      try{localStorage.setItem("cgcol",JSON.stringify(window.cgCol))}catch(_){}
+      tDoneOpen[tk]=true;
+    }else{
+      tDoneOpen[tk]=!tDoneOpen[tk];
+    }
     renderNotes();
   }
 },true);
@@ -12960,7 +12966,7 @@ function renderNotes(){
     var dnH="";
     if(dn.length){
       var op=!!tDoneOpen[catK]||!!q;
-      dnH='<button type="button" class="tbox-dh" data-tdone="'+catK+'" aria-expanded="'+op+'"><span>Đã xong · '+dn.length+'</span><span>'+(op?'▴':'▾')+'</span></button>';
+      if(filter!=="all")dnH='<button type="button" class="tbox-dh" data-tdone="'+catK+'" aria-expanded="'+op+'"><span>Đã xong · '+dn.length+'</span><span>'+(op?'▴':'▾')+'</span></button>';
       if(op)dnH+='<div class="tbox-dw">'+dn.map(function(it){return isEd(it)?'<div class="note">'+editForm(it)+'</div>':noteCard(it,grouped)}).join("")+'</div>';
     }
     out.push('<div class="tbox" data-tbox="'+catK+'">'+qf+bodyH+dnH+'</div>');
@@ -12971,8 +12977,8 @@ function renderNotes(){
     var isTick=FLM.matches&&tagHas(gk,"t"),tN=cnt[gk]|0,dN=doneCnt[gk]|0;
     var extra="";
     if(isTick){
-      var CC=56.5,off=CC*(1-(tN?dN/tN:0));
-      extra='<span class="tbox-ring" aria-label="Đã xong '+dN+' trên '+tN+'"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle class="tr-bg" cx="12" cy="12" r="9"/><circle class="tr-fg" cx="12" cy="12" r="9" stroke-dasharray="'+CC+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><em>'+dN+'/'+tN+'</em></span><button type="button" class="tbox-add" data-qadd="'+gk+'" aria-label="Thêm nhanh vào '+esc(CATS[gk].n)+'" title="Thêm nhanh">+</button>';
+      var CC=56.5,off=CC*(1-(tN?dN/tN:0)),op=dN>0&&(!!tDoneOpen[gk]||!!q);
+      extra='<button type="button" class="tbox-ring'+(op?' on':'')+'" data-tdone="'+gk+'" aria-expanded="'+op+'"'+(dN?'':' disabled')+' aria-label="'+(dN?'Hiện hoặc ẩn đã xong ('+dN+' trên '+tN+')':'Đã xong 0 trên '+tN)+'" title="'+(dN?'Hiện / ẩn mục đã xong':'Chưa có mục đã xong')+'"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle class="tr-bg" cx="12" cy="12" r="9"/><circle class="tr-fg" cx="12" cy="12" r="9" stroke-dasharray="'+CC+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><em>'+dN+'/'+tN+'</em></button><button type="button" class="tbox-add" data-qadd="'+gk+'" aria-label="Thêm nhanh vào '+esc(CATS[gk].n)+'" title="Thêm nhanh">+</button>';
     }
     return '<div class="cgrp'+(cv===1?' col':cv===2?' mid':'')+(isTick?' has-tk':'')+'" data-gk="'+gk+'" role="button" aria-expanded="'+(cv!==1)+'" style="color:var(--c-'+CATS[gk].c+')"><i style="background:var('+(FLM.matches?icV(icMix().own[gk]):"--c-"+CATS[gk].c)+')"></i>'+esc(CATS[gk].n)+(isTick?'':'<b>'+tN+'</b>')+extra+cgIco(cv)+'</div>';
   }
@@ -21132,7 +21138,16 @@ window.addEventListener("click",function(e){
     transition: background 160ms ease, box-shadow 160ms ease !important;
   }
   /* ===== Khối gộp Cần nhớ / Checklist trên điện thoại (.tbox) ===== */
-  #list > .cgrp.has-tk .tbox-ring { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums }
+  #list > .cgrp.has-tk .tbox-ring {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px 4px 6px; border: 0; border-radius: 999px; background: transparent;
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--muted);
+    font-variant-numeric: tabular-nums; cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+  #list > .cgrp.has-tk .tbox-ring:not(:disabled):active { transform: scale(.94) }
+  #list > .cgrp.has-tk .tbox-ring:disabled { cursor: default; opacity: .75 }
+  #list > .cgrp.has-tk .tbox-ring.on { background: color-mix(in srgb, var(--good, #16924a) 13%, transparent); color: var(--good, #16924a) }
   #list > .cgrp.has-tk .tbox-ring svg { transform: rotate(-90deg); display: block }
   #list > .cgrp.has-tk .tbox-ring .tr-bg { fill: none; stroke: var(--line); stroke-width: 2.5 }
   #list > .cgrp.has-tk .tbox-ring .tr-fg { fill: none; stroke: var(--good, #16924a); stroke-width: 2.5; stroke-linecap: round; transition: stroke-dashoffset 240ms cubic-bezier(.23,1,.32,1) }
@@ -21151,13 +21166,13 @@ window.addEventListener("click",function(e){
   html:root:root:root:root[data-skin] body main #notesView #list > .tbox .swrap { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; position: relative; min-height: 0 !important }
   html:root:root:root:root[data-skin] body main #notesView #list > .tbox .swact { display: none !important }
   html:root:root:root:root[data-skin] body main #notesView #list > .tbox .swrap + .swrap::before {
-    content: ""; position: absolute; top: 0; left: 46px; right: 12px; height: 1px;
+    content: ""; position: absolute; top: 0; left: 48px; right: 12px; height: 1px;
     background: color-mix(in srgb, var(--line) 65%, transparent); z-index: 2; pointer-events: none;
   }
   #list > .tbox .swrap:has(.fl-open) { position: relative; z-index: 5 }
   html:root:root:root:root[data-skin] body main #notesView #list > .tbox .note.swcard {
     display: flex !important; align-items: flex-start !important; gap: 12px !important;
-    padding: 13px 10px 13px 12px !important; margin: 0 !important; min-height: 0 !important; height: auto !important;
+    padding: 17px 12px 17px 14px !important; margin: 0 !important; min-height: 0 !important; height: auto !important;
     border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     background: transparent !important;
   }
@@ -21201,7 +21216,7 @@ window.addEventListener("click",function(e){
   html:root:root:root[data-skin] body main #notesView #list > .tbox .note.swcard .nmain > .meta:not(:has(> :not(.cattag))) { display: none !important }
   html:root:root:root[data-skin] body main #notesView #list > .tbox .note.swcard .nmain > .thumbs { margin: 8px 0 0 !important }
   html:root:root:root[data-skin] body main #notesView #list > .tbox .note.swcard .nmain > .thumbs img.thumb { width: 54px !important; height: 54px !important; border-radius: 8px !important }
-  #list > .tbox .tbox-empty { padding: 14px; font-size: 13.5px; color: var(--muted) }
+  #list > .tbox .tbox-empty { padding: 17px 14px; font-size: 13.5px; color: var(--muted) }
   #list > .tbox .tbox-q {
     display: flex; align-items: center; gap: 8px; padding: 8px 12px;
     border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
@@ -21221,7 +21236,11 @@ window.addEventListener("click",function(e){
     font: inherit; font-size: 13px; font-weight: 600; padding: 10px 14px; min-height: 40px;
     display: flex; align-items: center; justify-content: space-between; cursor: pointer;
   }
-  #list > .tbox .tbox-dw { background: color-mix(in srgb, var(--ink) 2.5%, var(--surface)) }
+  #list > .tbox .tbox-dw {
+    background: color-mix(in srgb, var(--ink) 2.5%, var(--surface));
+    border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  }
+  #list > .tbox .tbox-dh + .tbox-dw { border-top: 0 }
   #list > .tbox .tbox-dw .note.swcard .nmain > .txt .tw { text-decoration: line-through; color: var(--muted) }
   @media (prefers-reduced-motion: reduce) {
     #list .note.swcard.nholding { transform: none !important }
