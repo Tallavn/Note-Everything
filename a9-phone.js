@@ -210,7 +210,7 @@ root.addEventListener('touchstart',e=>{g=e.touches.length===2?span(e.touches):0}
 root.addEventListener('touchmove',e=>{if(!g||e.touches.length<2)return;if(e.cancelable)e.preventDefault();const t=e.touches,q=span(t)/g;if(q>1.3||q<.77){sw=true;g=span(t);zoom(q>1?1:-1,(t[0].clientY+t[1].clientY)/2)}},{passive:false});
 root.addEventListener('touchend',e=>{if(g&&e.touches.length<2){g=0;setTimeout(()=>sw=false,60)}},{passive:true});
 
-/* xem ảnh: ảnh ngang xoay dọc cho đầy màn hình */
+/* xem ảnh: giữ nguyên chiều ảnh gốc, vừa khung màn hình */
 viewer.insertAdjacentHTML('beforeend','<button type="button" class="zx" id="a9x" aria-label="Đóng ảnh">'+I('close')+'</button><button type="button" class="zx zb" id="a9rm" aria-label="Xóa ảnh">'+I('bin')+'</button><div class="cp" id="a9cp" role="status"></div>');
 let cur='';
 function caption(f){cur=f.id;byId('a9rm').hidden=!S.files.has(f.id);byId('a9rm').dataset.id=f.id;const p=parse(f);if(!p)return;const d=new Date(p.ts);
@@ -232,7 +232,7 @@ original.addEventListener('pointerup',e=>{if(!dn||sc!==1||pts.size)return;const 
 viewer.addEventListener('close',()=>clearTimeout(tap));
 byId('a9x').onclick=()=>viewer.close();
 byId('a9rm').onclick=()=>{const f=S.files.get(byId('a9rm').dataset.id);viewer.close();openRemove(f)};
-function fit(){const w=original.naturalWidth,h=original.naturalHeight;if(!w||!viewer.open)return;turn=w>h;const k=turn?Math.min(innerHeight/w,innerWidth/h):Math.min(innerWidth/w,innerHeight/h);original.style.width=w*k+'px';original.style.height=h*k+'px';apply()}
+function fit(){const w=original.naturalWidth,h=original.naturalHeight;if(!w||!viewer.open)return;turn=false;const k=Math.min(innerWidth/w,innerHeight/h);original.style.width=w*k+'px';original.style.height=h*k+'px';apply()}
 original.addEventListener('load',fit);addEventListener('resize',fit);
 
 /* xóa ảnh: ba nút thay cho danh sách chọn */
