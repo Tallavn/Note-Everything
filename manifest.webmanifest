@@ -1,6 +1,6 @@
 {
-  "name": "Ghi chú nhanh",
-  "short_name": "Ghi chú",
+  "name": "Lira Note",
+  "short_name": "Lira Note",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
