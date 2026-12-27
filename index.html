@@ -21263,6 +21263,17 @@ window.addEventListener("click",function(e){
     .nghost { transition: opacity 150ms ease !important }
   }
 </style>
+<style id="ne-bg-fixed">
+  /* Nền chấm lưới đứng yên, không cuộn theo nội dung (dùng lớp fixed vì background-attachment:fixed không ổn định trên điện thoại) */
+  @media (max-width: 700px) {
+    html:root:root:root:root[data-skin] { background-color: var(--bg) !important }
+    html:root:root:root:root[data-skin] body { background: transparent !important }
+    html:root:root:root:root[data-skin]::before {
+      content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100lvh; z-index: -1; pointer-events: none;
+      background: radial-gradient(var(--bg-dot, #d8dde6) 1px, transparent 1px) 0 0 / 22px 22px;
+    }
+  }
+</style>
 </body>
 
 </html>
