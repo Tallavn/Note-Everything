@@ -8,7 +8,7 @@
   <title>Lira Note</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f6b5c">
-  <script>try { if (matchMedia("(max-width:700px)").matches && !localStorage.getItem("ne_my1")) { localStorage.setItem("ne_my1", "1"); if (localStorage.getItem("ghichu_skin") !== null) localStorage.setItem("ghichu_skin", "studio") } var _s = localStorage.getItem("ghichu_skin"); var _k = { studio: ["light", "#f3f4f7"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"] }; if (!_k[_s]) _s = "studio"; var _r = document.documentElement; _r.dataset.skin = _s; var _d = _s === "studio" && localStorage.getItem("ghichu_dark") === "1"; _r.dataset.theme = _d ? "dark" : _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _d ? "#141414" : _k[_s][1]) } catch (e) { }</script>
+  <script>try { if (matchMedia("(max-width:700px)").matches && !localStorage.getItem("ne_my1")) { localStorage.setItem("ne_my1", "1"); if (localStorage.getItem("ghichu_skin") !== null) localStorage.setItem("ghichu_skin", "studio") } var _s = localStorage.getItem("ghichu_skin"); var _k = { studio: ["light", "#f6f7fa"], cham: ["light", "#f1f2f4"], phodem: ["dark", "#141414"], than: ["dark", "#000000"] }; if (!_k[_s]) _s = "studio"; var _r = document.documentElement; _r.dataset.skin = _s; var _d = _s === "studio" && localStorage.getItem("ghichu_dark") === "1"; _r.dataset.theme = _d ? "dark" : _k[_s][0]; document.querySelector('meta[name="theme-color"]').setAttribute("content", _d ? "#141414" : _k[_s][1]) } catch (e) { }</script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Lira Note">
@@ -10705,11 +10705,11 @@ body>.dv-btn.dvmv .dv-ic{border-radius:16px;transform:scale(1.06)}
   /* Chặn chớp đầu trang cũ (nút 3 gạch + logo giữa + thanh tab cũ) ngay từ khung vẽ đầu tiên trên điện thoại */
   #flMenu, #flTitle { display: none !important }
   @media (max-width: 700px) {
-    html:root[data-skin="studio"]:not([data-theme="dark"]) body { background: #fff !important }
-    html:root[data-skin="studio"][data-theme="dark"] body { background: #141414 !important }
+    html:root[data-skin="studio"]:not([data-theme="dark"]) body { background: #f6f7fa radial-gradient(#d8dde6 1px, transparent 1px) 0 0 / 22px 22px fixed !important }
+    html:root[data-skin="studio"][data-theme="dark"] body { background: #141414 radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px) 0 0 / 22px 22px fixed !important }
     body .tabs, body .hdr .lg-l, body .hdr .lg-e, body .hr > .dv-btn { display: none !important }
     body main { padding: 136px 20px 0 !important }
-    body .hdr { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; height: calc(env(safe-area-inset-top, 0px) + 136px) !important; display: block !important; z-index: 40 !important; background: var(--bg) !important; margin: 0 !important; padding: 0 !important }
+    body .hdr { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; height: calc(env(safe-area-inset-top, 0px) + 136px) !important; display: block !important; z-index: 40 !important; background-color: var(--bg) !important; background-image: radial-gradient(var(--bg-dot, #d8dde6) 1px, transparent 1px) !important; background-size: 22px 22px !important; background-position: 0 0 !important; background-attachment: fixed !important; margin: 0 !important; padding: 0 !important }
     body .hdr h1#logo.logo { position: absolute !important; left: 20px !important; right: auto !important; top: calc(env(safe-area-inset-top, 0px) + 24px) !important; z-index: 5 !important; margin: 0 !important; padding: 0 !important }
     body .hdr h1#logo.logo .lg-n svg { height: 36px; width: auto }
     body .hdr .hr { position: static !important; width: auto !important; height: 0 !important }
@@ -19568,8 +19568,19 @@ window.addEventListener("click",function(e){
 </script>
 <script src="./a9-errors.js?v=20261226" defer></script>
 <style id="ne-pc-unslop">
+  :root {
+    --bg-dot: #d8dde6
+  }
+
+  :root[data-theme="dark"],
+  :root[data-skin="phodem"],
+  :root[data-skin="than"] {
+    --bg-dot: rgba(255, 255, 255, 0.085)
+  }
+
   :root[data-skin="studio"] {
-    --bg: #f3f4f7;
+    --bg: #f6f7fa;
+    --bg-dot: #d8dde6;
     --sb-bg: #f9fafb;
     --shell-bg: #e8ecf2;
     --surface: #ffffff;
@@ -19584,6 +19595,7 @@ window.addEventListener("click",function(e){
 
   :root[data-skin="studio"][data-theme="dark"] {
     --bg: #0e1116;
+    --bg-dot: rgba(255, 255, 255, 0.085);
     --sb-bg: #101319;
     --shell-bg: #080a0e;
     --surface: #161a22;
@@ -19647,7 +19659,9 @@ window.addEventListener("click",function(e){
     }
 
     html:root[data-skin="studio"] body main {
-      background: var(--bg) !important;
+      background-color: var(--bg) !important;
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px) !important;
+      background-size: 22px 22px !important;
       margin: var(--desk-top) var(--desk-right) var(--desk-bottom) var(--desk-left) !important;
       height: calc(100vh - 28px) !important;
       min-height: 580px !important;
@@ -20609,15 +20623,16 @@ window.addEventListener("click",function(e){
   :root[data-theme="dark"] { --i-o: #ff8a3d; --i-a: #fcc93a; --i-r: #ff5468; --i-w: #d0587a; --i-p: #ff85c2; --i-v: #b388ff; --i-b: #6b9bff; --i-c: #3cd3f0; --i-t: #2dbdae; --i-g: #3ecb78; --i-l: #b8e04a; --i-m: #c4936f; --i-n: #a8b0bd }
   @media (max-width: 700px) {
     html:root[data-skin="studio"] { --accent: #365efb !important; --accent-ink: #fff !important; --font: Inter, "Be Vietnam Pro", system-ui, sans-serif }
-    html:root:root:root[data-skin="studio"]:not([data-theme="dark"]) { --bg: #fff; --surface: #fff; --line: #e3e3e7; --ink: #080a10; --muted: #525560; --fl-tag: #ebf1ff; --fl-tagc: #3b60e8; --on: #515765 }
-    html:root:root:root[data-skin="studio"][data-theme="dark"] { --bg: #141414; --surface: #141414; --line: #2f3036; --ink: #ececee; --muted: #a2a5ad; --accent: #7896ff !important; --accent-ink: #10131c !important; --fl-tag: #1d2333; --fl-tagc: #8fa6ff; --on: #b5b9c4 }
+    html:root:root:root[data-skin="studio"]:not([data-theme="dark"]) { --bg: #f6f7fa; --bg-dot: #d8dde6; --surface: #fff; --line: #e3e3e7; --ink: #080a10; --muted: #525560; --fl-tag: #ebf1ff; --fl-tagc: #3b60e8; --on: #515765 }
+    html:root:root:root[data-skin="studio"][data-theme="dark"] { --bg: #141414; --bg-dot: rgba(255, 255, 255, 0.085); --surface: #141414; --line: #2f3036; --ink: #ececee; --muted: #a2a5ad; --accent: #7896ff !important; --accent-ink: #10131c !important; --fl-tag: #1d2333; --fl-tagc: #8fa6ff; --on: #b5b9c4 }
+    html:root[data-skin] body { background-color: var(--bg) !important; background-image: radial-gradient(var(--bg-dot, #d8dde6) 1px, transparent 1px) !important; background-size: 22px 22px !important; background-position: 0 0 !important; background-attachment: fixed !important }
     html:root { --on: var(--ink); --st: env(safe-area-inset-top, 0px); --E: 80px; --C: 80px }
     html:root:has(body[data-my="notes"]) { --E: 136px }
     html:root[data-skin="studio"] body, html:root[data-skin="studio"] body :is(button, input, textarea, select) { font-family: Inter, "Be Vietnam Pro", system-ui, sans-serif !important; letter-spacing: -.012em }
     html:root:root:root[data-skin] body main { padding: var(--E) 20px 0 !important }
 
     /* đầu trang: logo trái thoáng trên 24px / dưới 20px, luôn nổi trên ô tìm kiếm khi cuộn, bỏ nút mũi tên 2 chiều */
-    html:root:root:root[data-skin] body .hdr { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; padding: 0 !important; height: calc(var(--st) + var(--E) - var(--p, 0) * (var(--E) - var(--C))) !important; display: block !important; z-index: 40 !important; background: var(--bg) !important; overflow: visible !important; transform: none !important }
+    html:root:root:root[data-skin] body .hdr { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; width: auto !important; margin: 0 !important; padding: 0 !important; height: calc(var(--st) + var(--E) - var(--p, 0) * (var(--E) - var(--C))) !important; display: block !important; z-index: 40 !important; background-color: var(--bg) !important; background-image: radial-gradient(var(--bg-dot, #d8dde6) 1px, transparent 1px) !important; background-size: 22px 22px !important; background-position: 0 0 !important; background-attachment: fixed !important; overflow: visible !important; transform: none !important }
     html:root:root:root body .hdr :is(.fl-menu, .fl-title, .lg-n, .lg-l, .lg-e) { display: none !important }
     html:root:root:root:root[data-skin] body[data-my] main .hdr::after, html:root:root:root:root[data-skin] body[data-my] main .hdr::before { display: none !important }
     html:root:root:root:root[data-skin] body[data-my].fl-filtered main .hdr .fl-title { display: none !important }
@@ -20668,7 +20683,7 @@ window.addEventListener("click",function(e){
     .my-pop hr { border: 0; height: 1px; background: var(--line); margin: 6px 0 }
 
     /* hàng chủ đề, hàng trang con: dính dưới đầu trang, cân đối trên/dưới */
-    html:root:root:root[data-skin] body :is(#notesView .frow, #finView > .seg, #gymView > .seg) { display: flex !important; position: sticky !important; top: calc(var(--st) + var(--C)) !important; bottom: auto !important; left: auto !important; right: auto !important; z-index: 15 !important; width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 -20px 2px !important; padding: 8px 20px 8px !important; gap: 8px !important; justify-content: flex-start !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; background: var(--bg) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; backdrop-filter: none !important }
+    html:root:root:root[data-skin] body :is(#notesView .frow, #finView > .seg, #gymView > .seg) { display: flex !important; position: sticky !important; top: calc(var(--st) + var(--C)) !important; bottom: auto !important; left: auto !important; right: auto !important; z-index: 15 !important; width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 -20px 2px !important; padding: 8px 20px 8px !important; gap: 8px !important; justify-content: flex-start !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; background-color: var(--bg) !important; background-image: radial-gradient(var(--bg-dot, #d8dde6) 1px, transparent 1px) !important; background-size: 22px 22px !important; background-position: 0 0 !important; background-attachment: fixed !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; backdrop-filter: none !important }
     html:root:root:root[data-skin] body :is(#notesView .frow, #finView > .seg, #gymView > .seg)::-webkit-scrollbar { display: none }
     html:root:root:root body #gymView[hidden] > .seg { display: none !important }
     html:root:root:root body #notesView .frow .fwrap { display: none !important }
