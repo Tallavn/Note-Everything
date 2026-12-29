@@ -16804,13 +16804,20 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
        Mỗi pop-up đang mở giữ 1 mục trong lịch sử. Bấm Back thì đóng pop-up trên cùng; không còn pop-up nào thì Back hoạt động như bình thường. */
     (function () {
       var depth = 0, busy = false, pending = false, order = [], ok = true, tm = 0;
+      /* Điện thoại: màn chính giữ 1 mục chặn ("root"). Back lần đầu chỉ nhắc, Back tiếp mới thoát, tránh lùi ra trang trắng.
+         Chỉ đặt chặn sau khi người dùng chạm: trình duyệt bỏ qua mục lịch sử thêm vào mà không có thao tác. */
+      var root = false, phone = window.matchMedia("(max-width:700px)");
+      try { if (phone.matches && history.state && history.state.ov) { root = true; order = ["root"]; depth = 1 } } catch (e) { } /* tải lại trang: mục chặn cũ còn trong lịch sử thì dùng tiếp */
       function tokens() {
         var out = [], b = document.body.classList;
         Array.prototype.forEach.call(document.querySelectorAll(".sheet:not([hidden]),.camsheet,.camlive,.lb,#dvPanel.open"), function (el) { out.push(el) });
         if (document.querySelector(".edit") || b.contains("editing")) out.push("edit");
         if (b.contains("psheet")) out.push("psheet");
+        else if (phone.matches && b.contains("composing")) out.push("comp"); /* khung thêm ghi chú / khoản */
+        if (phone.matches && b.contains("setopen")) out.push("set");
         if (b.contains("txselmode")) out.push("txsel"); /* đang chọn nhiều khoản: Back = hủy chọn */
         if (document.querySelector('#notesView:not([hidden]) #filters [aria-pressed="true"]:not([data-f="all"])')) out.unshift("tagf"); /* đang lọc tag: Back = về Tất cả */
+        if (root) out.unshift("root");
         return out;
       }
       function done() { busy = false; if (pending) { pending = false; sync() } }
@@ -16819,7 +16826,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         if (busy) { pending = true; return }
         var cur = tokens();
         order = order.filter(function (t) { return cur.indexOf(t) > -1 });
-        cur.forEach(function (t) { if (order.indexOf(t) < 0) order.push(t) });
+        cur.forEach(function (t) { if (order.indexOf(t) < 0) { if (t === "root") order.unshift(t); else order.push(t) } });
         var n = order.length;
         try {
           if (n > depth) { while (depth < n) { history.pushState({ ov: depth + 1 }, ""); depth++ } }
@@ -16829,6 +16836,9 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
       function closeTop() {
         var t = order[order.length - 1]; if (!t) return;
         var cbd = document.getElementById("cbd");
+        if (t === "root") { root = false; if (typeof toast === "function" && !document.querySelector("#toast:not([hidden]) [data-undo]")) toast(document.documentElement.lang === "en" ? "Press Back again to exit" : "Bấm Back lần nữa để thoát"); return }
+        if (t === "comp") { if (cbd) cbd.click(); return }
+        if (t === "set") { var sb = document.getElementById("setBtn"); if (sb) sb.click(); return }
         if (t === "edit") { var c = document.querySelector("[data-ecancel]"); if (c) c.click(); else if (cbd && document.body.classList.contains("editing")) cbd.click(); return }
         if (t === "psheet") { if (cbd) cbd.click(); return }
         if (t === "tagf") { var fa = document.querySelector('#filters [data-f="all"]'); if (fa) fa.click(); return }
@@ -16848,6 +16858,12 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         setTimeout(sync, 0);
       });
       function later() { if (tm) return; tm = setTimeout(function () { tm = 0; sync() }, 0) }
+      function arm() {
+        var ua = navigator.userActivation;
+        if (root || !phone.matches || (ua && !ua.isActive)) return;
+        root = true; later();
+      }
+      ["touchend", "click"].forEach(function (n) { document.addEventListener(n, function (e) { if (e.isTrusted) arm() }, { capture: true, passive: true }) });
       try { new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] }) } catch (e) { ok = false }
     })();
   </script>
