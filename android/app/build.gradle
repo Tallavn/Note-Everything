@@ -7,14 +7,17 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def liraKeystore = System.getenv("LIRA_KEYSTORE")
+def buildNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
 android {
     namespace = "com.tallavn.noteeverything"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.tallavn.noteeverything"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode buildNo
+        versionName "1.${buildNo}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,7 +25,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Chữ ký cố định (GitHub secrets, bản gốc ở thư mục apk/ trên máy) để bản sau cài đè được bản trước
+    signingConfigs {
+        lira {
+            if (liraKeystore) {
+                storeFile file(liraKeystore)
+                storePassword System.getenv("LIRA_KEYSTORE_PASSWORD")
+                keyAlias "liranote"
+                keyPassword System.getenv("LIRA_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (liraKeystore) signingConfig signingConfigs.lira
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

@@ -32,7 +32,12 @@ jobs:
         run: npm run cap:sync
 
       - name: Build Debug APK
+        env:
+          LIRA_KEYSTORE_B64: ${{ secrets.LIRA_KEYSTORE_B64 }}
+          LIRA_KEYSTORE_PASSWORD: ${{ secrets.LIRA_KEYSTORE_PASSWORD }}
         run: |
+          echo "$LIRA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lira.keystore"
+          export LIRA_KEYSTORE="$RUNNER_TEMP/lira.keystore"
           chmod +x android/gradlew
           cd android
           ./gradlew assembleDebug
