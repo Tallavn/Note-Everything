@@ -25,6 +25,8 @@ const css=document.createElement('style');css.textContent=`
 #a9 .now{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--mu);font-size:14.5px;padding-top:4px}
 #a9 .now.on{color:var(--tagc);font-size:16px}#a9 .now b{font-weight:600;font-variant-numeric:tabular-nums}#a9 .now i{animation:a9bl 1.8s ease-in-out infinite;width:9px;height:9px;border-radius:50%;background:var(--ac);flex:none}
 #a9 .now.bad{color:var(--bad)}#a9 .now span{min-width:0}
+#a9 .now.fl{gap:12px;font-size:clamp(12.5px,3.6vw,14px);padding:0;white-space:nowrap}#a9 .fl .dn{display:flex;gap:10px;flex:0 9 auto;overflow:hidden}#a9 .fl .dn span{display:inline-flex;align-items:center;gap:3px;flex:none}#a9 .fl .dn .bad{color:var(--bad)}#a9 .fl .dn svg.i{width:14px;height:14px;stroke-width:2.6;color:var(--ok)}#a9 .fl .dn .bad svg.i{color:inherit}
+#a9 .fl .do{display:flex;align-items:center;gap:7px;color:var(--tagc);font-weight:600;flex:0 1 auto;min-width:0;max-width:100%}#a9 .fl .do span{overflow:hidden;text-overflow:ellipsis}#a9 .now.fl .do i{width:8px;height:8px}
 #a9 .lnk{color:var(--tagc);min-height:44px;margin:-11px 0 -11px auto;padding:0 0 0 12px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .pg{margin:0 -20px;padding:0 3px;min-height:46vh;display:grid;gap:3px;grid-template-columns:repeat(3,1fr);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .pg.n2{grid-template-columns:repeat(2,1fr)}.pg.n1{grid-template-columns:1fr;gap:10px;padding:0}
@@ -72,7 +74,7 @@ const font=document.createElement('link');font.rel='stylesheet';font.href='https
 function theme(){let t='';try{t=(host?host.document.documentElement.dataset.theme:'')||''}catch{}if(!host)try{t=/^(phodem|than)$/.test(localStorage.getItem('ghichu_skin')||'studio')?'dark':'light'}catch{}D.classList.toggle('a9d',t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)}
 if(host)new MutationObserver(theme).observe(host.document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
 
-const P={back:'<path d="M15 5l-7 7 7 7"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',play:'<path d="M8 5.500v13l10.500-6.500z"/>',bang:'<path d="M12 5v9M12 18.500v.01"/>',q:'<path d="M6 12h12"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',re:'<path d="M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6"/>',fol:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',bin:'<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>'};
+const P={back:'<path d="M15 5l-7 7 7 7"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',tick:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',play:'<path d="M8 5.500v13l10.500-6.500z"/>',bang:'<path d="M12 5v9M12 18.500v.01"/>',q:'<path d="M6 12h12"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',re:'<path d="M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6"/>',fol:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',bin:'<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>'};
 const I=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';
 const Bt=(a,c,h,x='')=>'<button type="button" class="'+c+'" data-a="'+a+'" '+x+'>'+h+'</button>';
 const DN=['CN','T2','T3','T4','T5','T6','T7'];
@@ -125,6 +127,11 @@ function syncPg(items){
 }
 function clock(){
   let h='',c='now';
+  /* cả ca trên một dòng: việc đã xong, việc đang làm; A9 báo hoàn thành là tắt */
+  const f=L.flow(last,window.a9Errs,Date.now());
+  if(f){c+=' fl';const part=b=>{const t=f.done.filter(d=>d.bad===b).map(d=>d.t).join(', ');return t&&'<span'+(b?' class="bad"':'')+'>'+I(b?'close':'tick')+esc(t[0].toUpperCase()+t.slice(1))+'</span>'};
+    h=(f.done.length?'<span class="dn">'+part(true)+part(false)+'</span>':'')+'<span class="do"><i></i><span>'+esc(f.step)+(f.min?', '+f.min+' phút':'')+'</span></span>'}
+  else
   /* ca đang chạy ghi ngay trong ô của ca; chỉ lượt chạy ngoài khung giờ mới cần dòng riêng */
   if(line&&!E.some(e=>e.ts===line.slot&&(e.st==='run'||e.fail))){c+=line.fail?' bad':' on';h=(line.fail?'':'<i></i>')+'<span><b>'+esc(line.label)+'</b> '+esc(line.text)+'</span>'+(line.fail?Bt('retry:'+(line.slot??''),'lnk','Chạy lại ca'):'')}
   now.className=c;now.hidden=!h;put(now,h);
@@ -252,8 +259,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!viewer.open&&windo
 const shown=()=>!document.hidden&&(!hostPanel||hostPanel.classList.contains('open'));
 let polling=false,sAt=0,lAt=Date.now();
 async function poll(){if(polling)return;polling=true;sAt=Date.now();try{last=await L.status()}catch{}polling=false;paint()}
-setInterval(()=>{if(!shown())return;const n=Date.now(),busy=line&&!line.fail,stale=E.some(e=>e.stale);
-  if(n-sAt>=(busy?4500:20000))poll();else paint();
+setInterval(()=>{if(!shown())return;const n=Date.now(),busy=line&&!line.fail,going=busy||last?.state==='running',stale=E.some(e=>e.stale);
+  if(n-sAt>=(going?4500:20000))poll();else paint();
   if((stale&&n-lAt>=1e4||busy&&n-lAt>=3e4)&&bridgeUrl&&bridgeToken){lAt=n;listPhotos('',false,true)}},5000);
 const wake=()=>{if(!shown())return;theme();poll();if(Date.now()-listAt>6e4&&bridgeUrl&&bridgeToken)listPhotos('',false,true)};
 document.addEventListener('visibilitychange',wake);

@@ -110,6 +110,17 @@ function live(E,st,cmd,now){
     line.min=Math.max(0,Math.floor((now-line.at)/6e4));line.text=line.fail?line.step:line.step+', '+(line.min?'đã '+line.min+' phút':'chưa đầy 1 phút')}
   return{E:out,now:line};
 }
+/* Dòng "đã và đang làm gì" của cả ca: có từ lúc A9 bắt đầu tới khi báo hoàn thành (kể cả khi ảnh đã về mà FGO còn chạy).
+   Trả về {done:[{t,bad}], step, min} hoặc null. errs: lỗi A9 đã gửi, để việc hỏng không bị ghi là đã xong. */
+const JOBS=[[/^Đang chạy Arknights/,'Arknights'],[/^Đang ghép/,'Ghép ảnh','ảnh'],[/^Đang chạy FGO/,'FGO']],FLOW_TTL=90*6e4;
+function flow(st,errs,now){
+  if(!st||st.state!=='running'||!st.step)return null;
+  const up=Number(st.updatedAt)||Number(st.startedAt),from=Number(st.startedAt)||up;
+  if(!up||now-up>FLOW_TTL)return null;
+  let i=JOBS.findIndex(j=>j[0].test(st.step));if(i<0)i=/^(Bắt đầu|Đang dọn máy)/.test(st.step)?0:JOBS.length;
+  const bad=t=>(errs||[]).some(e=>e.at>=from-6e4&&String(e.stage||'').startsWith(t));
+  return{done:JOBS.slice(0,i).map(j=>({t:j[2]||j[1],bad:bad(j[1])})),step:st.step.replace(/^Xong FGO, đ/,'Đ'),min:Math.max(0,Math.floor((now-up)/6e4))};
+}
 /* Danh sách ảnh lấy lúc `at`: ca chưa hết 30 phút chờ ở thời điểm đó thì chưa được kết luận là thiếu ảnh (vừa quá giờ: vẫn coi là đang chờ) */
 const mask=(E,at,now)=>E.map(e=>e.st==='miss'&&at<e.ts+GRACE?{...e,st:now<e.ts+GRACE+12e4?'pend':'none',stale:true}:e);
 /* 6 ô ca của một ngày; none = chưa tải hoặc trước khi có log */
@@ -122,5 +133,5 @@ function ring(cells,z,w){const r=(z-w)/2,c=2*Math.PI*r,g=w*1.55,l=c/6-g;
 const FK='a9_log_files';
 function saveFiles(files){try{localStorage.setItem(FK,JSON.stringify({at:Date.now(),f:files.slice(0,60).map(f=>({id:f.id,name:f.name,properties:f.properties?.[recordKey]?{[recordKey]:f.properties[recordKey]}:undefined}))}))}catch{}}
 function loadFiles(){try{const d=JSON.parse(localStorage.getItem(FK));return d&&Array.isArray(d.f)?d:{at:0,f:[]}}catch{return{at:0,f:[]}}}
-return{SL,GRACE,TOL,DAYS,recordKey,p2,parse,build,hm,hms,dayStart,channel,status,command,atSlot,taskOf,taskName,slotAt,live,mask,dayCells,TX,ring,FK,saveFiles,loadFiles};
+return{SL,GRACE,TOL,DAYS,recordKey,p2,parse,build,hm,hms,dayStart,channel,status,command,atSlot,taskOf,taskName,slotAt,live,flow,mask,dayCells,TX,ring,FK,saveFiles,loadFiles};
 })();

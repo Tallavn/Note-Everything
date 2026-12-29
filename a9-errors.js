@@ -129,6 +129,7 @@
       list = data && typeof data === "object"
         ? Object.values(data).filter(e => e && typeof e.at === "number")
         : [];
+      window.a9Errs = list;
       update();
     } catch {
       // Next poll retries.
