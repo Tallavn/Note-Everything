@@ -1,1 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 100" fill="none"><title>Lira Note</title><g color="#111318"><rect width="100" height="100" rx="26" fill="#2F5BFF"/><path d="M30 14H70a8 8 0 0 1 8 8V64L56 86H30a8 8 0 0 1 -8 -8V22a8 8 0 0 1 8 -8Z" fill="#fff"/><path d="M56 86V67a3 3 0 0 1 3-3H78Z" fill="#2F5BFF" fill-opacity=".38"/><rect x="32" y="27" width="36" height="7.6" rx="3.8" fill="#2F5BFF"/><rect x="32" y="41" width="27" height="7.6" rx="3.8" fill="#2F5BFF"/><rect x="32" y="55" width="17" height="7.6" rx="3.8" fill="#2F5BFF"/><g fill="currentColor"><path d="M126.2 13.3H138.6V51q0 3.7 3.7 3.7H156.7V65.2H141a14.8 14.8 0 0 1-14.8-14.8Z"/><path d="M161.4 13.3H191V23.8H182.4V54.7H191V65.2H161.4V54.7H170V23.8H161.4Z"/><path fill-rule="evenodd" d="M198.6 13.3H222.5a17.2 17.2 0 0 1 9.3 31.7L236 52.7q1.1 2 3.3 2H241.9V65.2H236.5q-6.5 0-9.7-5.6L219.6 47.7H211V65.2H198.6ZM211 23.8V37.4H222a6.8 6.8 0 0 0 0-13.6Z"/><path d="M243.8 65.2L259.4 20.6Q262.2 12.6 270.7 12.6T282 20.6L297.6 65.2H284.2L272 30.5q-1.3-3-2.6 0L257.2 65.2Z"/></g><circle cx="270.7" cy="58.7" r="6.5" fill="#2F5BFF"/><text x="300.5" y="91" text-anchor="end" fill="#6B7280" font-family="Inter,'Be Vietnam Pro',system-ui,sans-serif" font-size="20" font-weight="600" letter-spacing="3.4">NOTE</text></g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 297.6 100">
+  <!-- Generator: Adobe Illustrator 30.6.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 109)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #fff;
+      }
+
+      .st1 {
+        fill-opacity: .38;
+      }
+
+      .st1, .st2 {
+        fill: #2f5bff;
+      }
+
+      .st3 {
+        fill: #6b7280;
+        font-family: BeVietnamPro-SemiBold, 'Be Vietnam Pro';
+        font-size: 20px;
+        font-weight: 600;
+        isolation: isolate;
+        letter-spacing: .17em;
+      }
+
+      .st4 {
+        fill-rule: evenodd;
+      }
+
+      .st4, .st5 {
+        fill: #111318;
+      }
+    </style>
+  </defs>
+  <rect class="st2" width="100" height="100" rx="26" ry="26"/>
+  <path class="st0" d="M27.76,16.15h48.38c5.34,0,9.68,3.51,9.68,7.83v41.11l-26.61,21.53h-31.44c-5.34,0-9.68-3.51-9.68-7.83V23.98c0-4.32,4.33-7.83,9.68-7.83Z"/>
+  <path class="st1" d="M59.21,91.77v-22.98c0-2,1.62-3.63,3.63-3.63h22.98l-26.61,26.61Z"/>
+  <path class="st2" d="M34.78,29.85h34.35c2.54,0,4.6,2.06,4.6,4.6h0c0,2.54-2.06,4.6-4.6,4.6h-34.35c-2.54,0-4.6-2.06-4.6-4.6h0c0-2.54,2.06-4.6,4.6-4.6Z"/>
+  <path class="st2" d="M34.78,46.78h23.46c2.54,0,4.6,2.06,4.6,4.6h0c0,2.54-2.06,4.6-4.6,4.6h-23.46c-2.54,0-4.6-2.06-4.6-4.6h0c0-2.54,2.06-4.6,4.6-4.6Z"/>
+  <g>
+    <path class="st5" d="M126.2,13.3h12.4v37.7c0,2.47,1.23,3.7,3.7,3.7h14.4v10.5h-15.7c-8.17,0-14.8-6.63-14.8-14.8h0V13.3Z"/>
+    <path class="st5" d="M161.4,13.3h29.6v10.5h-8.6v30.9h8.6v10.5h-29.6v-10.5h8.6v-30.9h-8.6v-10.5Z"/>
+    <path class="st4" d="M198.6,13.3h23.9c9.5-.03,17.22,7.65,17.25,17.15.02,5.89-2.98,11.38-7.95,14.55l4.2,7.7c.73,1.33,1.83,2,3.3,2h2.6v10.5h-5.4c-4.33,0-7.57-1.87-9.7-5.6l-7.2-11.9h-8.6v17.5h-12.4V13.3ZM211,23.8v13.6h11c3.76,0,6.8-3.04,6.8-6.8s-3.04-6.8-6.8-6.8h-11Z"/>
+    <path class="st5" d="M243.8,65.2l15.6-44.6c1.87-5.33,5.63-8,11.3-8,5.67,0,9.43,2.67,11.3,8l15.6,44.6h-13.4l-12.2-34.7c-.87-2-1.73-2-2.6,0l-12.2,34.7h-13.4Z"/>
+  </g>
+  <circle class="st2" cx="270.7" cy="58.7" r="6.5"/>
+  <text class="st3" transform="translate(230.4 91)"><tspan x="0" y="0">NOTE</tspan></text>
+</svg>
