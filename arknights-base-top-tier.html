@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top 1 Base Arknights (Gốc vs Sau Chỉnh Orundum · Chuẩn EN)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f6;
+      --border: #e2e6ee;
+      --text: #161a23;
+      --text-muted: #5a6478;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --lmd: #b45309;
+      --lmd-bg: #fef3c7;
+      --oru: #dc2626;
+      --oru-bg: #fee2e2;
+      --fac: #0f766e;
+      --fac-bg: #ccfbf1;
+      --trade: #1d4ed8;
+      --trade-bg: #dbeafe;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --warn: #c2410c;
+      --warn-bg: #ffedd5;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Nav */
+    .topnav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-links a {
+      text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--text-muted);
+      padding: 6px 11px; border-radius: 8px; transition: all 0.15s;
+    }
+    .nav-links a:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-links a.nav-purple { background: var(--purple-bg); color: var(--purple); }
+    .nav-links a.nav-red { background: var(--oru-bg); color: var(--oru); }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 22px 20px 72px; }
+
+    /* Pills & Lv Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .pill-good { background: var(--good-bg); color: var(--good); }
+    .pill-lmd { background: var(--lmd-bg); color: var(--lmd); }
+    .pill-oru { background: var(--oru-bg); color: var(--oru); }
+    .pill-trade { background: var(--trade-bg); color: var(--trade); }
+    .pill-fac { background: var(--fac-bg); color: var(--fac); }
+    .pill-purple { background: var(--purple-bg); color: var(--purple); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+    .lv-tag {
+      display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px;
+      font-size: 11px; font-weight: 700; background: #1e293b; color: #fff;
+    }
+    .lv-tag.lv2 { background: #475569; }
+    .lv-tag.lv1 { background: #94a3b8; }
+
+    .changed-tag {
+      display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px;
+      font-size: 10.5px; font-weight: 700; background: #dc2626; color: #fff;
+    }
+
+    /* Section */
+    .section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow);
+      scroll-margin-top: 66px;
+    }
+    .sec-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .sec-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--accent); margin-bottom: 4px;
+    }
+    .sec-head h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+    .sec-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    /* Building Levels Strip */
+    .lv-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 14px; border-radius: 10px; background: #f8fafc;
+      border: 1px solid var(--border); margin-bottom: 16px; font-size: 12px;
+    }
+    .lv-group {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+      font-weight: 600;
+    }
+
+    /* Shifts Grid & Rooms */
+    .shifts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 960px) { .shifts-grid { grid-template-columns: 1fr; } }
+
+    .shift-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 15px; background: #f8fafc;
+    }
+    .shift-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .shift-top h3 { margin: 0; font-size: 15px; font-weight: 700; }
+
+    .zone-block { margin-bottom: 14px; }
+    .zone-block:last-child { margin-bottom: 0; }
+    .zone-label {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      margin: 0 0 8px; display: flex; align-items: center; gap: 6px;
+    }
+    .zone-cc { color: var(--purple); }
+    .zone-tp { color: var(--trade); }
+    .zone-fac { color: var(--fac); }
+    .zone-ext { color: #475569; }
+
+    .room-list { display: flex; flex-direction: column; gap: 9px; }
+    .room-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; border-left: 4px solid var(--border);
+    }
+    .room-card.is-cc { border-left-color: var(--purple); background: #fdfcff; }
+    .room-card.is-lmd { border-left-color: var(--trade); }
+    .room-card.is-oru { border-left-color: var(--oru); background: #fffafa; border-color: #fca5a5; }
+    .room-card.is-gold { border-left-color: #d97706; }
+    .room-card.is-shard { border-left-color: var(--oru); background: #fffafa; border-color: #fca5a5; }
+    .room-card.is-exp { border-left-color: var(--fac); }
+    .room-card.is-ext { border-left-color: #94a3b8; background: #f8fafc; }
+
+    .room-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px;
+    }
+    .room-title {
+      font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .item-ico { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; flex-shrink: 0; }
+    .room-pct {
+      font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap;
+      background: var(--surface-alt); color: var(--text);
+    }
+    .room-pct.pct-oru { background: var(--oru-bg); color: var(--oru); }
+    .room-pct.pct-good { background: var(--good-bg); color: var(--good); }
+    .room-pct.pct-trade { background: var(--trade-bg); color: var(--trade); }
+    .room-pct.pct-purple { background: var(--purple-bg); color: var(--purple); }
+
+    /* Operator Avatar Chips */
+    .op-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+    .op-chip {
+      width: 66px; display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 4px 2px; border-radius: 8px; transition: transform 0.12s;
+    }
+    .op-chip:hover { transform: translateY(-2px); background: var(--accent-soft); }
+    .op-av-wrap { position: relative; width: 52px; height: 52px; }
+    .op-av {
+      width: 52px; height: 52px; border-radius: 9px; object-fit: cover;
+      background: #1e2430; border: 2px solid var(--border); display: block;
+    }
+    .op-av-wrap.is-dead .op-av { filter: grayscale(100%) brightness(0.75); border-color: #64748b; }
+    .op-badge {
+      position: absolute; bottom: -3px; right: -4px; font-size: 9.5px; font-weight: 700;
+      padding: 1px 4px; border-radius: 4px; color: #fff; line-height: 1.2;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+    .b-dead { background: #1e293b; }
+    .b-007 { background: #dc2626; }
+    .b-cn { background: #ea580c; }
+    .b-en { background: #15803d; }
+    .op-name { margin-top: 4px; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--text); }
+    .op-role { font-size: 9.5px; color: var(--text-muted); line-height: 1.15; margin-top: 1px; }
+
+    .room-note {
+      font-size: 12px; color: var(--text-muted); margin-top: 8px; padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Callouts */
+    .callout { padding: 12px 14px; border-radius: 9px; font-size: 13px; margin-bottom: 16px; }
+    .c-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .c-good { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+
+    /* Table */
+    .seg-group {
+      display: inline-flex; gap: 4px; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 10px; padding: 4px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 6px 11px; border-radius: 7px;
+      font-family: inherit; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer;
+    }
+    .seg-btn.active-lmd { background: #1e2430; color: #fff; }
+    .seg-btn.active-oru { background: #b91c1c; color: #fff; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { padding: 10px 9px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; background: #fafbfc; white-space: nowrap; }
+    tr.is-current { background: #f8f5ff; }
+    tr.row-click { cursor: pointer; }
+    tr.row-click:hover { background: #f1f5f9; }
+    tr.row-sel { outline: 2px solid var(--accent); outline-offset: -2px; background: #eff6ff !important; }
+
+    .bar-track { width: 110px; height: 6px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-lmd { background: linear-gradient(90deg, #2563eb, #0f766e); }
+    .bar-oru { background: linear-gradient(90deg, #dc2626, #f59e0b); }
+
+    .abc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
+    .abc-box { border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; background: #fcfcfd; }
+    .abc-box h4 { margin: 0 0 8px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .abc-box ul { margin: 0; padding-left: 17px; font-size: 12.5px; }
+    .abc-box li { margin-bottom: 5px; }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+    .footer { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY NAVIGATION -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <div class="brand-title">
+        <span>Top 1 Base Arknights (EN)</span>
+        <span class="pill pill-purple">右满 342 · 530/540 điện</span>
+      </div>
+      <div class="nav-links">
+        <a href="#vung-1" class="nav-purple">1. Top 1 GỐC (+980%)</a>
+        <a href="#vung-2" class="nav-red">2. Top 1 SAU CHỈNH (+973.3%)</a>
+        <a href="#vung-vanhanh" style="background:#dcfce7;color:#15803d;">3. Cách vận hành</a>
+        <a href="#vung-3">4. Bảng so sánh &amp; Lv</a>
+        <a href="#vung-4">5. EN vs CN-only</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ==================== VÙNG 1: TEAM TOP 1 GỐC (LMD THUẦN +980.0%) ==================== -->
+    <section id="vung-1" class="section" style="border-color: #c4b5fd;">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag" style="color: var(--purple);">VÙNG 1 · TEAM TOP 1 GỐC (NHẤT ĐỒ LƯU 12/2026)</span>
+          <h2>右满 342 纯钱 动态换班 跑单 (Mower · LMD thuần)</h2>
+          <p class="sec-sub">Trần LMD cao nhất game: <strong>112.0k LMD + 89.9k Gold/ngày</strong> (0 EXP) · Đủ 100% operator trên EN.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="pill pill-purple">Chủ lực: +980.0%</span>
+          <span class="pill pill-neutral">Dự bị: +854.0%</span>
+        </div>
+      </div>
+
+      <!-- Sơ đồ cấp từng nhà máy -->
+      <div class="lv-strip">
+        <strong style="color:var(--text);">Cấp từng công trình (530/540 điện):</strong>
+        <span class="lv-group">TP1 <span class="lv-tag">Lv3</span> · TP2 <span class="lv-tag lv2">Lv2</span> · TP3 <span class="lv-tag lv2">Lv2</span></span>
+        <span class="lv-group">Fac1 <span class="lv-tag">Lv3</span> · Fac2 <span class="lv-tag">Lv3</span> · Fac3 <span class="lv-tag lv2">Lv2</span> · Fac4 <span class="lv-tag lv2">Lv2</span></span>
+        <span class="lv-group">PP1 <span class="lv-tag">Lv3</span> · PP2 <span class="lv-tag">Lv3</span></span>
+        <span class="lv-group">4×DORM <span class="lv-tag lv1">Lv1</span> · HR3 · RR3 · TR3 · WS3</span>
+      </div>
+
+      <div id="boardOrigin" class="shifts-grid"></div>
+    </section>
+
+    <!-- ==================== VÙNG 2: TEAM TOP 1 SAU CHỈNH (SWAP ORUNDUM +973.3%) ==================== -->
+    <section id="vung-2" class="section" style="border-color: #fca5a5;">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag" style="color: var(--oru);">VÙNG 2 · TEAM TOP 1 SAU CHỈNH (SWAP ORUNDUM TỐI ƯU)</span>
+          <h2>右满 342 Mower Hybrid (Bật 1 TP Orundum + 1 Fac Shards)</h2>
+          <p class="sec-sub">Chỉ tụt <strong>-6.7%</strong> so với bản gốc (<strong>+973.3%</strong> vs +980.0%), thay vì tụt -88.2% nếu swap kiểu thường. <strong>Giữ y hệt cấp phòng của Vùng 1</strong>.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="pill pill-good">Chủ lực: +973.3% (-6.7%)</span>
+          <span class="pill pill-trade">Dự bị: ~+792.9%</span>
+        </div>
+      </div>
+
+      <!-- Sơ đồ cấp từng nhà máy -->
+      <div class="lv-strip" style="background:#fff5f5; border-color:#fecaca;">
+        <strong style="color:var(--oru);">Cấp từng công trình (Y HỆT Vùng 1 · Không cần đập phòng):</strong>
+        <span class="lv-group">TP1 (Oru) <span class="lv-tag">Lv3</span> · TP2 <span class="lv-tag lv2">Lv2</span> · TP3 <span class="lv-tag lv2">Lv2</span></span>
+        <span class="lv-group">Fac1 <span class="lv-tag">Lv3</span> · Fac2 <span class="lv-tag">Lv3</span> · Fac3 (Shards) <span class="lv-tag lv2">Lv2</span> · Fac4 <span class="lv-tag lv2">Lv2</span></span>
+        <span class="lv-group">PP1 <span class="lv-tag">Lv3</span> · PP2 <span class="lv-tag">Lv3</span></span>
+        <span class="lv-group">4×DORM <span class="lv-tag lv1">Lv1</span> · HR3 · RR3 · TR3 · WS3</span>
+      </div>
+
+      <div class="callout c-good">
+        <strong>4 chỗ chỉnh so với bản gốc (đánh dấu <span class="changed-tag">ĐÃ CHỈNH</span> ở từng phòng bên dưới):</strong>
+        (1) <strong>TP1 Lv3</strong> đổi sang Orundum (<code>Siege + Morgan + Vina = +142.0%</code>, chỉ thua Shamare -3.2%).
+        (2) <strong>TP3 Lv2</strong> đổi <code>Tuye</code> → <code>Mr. Nothing (80% WP)</code> đi với Proviso (<strong>+239.3%</strong>, không bị gãy khi giảm còn 3 Fac Gold).
+        (3) <strong>Fac3 Lv2</strong> đổi sang Shards (<code>Chestnut 45% + Waai Fu 40% = 85.0%</code>, <strong>lời +20%</strong> so với Dorothy+Silence2 65% gốc, và Chestnut là Durin nên giữ đủ 4 Durin cho Pozëmka).
+        (4) <strong>Fac2 Lv3</strong> đổi sang <code>Nasti + Silence2 + Dorothy = 110.0% Gold</code>.
+      </div>
+
+      <div id="boardHybrid" class="shifts-grid"></div>
+    </section>
+
+    <!-- ==================== VÙNG 3: CÁCH VẬN HÀNH ĐỘI TOP 1 (MOWER PC & KLICK'R) ==================== -->
+    <section id="vung-vanhanh" class="section" style="border-color: #86efac;">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag" style="color: var(--good);">VÙNG 3 · HƯỚNG DẪN VẬN HÀNH CHI TIẾT</span>
+          <h2>Cách vận hành Đội Top 1 Gốc (+980.0%) &amp; Bản Sau chỉnh (+973.3%)</h2>
+          <p class="sec-sub">Trình bày tách rõ từng cơ chế: <strong>Động thái hoán ban · 跑单 · Fiammetta 007 · Cài đặt Arknights-Mower</strong>.</p>
+        </div>
+        <button class="seg-btn active-lmd" style="border-radius:8px;" onclick="navigator.clipboard.writeText('1783655808034908'); this.textContent='Đã copy: 1783655808034908'; setTimeout(()=>this.textContent='Copy mã Mower: 1783655808034908', 2000);">
+          Copy mã Mower: 1783655808034908
+        </button>
+      </div>
+
+      <!-- PHẦN A: VẬN HÀNH TEAM TOP 1 GỐC (4 THẺ LƯỚI 2x2) -->
+      <div style="font-size:13px;font-weight:700;color:var(--purple);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.03em;">
+        A. Cách vận hành Team Top 1 Gốc (右满 342 纯钱 动态换班 跑单 · +980.0% · 112k LMD/ngày)
+      </div>
+      <div class="two-col" style="margin-bottom: 18px;">
+        <div class="abc-box" style="background: #fdfcff; border-left: 4px solid var(--purple);">
+          <h4><span class="pill pill-purple">1</span> Không chia ca theo giờ · Chạy "Động thái hoán ban"</h4>
+          <ul>
+            <li>Khác với Klick'r (tới giờ là đổi nguyên cả base), <strong>Đội Chủ lực (+980%) đứng trực 24/7</strong>.</li>
+            <li>Ai (hoặc cụm nào) cạn Morale thì <strong>Mower tự tách riêng người đó xuống 4 DORM Lv1 nghỉ</strong>, đẩy đúng người tương ứng từ Đội Dự bị lên thế chỗ.</li>
+            <li>Nghỉ đầy 24 Morale là Mower lôi lại lên Chủ lực ngay → phần lớn thời gian trong ngày cả base luôn giữ ở mức trần <strong>+980%</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="abc-box" style="background: #ffffff; border-left: 4px solid var(--trade);">
+          <h4><span class="pill pill-trade">2</span> Cơ chế "跑单" (Rút/Cắm theo từng đơn Trade)</h4>
+          <ul>
+            <li><strong>TP3 Lv2 (<code>Proviso + Tuye</code>):</strong> Dồn <strong>100% Drone</strong> vào TP3. Mower theo dõi thời gian hoàn thành từng đơn và tự cắm <code>Proviso</code> đúng lúc đơn sắp xong để chốt đơn 4 thỏi (ăn trọn hệ số <code>×1.811</code>).</li>
+            <li><strong>TP2 Lv2 (<code>Closure + Pozëmka</code> ↔ <code>Lemuen + Exusiai</code>):</strong> Khi <code>Closure</code> vừa chốt đơn đặc biệt (144 phút / 1200 LMD / 2 Gold) hoặc tụt Morale, Mower tự đảo cặp <code>Lemuen + Exusiai</code> (+87%) vào kéo tốc độ rồi đảo lại đúng nhịp.</li>
+            <li><strong>TP1 Lv3 (<code>Shamare + Tequila + Kirara</code>):</strong> Chạy liên tục ép đơn 4 thỏi + cộng thẳng <code>+500 LMD/đơn</code> (+145.2%); cạn Morale mới xoay sang <code>Siege + Morgan + Closure</code>.</li>
+          </ul>
+        </div>
+
+        <div class="abc-box" style="background: #fffafa; border-left: 4px solid var(--oru);">
+          <h4><span class="pill pill-oru">3</span> Phòng phụ khóa chết &amp; Fiammetta 007</h4>
+          <ul>
+            <li><strong>Fiammetta 007:</strong> Hồi cố định <strong>+2.0/h</strong> (mất đúng 12h đầy 24 Morale, bất kể DORM Lv1 hay Lv5). Cứ 12h, Mower tự thả Fiammetta nạp đầy lại cho <strong>Proviso</strong> và <strong>Closure</strong>.</li>
+            <li><strong>Khóa chết 0 rút ra:</strong> <code>Lancet-2</code> đứng chết <strong>0 Morale ở PP1 Lv3</strong> + <code>Greyy Alter E2</code> ở <strong>PP2 Lv3</strong> + <code>Eunectes</code> ở CC = <strong>5 PP ảo</strong> cho <code>Weedy + Purestream</code> (135% Gold ở Fac4 Lv2).</li>
+            <li><strong>4 Durin (<code>Durin, Myrtle, Minimalist, Chestnut</code>):</strong> Để sẵn ở WS3 / TR3 / DORM để <code>Pozëmka</code> luôn đủ <strong>+4 Gold Lines</strong> (+ 4 Fac Gold = 8 lines → +40%).</li>
+          </ul>
+        </div>
+
+        <div class="abc-box" style="background: #f0fdf4; border-left: 4px solid var(--good);">
+          <h4><span class="pill pill-good">4</span> Cài chạy thực tế trên PC (3 bước, không cần tự xếp tay)</h4>
+          <ul>
+            <li><strong>Bước 1:</strong> Trong game chỉnh cấp phòng bên trái thành <code>TP1 Lv3 · TP2 Lv2 · TP3 Lv2 · Fac1 Lv3 · Fac2 Lv3 · Fac3 Lv2 · Fac4 Lv2</code> (giữ nguyên 4 DORM Lv1 &amp; HR3/RR3/TR3/WS3 = <strong>530/540 điện</strong>).</li>
+            <li><strong>Bước 2:</strong> Mở <strong>Arknights-Mower</strong> trên PC (kết nối giả lập MuMu / LDPlayer).</li>
+            <li><strong>Bước 3:</strong> Vào mục <strong>Nhập lịch Nhất Đồ Lưu (一图流)</strong> → dán mã <code>1783655808034908</code> → Mower tự nạp sẵn toàn bộ Chủ lực/Dự bị, luật 跑单 TP2/TP3, Fiammetta 007, ưu tiên Drone TP3 và khóa Lancet-2 0M. Bấm Start là tự chạy 24/7.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PHẦN B: VẬN HÀNH BẢN HYBRID SAU CHỈNH -->
+      <div style="font-size:13px;font-weight:700;color:var(--good);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.03em;">
+        B. Điểm khác khi vận hành Bản Sau chỉnh (Hybrid Swap Orundum · +973.3%)
+      </div>
+      <div class="two-col">
+        <div class="abc-box" style="background: #ffffff; border-left: 4px solid var(--good);">
+          <h4><span class="pill pill-good">Chạy được Klick'r điện thoại!</span> Lịch cứng 2 ca 12h/12h hoặc 15h/9h</h4>
+          <ul>
+            <li>Vì bản Hybrid đã thay <code>Tuye</code> bằng <code>Proviso + Mr. Nothing</code> cố định và đưa <code>Glasgow</code> vào TP1 nên <strong>KHÔNG bắt buộc 跑单 như bản gốc</strong> → bạn chạy được bằng <strong>Klick'r điện thoại</strong> luôn!</li>
+            <li><strong>Ca 1 (12h hoặc 15h):</strong> Nguyên Đội Chủ lực Hybrid (+973.3%). <strong>Ca 2 (12h hoặc 9h):</strong> Nguyên Đội Dự bị Hybrid (~+792.9%). DORM Lv1 hồi ~2.6/h → nghỉ 12h dư đầy 24 Morale.</li>
+          </ul>
+        </div>
+        <div class="abc-box" style="background: #ffffff; border-left: 4px solid var(--accent);">
+          <h4><span class="pill pill-trade">Phòng phụ bổ sung &amp; Cân bằng Gold</span></h4>
+          <ul>
+            <li><strong>Thêm 2 phòng phụ:</strong> <code>Nian + Dusk</code> ở WS3/TR3 + <code>Mulberry</code> ở HR3 (đủ 80 WP cho Mr. Nothing) và <code>Ptilopsis + Mayer</code> ở DORM (đủ 5 Rhine cho Nasti 40%).</li>
+            <li><strong>Cân bằng Gold:</strong> 3 Fac Gold (<code>364%</code>) dư sức nuôi <code>TP2 Closure</code> (chỉ ăn 2 Gold/đơn) + <code>TP3 Proviso</code> (4 Gold/đơn), <strong>không hụt Gold</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VÙNG 4: BẢNG SO SÁNH CÁC HỆ THỐNG & LV NHÀ MÁY ==================== -->
+    <section id="vung-3" class="section">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">VÙNG 4 · SO SÁNH &amp; CẤP NHÀ MÁY CÁC HỆ THỐNG</span>
+          <h2>Bảng so sánh 7 Hệ thống Top Tier (Có đầy đủ Lv từng phòng)</h2>
+          <p class="sec-sub">Bấm vào từng dòng để xem chi tiết A (Orundum) · B (Chia ca) · C (Setup) ngay bên dưới.</p>
+        </div>
+        <div class="seg-group">
+          <button id="tBtnLmd" class="seg-btn active-lmd" onclick="setTableMode('lmd')">Xem % LMD</button>
+          <button id="tBtnOru" class="seg-btn" onclick="setTableMode('oru')">Xem % Orundum</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hệ thống</th>
+              <th>Lv từng phòng (TP / Fac / PP / DORM)</th>
+              <th id="thEff">Hiệu suất LMD</th>
+              <th>Khi bật Orundum</th>
+              <th>Chia ca &amp; Công cụ</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTbody"></tbody>
+        </table>
+      </div>
+
+      <div id="detailPanel" style="margin-top: 14px;"></div>
+    </section>
+
+    <!-- ==================== VÙNG 5: ẢNH EN vs CN-ONLY & LUẬT ẨN ==================== -->
+    <section id="vung-4" class="section">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">VÙNG 5 · ĐỐI CHIẾU DỮ LIỆU GAME EN (12/2026)</span>
+          <h2>Ai đã ra trên EN · Ai còn CN-only &amp; 6 Luật ẩn quan trọng</h2>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="room-card is-oru" style="margin-bottom: 12px;">
+            <div class="room-head">
+              <div class="room-title">CHƯA RA TRÊN EN (CN-only · Chỉ 4 op Persona 3 Reload)</div>
+              <span class="pill pill-oru">4 nhân vật</span>
+            </div>
+            <div id="cnOnlyOps" class="op-row"></div>
+            <div class="room-note">Team Top 1 Gốc &amp; Team Top 1 Sau chỉnh ở trên <strong>KHÔNG dùng 4 người này</strong> (chạy 100% trên EN).</div>
+          </div>
+
+          <div class="room-card is-exp">
+            <div class="room-head">
+              <div class="room-title">ĐÃ RA TRÊN EN (Đã xác minh trong character_table.json EN)</div>
+              <span class="pill pill-good">Dùng ngay được</span>
+            </div>
+            <div id="enNewOps" class="op-row"></div>
+          </div>
+        </div>
+
+        <div class="room-card" style="border-left-color: var(--accent);">
+          <div class="room-head">
+            <div class="room-title">6 Luật ẩn đã kiểm chứng từ building_data.json</div>
+            <span class="pill pill-trade">Chuẩn game</span>
+          </div>
+          <ul style="margin: 0; padding-left: 18px; font-size: 13px;">
+            <li style="margin-bottom:7px;"><strong>Vina Victoria không phải Glasgow</strong> (<code>groupId = null</code>) → Cụm <code>Siege + Morgan + Vina + Delphine + Wang/Swire</code> = <strong>+142.0%</strong>.</li>
+            <li style="margin-bottom:7px;"><strong>Exusiai &amp; Exusiai Alter không phải Laterano</strong> (<code>lungmen / penguin</code>), chỉ <code>Lemuen</code> là Laterano.</li>
+            <li style="margin-bottom:7px;"><strong>Chestnut thuộc tộc Durin</strong> (+45% Shards) → đứng Fac3 làm Shards vừa ăn <code>Waai Fu +40% = 85%</code> vừa tính đủ 4 Durin cho <code>Pozëmka</code>.</li>
+            <li style="margin-bottom:7px;"><strong>Minimalist E2:</strong> <code>floor(tổng cấp / 8) × 5%</code> → nhà 342 (44 cấp) ra <strong>+25%</strong>, nhà 243 full (64 cấp) ra <strong>+40%</strong>.</li>
+            <li style="margin-bottom:7px;"><strong>Fiammetta 007:</strong> hồi cố định <strong>+2.0/h</strong> (không ăn DORM/healer) → luôn mất đúng <strong>12 giờ</strong> để đầy 24 Morale.</li>
+            <li><strong>Proviso / Closure / Tequila / Shamare:</strong> <code>Closure</code> bỏ qua hoàn toàn <code>Proviso</code>; <code>Proviso</code> không ăn Orundum &amp; Tequila; <code>Shamare</code> không ăn +5% từ <code>Umiri</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Đóng gói 1 file HTML duy nhất · Avatar từ <code>ArknightsGameResource</code> · Số liệu chuẩn EN <code>building_data.json</code> &amp; <code>riic-formulas.js</code> (12/2026).
+    </div>
+  </div>
+
+  <script>
+    const AV_CDN = "https://cdn.jsdelivr.net/gh/Yuanyan3060/ArknightsGameResource@main/avatar/";
+    const AV_FB  = "https://raw.githubusercontent.com/Yuanyan3060/ArknightsGameResource/main/avatar/";
+    const IT_CDN = "https://cdn.jsdelivr.net/gh/Yuanyan3060/ArknightsGameResource@main/item/";
+
+    const ITEMS = {
+      lmd:     { file: "GOLD.png", label: "LMD" },
+      orundum: { file: "DIAMOND_SHD.png", label: "Orundum" },
+      gold:    { file: "MTL_GOLD3.png", label: "Gold" },
+      exp:     { file: "sprite_exp_card_t3.png", label: "EXP" },
+      shard:   { file: "MTL_DIAMOND_SHD.png", label: "Shards" }
+    };
+
+    const OPS = {
+      wang:{id:"char_2027_wang",name:"Wang"}, chongyue:{id:"char_2024_chyue",name:"Chongyue"},
+      ling:{id:"char_2023_ling",name:"Ling"}, dusk:{id:"char_2015_dusk",name:"Dusk"},
+      nian:{id:"char_2014_nian",name:"Nian"}, mulberry:{id:"char_473_mberry",name:"Mulberry"},
+      eunectes:{id:"char_416_zumama",name:"Eunectes"}, delphine:{id:"char_4110_delphn",name:"Delphine"},
+      siege:{id:"char_112_siege",name:"Siege"}, morgan:{id:"char_154_morgan",name:"Morgan"},
+      vina:{id:"char_1019_siege2",name:"Vina Victoria"}, closure:{id:"char_4228_closur",name:"Closure"},
+      pozemka:{id:"char_4055_bgsnow",name:"Pozëmka"}, proviso:{id:"char_4032_provs",name:"Proviso"},
+      mrnothing:{id:"char_455_nothin",name:"Mr. Nothing"}, bryophyta:{id:"char_4106_bryota",name:"Bryophyta"},
+      gravel:{id:"char_237_gravel",name:"Gravel"}, thorns2:{id:"char_1039_thorn2",name:"Thorns Alter"},
+      nasti:{id:"char_4212_nasti",name:"Nasti"}, silence2:{id:"char_1031_slent2",name:"Silence Alter"},
+      dorothy:{id:"char_4048_doroth",name:"Dorothy"}, chestnut:{id:"char_4041_chnut",name:"Chestnut"},
+      waaifu:{id:"char_243_waaifu",name:"Waai Fu"}, weedy:{id:"char_400_weedy",name:"Weedy"},
+      purestream:{id:"char_385_finlpp",name:"Purestream"}, lancet2:{id:"char_285_medic2",name:"Lancet-2"},
+      greyy2:{id:"char_1027_greyy2",name:"Greyy Alter"}, durin:{id:"char_501_durin",name:"Durin"},
+      myrtle:{id:"char_151_myrtle",name:"Myrtle"}, minimalist:{id:"char_4054_malist",name:"Minimalist"},
+      ptilopsis:{id:"char_128_plosis",name:"Ptilopsis"}, mayer:{id:"char_242_otter",name:"Mayer"},
+      fiammetta:{id:"char_300_phenxi",name:"Fiammetta"}, swire:{id:"char_308_swire",name:"Swire"},
+      hoshiguma2:{id:"char_1044_hsgma2",name:"Hoshiguma2"}, umiri:{id:"char_4186_tmoris",name:"Umiri"},
+      viviana:{id:"char_4098_vvana",name:"Viviana"}, sakiko:{id:"char_4182_oblvns",name:"Sakiko"},
+      lemuen:{id:"char_4193_lemuen",name:"Lemuen"}, exusiai:{id:"char_103_angel",name:"Exusiai"},
+      jixing:{id:"char_4203_kichi",name:"Kichisei"}, bellone:{id:"char_4037_demetr",name:"Bellone"},
+      vigil:{id:"char_427_vigil",name:"Vigil"}, bubble:{id:"char_381_bubble",name:"Bubble"},
+      vulcan:{id:"char_163_hpsts",name:"Vulcan"}, ceobe:{id:"char_2013_cerber",name:"Ceobe"},
+      aroma:{id:"char_446_aroma",name:"Aroma"}, fartooth:{id:"char_430_fartth",name:"Fartooth"},
+      haze:{id:"char_141_nights",name:"Haze"}, mizuki:{id:"char_437_mizuki",name:"Mizuki"},
+      wildmane:{id:"char_496_wildmn",name:"Wild Mane"}, ashlock:{id:"char_431_ashlok",name:"Ashlock"},
+      shamare:{id:"char_254_vodfox",name:"Shamare"}, tequila:{id:"char_486_takila",name:"Tequila"},
+      kirara:{id:"char_478_kirara",name:"Kirara"}, tuye:{id:"char_402_tuye",name:"Tuye"},
+      orchid2:{id:"char_1048_orchd2",name:"Orchid Alter"}, amiya:{id:"char_002_amiya",name:"Amiya"},
+      mon3tr:{id:"char_4179_monstr",name:"Mon3tr"}, penance:{id:"char_4065_judge",name:"Penance"},
+      wintim:{id:"char_4208_wintim",name:"Snegurochka"},
+      makoto:{id:"char_4217_makoto",name:"Makoto Yuki"}, aigis:{id:"char_4218_aigis",name:"Aigis"},
+      yukari:{id:"char_4219_yukari",name:"Yukari"}, koromaru:{id:"char_4220_kormr",name:"Koromaru"}
+    };
+
+    function opHtml(key, role = "", badge = "") {
+      const o = OPS[key] || { id: "", name: key };
+      const isDead = badge === "0M";
+      let badgeHtml = "";
+      if (badge === "0M") badgeHtml = `<span class="op-badge b-dead">0M</span>`;
+      else if (badge === "007") badgeHtml = `<span class="op-badge b-007">007</span>`;
+      else if (badge === "CN") badgeHtml = `<span class="op-badge b-cn">CN</span>`;
+      else if (badge === "EN") badgeHtml = `<span class="op-badge b-en">EN</span>`;
+      return `
+        <div class="op-chip" title="${o.name}${role ? ' · ' + role : ''}">
+          <div class="op-av-wrap ${isDead ? 'is-dead' : ''}">
+            <img class="op-av" src="${AV_CDN}${o.id}.png" onerror="this.onerror=null;this.src='${AV_FB}${o.id}.png'" alt="${o.name}" loading="lazy" />
+            ${badgeHtml}
+          </div>
+          <div class="op-name">${o.name}</div>
+          ${role ? `<div class="op-role">${role}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function itemIco(type) {
+      const it = ITEMS[type];
+      return it ? `<img class="item-ico" src="${IT_CDN}${it.file}" alt="${it.label}" title="${it.label}" />` : "";
+    }
+
+    function lvTag(lv) {
+      const cls = lv === 2 ? "lv2" : lv === 1 ? "lv1" : "";
+      return `<span class="lv-tag ${cls}">Lv${lv}</span>`;
+    }
+
+    function renderBoard(elId, shifts) {
+      document.getElementById(elId).innerHTML = shifts.map(sh => `
+        <div class="shift-box">
+          <div class="shift-top">
+            <h3>${sh.title}</h3>
+            <span class="pill ${sh.badgeCls}">${sh.badge}</span>
+          </div>
+
+          <div class="zone-block">
+            <div class="zone-label zone-cc">● VÙNG 1: CONTROL CENTER (Lv5)</div>
+            <div class="room-card is-cc">
+              <div class="room-head">
+                <div class="room-title">${sh.cc.label} ${sh.cc.changed ? '<span class="changed-tag">ĐÃ CHỈNH</span>' : ''}</div>
+                <span class="room-pct pct-purple">${sh.cc.pct}</span>
+              </div>
+              <div class="op-row">${sh.cc.ops.map(x => opHtml(x[0], x[1], x[2])).join("")}</div>
+              <div class="room-note">${sh.cc.note}</div>
+            </div>
+          </div>
+
+          <div class="zone-block">
+            <div class="zone-label zone-tp">● VÙNG 2: TRADING POSTS (TP1 Lv3 · TP2 Lv2 · TP3 Lv2)</div>
+            <div class="room-list">
+              ${sh.tps.map(r => `
+                <div class="room-card ${r.cls}">
+                  <div class="room-head">
+                    <div class="room-title">${itemIco(r.item)} ${r.label} ${lvTag(r.lv)} ${r.changed ? '<span class="changed-tag">ĐÃ CHỈNH</span>' : ''}</div>
+                    <span class="room-pct ${r.pctCls || ''}">${r.pct}</span>
+                  </div>
+                  <div class="op-row">${r.ops.map(x => opHtml(x[0], x[1], x[2])).join("")}</div>
+                  <div class="room-note">${r.note}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="zone-block">
+            <div class="zone-label zone-fac">● VÙNG 3: FACTORIES (Fac1 Lv3 · Fac2 Lv3 · Fac3 Lv2 · Fac4 Lv2)</div>
+            <div class="room-list">
+              ${sh.facs.map(r => `
+                <div class="room-card ${r.cls}">
+                  <div class="room-head">
+                    <div class="room-title">${itemIco(r.item)} ${r.label} ${lvTag(r.lv)} ${r.changed ? '<span class="changed-tag">ĐÃ CHỈNH</span>' : ''}</div>
+                    <span class="room-pct ${r.pctCls || ''}">${r.pct}</span>
+                  </div>
+                  <div class="op-row">${r.ops.map(x => opHtml(x[0], x[1], x[2])).join("")}</div>
+                  <div class="room-note">${r.note}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="zone-block">
+            <div class="zone-label zone-ext">● VÙNG 4: PHÒNG PHỤ (PP1/PP2 Lv3 · HR3 · RR3 · TR3 · WS3 · 4×DORM Lv1)</div>
+            <div class="room-card is-ext">
+              <div class="room-head">
+                <div class="room-title">${sh.ext.label}</div>
+              </div>
+              <div class="op-row">${sh.ext.ops.map(x => opHtml(x[0], x[1], x[2])).join("")}</div>
+              <div class="room-note">${sh.ext.note}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* ========== VÙNG 1: TEAM TOP 1 GỐC ========== */
+    const ORIGIN_SHIFTS = [
+      {
+        title: "ĐỘI CHỦ LỰC GỐC (Mower giữ 24/7)",
+        badge: "+560.0% T / +420.0% F = +980.0%",
+        badgeCls: "pill-purple",
+        cc: {
+          label: "Control Center (5 chỗ)", pct: "+21% T · +12% F",
+          ops: [["orchid2","HR +10%"],["swire","+7% · LGD"],["hoshiguma2","+3% Fac×4"],["viviana","+7% Knight"],["eunectes","+2 PP ảo"]],
+          note: "Swire kích L.G.D. cho Hoshiguma Alter (+12% Fac), Viviana buff Gravel & Fartooth, Eunectes +2 PP ảo."
+        },
+        tps: [
+          { label:"TP1 · LMD", lv:3, item:"lmd", cls:"is-lmd", pct:"+145.2%", pctCls:"pct-trade",
+            ops:[["shamare","+90% giấy"],["tequila","+500 LMD"],["kirara","Gold Line"]],
+            note:"Ép đơn 4 thỏi + Tequila liên tục." },
+          { label:"TP2 · LMD", lv:2, item:"lmd", cls:"is-lmd", pct:"+148.0%", pctCls:"pct-trade",
+            ops:[["closure","Đơn đặc biệt","007"],["pozemka","+40% (8 line)"]],
+            note:"4 Fac Gold + 4 Durin = 8 Gold Lines. Đảo động với Lemuen+Exusiai." },
+          { label:"TP3 · LMD (Dồn Drone)", lv:2, item:"lmd", cls:"is-lmd", pct:"+266.5%", pctCls:"pct-trade",
+            ops:[["proviso","Nâng đơn","007"],["tuye","Gold Line"]],
+            note:"Chốt đơn 4 thỏi + dồn toàn bộ Drone khi có đủ 4 Fac Gold." }
+        ],
+        facs: [
+          { label:"Fac1 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"126.0%",
+            ops:[["bryophyta","+45%"],["gravel","42% Knight"],["thorns2","+39%"]],
+            note:"Gravel ăn thêm +7% Knight từ Viviana." },
+          { label:"Fac2 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"112.0%",
+            ops:[["aroma","TB 35%"],["waaifu","+40%"],["fartooth","32% Knight"]],
+            note:"Fartooth ăn +7% Viviana." },
+          { label:"Fac3 · Gold", lv:2, item:"gold", cls:"is-gold", pct:"65.0%",
+            ops:[["dorothy","+35%"],["silence2","+30%"]],
+            note:"2 chỗ Lv2, hiệu suất chung/Gold." },
+          { label:"Fac4 · Gold", lv:2, item:"gold", cls:"is-gold", pct:"135.0%",
+            ops:[["weedy","+75% (5 PP)"],["purestream","+60% (3 TP)"]],
+            note:"5 PP ảo (PP1 Lv3 + PP2 Lv3 + Greyy2 + Lancet-2 0M + Eunectes CC)." }
+        ],
+        ext: {
+          label: "Phòng phụ Gốc",
+          ops: [["lancet2","PP1 Lv3","0M"],["greyy2","PP2 Lv3"],["durin","Durin"],["myrtle","Durin"],["minimalist","Durin"],["chestnut","Durin"],["fiammetta","DORM Lv1","007"]],
+          note: "Lancet-2 đứng chết 0 Morale ở PP1 Lv3 · Fiammetta 007 nạp Proviso & Closure mỗi 12h."
+        }
+      },
+      {
+        title: "ĐỘI DỰ BỊ GỐC (Mower tự xoay)",
+        badge: "+450.0% T / +404.0% F = +854.0%",
+        badgeCls: "pill-neutral",
+        cc: {
+          label: "Control Center (5 chỗ)", pct: "+21% T · +8% F",
+          ops: [["umiri","+5% Sira"],["amiya","+7% Trade"],["mon3tr","+2% Fac×4"],["delphine","+20% Glas"],["sakiko","+Gold"]],
+          note: "Đội dự bị xoay khi Chủ lực xuống 4 DORM Lv1 hồi Morale."
+        },
+        tps: [
+          { label:"TP1 · LMD", lv:3, item:"lmd", cls:"is-lmd", pct:"+128.0%", pctCls:"pct-trade",
+            ops:[["siege","Glasgow"],["morgan","+75%"],["closure","Đơn đặc biệt"]],
+            note:"Glasgow + Delphine + Closure Special Order." },
+          { label:"TP2 · LMD", lv:2, item:"lmd", cls:"is-lmd", pct:"+87.0%", pctCls:"pct-trade",
+            ops:[["lemuen","+45%"],["exusiai","+35%"]],
+            note:"Cặp thuần tốc độ xoay cùng Closure+Pozëmka." },
+          { label:"TP3 · LMD", lv:2, item:"lmd", cls:"is-lmd", pct:"+175.9%", pctCls:"pct-trade",
+            ops:[["proviso","007","007"],["vigil","+45%"]],
+            note:"Vigil (+40% RR3 + 5% Umiri) + Amiya (+7%)." }
+        ],
+        facs: [
+          { label:"Fac1 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"94.0%", ops:[["bubble","Cap"],["vulcan","+19 cap"],["ceobe","TB 23%"]], note:"Đội Capacity Gold." },
+          { label:"Fac2 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"110.0%", ops:[["aroma","TB 35%"],["waaifu","+40%"],["haze","+30%"]], note:"Đội Aroma Gold." },
+          { label:"Fac3 · Gold", lv:2, item:"gold", cls:"is-gold", pct:"64.0%", ops:[["wildmane","+25%"],["ashlock","+25%"]], note:"2 Red Pine." },
+          { label:"Fac4 · Gold", lv:2, item:"gold", cls:"is-gold", pct:"135.0%", ops:[["weedy","+75%"],["purestream","+60%"]], note:"Giữ 5 PP ảo." }
+        ],
+        ext: {
+          label: "Phòng phụ Dự bị",
+          ops: [["penance","HR3 +60%"],["fiammetta","DORM Lv1","007"]],
+          note: "Penance HR3 tăng tốc tuyển dụng."
+        }
+      }
+    ];
+
+    /* ========== VÙNG 2: TEAM TOP 1 SAU CHỈNH (HYBRID SWAP ORUNDUM) ========== */
+    const HYBRID_SHIFTS = [
+      {
+        title: "ĐỘI CHỦ LỰC SAU CHỈNH (Bật Orundum · Mower giữ 24/7)",
+        badge: "+524.3% T / +449.0% F = +973.3% (-6.7%)",
+        badgeCls: "pill-good",
+        cc: {
+          label: "Control Center (5 chỗ)", pct: "+21% T · 5 PP · 80 WP", changed: true,
+          ops: [["wang","+7% Trade"],["chongyue","+25 WP"],["ling","+15 WP"],["eunectes","+2 PP ảo"],["delphine","+20% Glas"]],
+          note: "Giữ trọn 4 buff cùng lúc: +7% Trade (Wang) · 5 PP ảo (Eunectes) · +20% Glasgow (Delphine) · 80 WP cho Mr. Nothing."
+        },
+        tps: [
+          { label:"TP1 · Cày Orundum", lv:3, item:"orundum", cls:"is-oru", pct:"+142.0%", pctCls:"pct-oru", changed: true,
+            ops:[["siege","Glasgow"],["morgan","+75%"],["vina","+40%"]],
+            note:"Thuần tốc độ ăn Orundum. So với Shamare+Tequila (+145.2%) chỉ tụt đúng -3.2%!" },
+          { label:"TP2 · LMD", lv:2, item:"lmd", cls:"is-lmd", pct:"~+143.0%", pctCls:"pct-trade",
+            ops:[["closure","Đơn đặc biệt","007"],["pozemka","+35% (7 line)"]],
+            note:"3 Fac Gold + 4 Durin = 7 Gold Lines. Giữ nguyên Closure Special Order, chỉ mất -5%." },
+          { label:"TP3 · LMD (Dồn Drone)", lv:2, item:"lmd", cls:"is-lmd", pct:"+239.3%", pctCls:"pct-trade", changed: true,
+            ops:[["proviso","Nâng đơn","007"],["mrnothing","+80% WP"]],
+            note:"Thay Tuye → Mr. Nothing (+80% WP) để KHÔNG bị gãy khi giảm còn 3 Fac Gold." }
+        ],
+        facs: [
+          { label:"Fac1 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"119.0%",
+            ops:[["bryophyta","+45%"],["gravel","+35%"],["thorns2","+39%"]],
+            note:"3 Metalwork + 3 TP (+9% cho Thorns Alter)." },
+          { label:"Fac2 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"110.0%", changed: true,
+            ops:[["nasti","+40% Gold"],["silence2","+30%"],["dorothy","+40%"]],
+            note:"3 Rhine Tech (Dorothy +40%). Nếu không nhét 2 Rhine ở phòng phụ thì còn 104%." },
+          { label:"Fac3 · Chế Shards", lv:2, item:"shard", cls:"is-shard", pct:"85.0% (+20%!)", pctCls:"pct-good", changed: true,
+            ops:[["chestnut","+45% · Durin"],["waaifu","+40%"]],
+            note:"Lời +20% so với Dorothy+Silence2 (65%) gốc! Chestnut là Durin nên tính luôn cho Pozëmka." },
+          { label:"Fac4 · Gold", lv:2, item:"gold", cls:"is-gold", pct:"135.0%",
+            ops:[["weedy","+75% (5 PP)"],["purestream","+60% (3 TP)"]],
+            note:"Giữ nguyên 5 PP ảo." }
+        ],
+        ext: {
+          label: "Phòng phụ Sau chỉnh",
+          ops: [["lancet2","PP1 Lv3","0M"],["greyy2","PP2 Lv3"],["mulberry","HR3 +20WP"],["nian","WS3 Sui"],["dusk","TR3 Sui"],["durin","Durin"],["myrtle","Durin"],["minimalist","Durin"],["ptilopsis","Rhine"],["mayer","Rhine"],["fiammetta","DORM Lv1","007"]],
+          note: "Nian + Dusk ở WS3/TR3 giúp đủ 5 Sui (Chongyue +25 WP) · Mulberry HR3 (+20 WP) · Ptilopsis+Mayer kích đủ 5 Rhine cho Nasti."
+        }
+      },
+      {
+        title: "ĐỘI DỰ BỊ SAU CHỈNH (Không trùng người Chủ lực)",
+        badge: "~+445.9% T / +347.0% F = ~+792.9%",
+        badgeCls: "pill-trade",
+        cc: {
+          label: "Control Center (5 chỗ · Không trùng Chủ lực)", pct: "+21% T · +12% F", changed: true,
+          ops: [["swire","+7% · LGD"],["hoshiguma2","+3% Fac×4"],["umiri","+5% Sira"],["viviana","+7% Knight"],["sakiko","+Gold"]],
+          note: "Swire kích L.G.D. cho Hoshiguma Alter (+12% Fac), Umiri buff Siracusa (Vigil, Bellone)."
+        },
+        tps: [
+          { label:"TP1 · Cày Orundum", lv:3, item:"orundum", cls:"is-oru", pct:"+127.0%", pctCls:"pct-oru", changed: true,
+            ops:[["lemuen","+45%"],["exusiai","+35%"],["jixing","+40%"]],
+            note:"Thuần tốc độ Orundum (hoặc dùng Vigil+Bellone+Kichisei = +137% nếu TP3 đổi sang Underflow)." },
+          { label:"TP2 · LMD", lv:2, item:"lmd", cls:"is-lmd", pct:"~+143.0%", pctCls:"pct-trade", changed: true,
+            ops:[["closure","007","007"],["bellone","+45%"]],
+            note:"Bellone ăn +5% Siracusa từ Umiri. Khi Closure nghỉ thì xoay Lemuen+Exusiai (+87%)." },
+          { label:"TP3 · LMD", lv:2, item:"lmd", cls:"is-lmd", pct:"+175.9%", pctCls:"pct-trade",
+            ops:[["proviso","007","007"],["vigil","+45%"]],
+            note:"Vigil (+40% RR3 + 5% Umiri) + Swire (+7%) → Proviso Lv2 đạt +175.9%." }
+        ],
+        facs: [
+          { label:"Fac1 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"97.0%",
+            ops:[["bubble","Cap"],["vulcan","+19 cap"],["ceobe","TB 23%"]],
+            note:"Đã gồm +3% Hoshiguma Alter." },
+          { label:"Fac2 · Gold", lv:3, item:"gold", cls:"is-gold", pct:"100.0%",
+            ops:[["aroma","TB 35%"],["fartooth","32% Knight"],["haze","+30%"]],
+            note:"Fartooth ăn +7% Viviana + 3% Hoshiguma Alter." },
+          { label:"Fac3 · Chế Shards", lv:2, item:"shard", cls:"is-shard", pct:"83.0%", pctCls:"pct-good", changed: true,
+            ops:[["chestnut","+45%","007"],["mizuki","+35% STD"]],
+            note:"Cả 2 đều có Standardization nên Mizuki đạt +35% (+3% Hoshiguma2 = 83%)." },
+          { label:"Fac4 · Gold", lv:2, item:"gold", cls:"is-gold", pct:"67.0%",
+            ops:[["wildmane","32% Knight"],["ashlock","32% Knight"]],
+            note:"Xoay tạm khi Weedy+Purestream nghỉ (khi hồi đẩy Weedy+Purestream 138% lại ngay)." }
+        ],
+        ext: {
+          label: "Phòng phụ Dự bị",
+          ops: [["lancet2","PP1 Lv3","0M"],["penance","HR3 +60%"],["fiammetta","DORM Lv1","007"]],
+          note: "Tắt Orundum quay về LMD gốc (+980.0%): chỉ đổi lại TP1 & Fac3, không cần nâng/hạ cấp phòng nào."
+        }
+      }
+    ];
+
+    /* ========== VÙNG 3: BẢNG SO SÁNH 7 HỆ THỐNG (ĐỦ LV TỪNG NHÀ MÁY) ========== */
+    const SYSTEMS = [
+      {
+        id:"user_342", isCurrent:true, name:"342 hiện tại của bạn", sub:"Mốc chuẩn · Klick'r 5h/3h",
+        lvs:"TP: 2/3/3 · Fac: 2/3/3/1 · PP: 3/3 · DORM: 1/1/1/1 (540đ)",
+        lmd:870.3, lmdSub:"+481.3% T / +389.0% F (gia quyền 15h/9h: +880.8%)",
+        oru:865.8, oruSub:"+481.3% T / +384.5% F (chỉ tụt -4.5%)",
+        oruTag:"-4.5% (Rất tốt)", oruCls:"pill-good",
+        shift:"2 ca (5h×3 / 3h×3)", tool:"Klick'r OK",
+        A:["T3 cả 2 ca đã thuần tốc độ (+127% / +139%), ăn Orundum không gãy combo.","Đổi F2 sang Shards chỉ mất -9% của Nasti ở Team 1, Team 2 (AH) mất 0% → TB tụt -4.5%."],
+        B:["6 lượt/ngày (5h/3h), 4 DORM Lv1 + khóa 1 Virtuosa chạy an toàn 30 ngày.","Chạy mượt bằng Klick'r trên điện thoại."],
+        C:["TP1 Lv2, TP2 Lv3, TP3 Lv3 · Fac1 Lv2, Fac2 Lv3, Fac3 Lv3, Fac4 Lv1 · 2 PP Lv3 · 4 DORM Lv1."]
+      },
+      {
+        id:"top1_hybrid", name:"1. 右满 342 Mower Hybrid (Vùng 2)", sub:"Top 1 sau chỉnh Swap Orundum · 0 CN-only",
+        lvs:"TP: 3/2/2 · Fac: 3/3/2/2 · PP: 3/3 · DORM: 1/1/1/1 (530đ)",
+        lmd:980.0, lmdSub:"+560.0% T / +420.0% F (khi tắt Oru về Vùng 1)",
+        oru:973.3, oruSub:"+524.3% T / +449.0% F (chỉ tụt -6.7%!)",
+        oruTag:"-6.7% (Đỉnh nhất!)", oruCls:"pill-good",
+        shift:"Đảo đơn động 24/7", tool:"Bắt buộc Mower PC",
+        A:["Đổi TP1 Lv3 sang Glasgow (+142%), TP3 đổi sang Mr. Nothing (+239.3%), Fac3 sang Chestnut+Waai Fu (85%, lời +20%)."],
+        B:["Bắt buộc chạy Arknights-Mower trên PC/giả lập 24/7 để đảo đơn tự động. Fiammetta 007 Proviso & Closure."],
+        C:["TP1 Lv3, TP2 Lv2, TP3 Lv2 · Fac1 Lv3, Fac2 Lv3, Fac3 Lv2, Fac4 Lv2 · 2 PP Lv3 · 4 DORM Lv1 (530/540 điện)."]
+      },
+      {
+        id:"top_252", name:"2. 满血 252 (2 Gold · 3 ca)", sub:"Max Left 5 Fac Lv3 · 123.6k EXP+LMD/ngày",
+        lvs:"TP: 3/2 · Fac: 3/3/3/3/3 · PP: 3/3 · DORM: 1/1/1/1 · Phải: 1313 (520đ)",
+        lmd:914.8, lmdSub:"+318.8% T / +596.0% F (bản 右满 TP 3/2 + Fac 3/3/3/2/1 còn ~805%)",
+        oru:906.9, oruSub:"+303.1% T / +603.8% F (dư Gold vì còn 1 TP Lv2 LMD)",
+        oruTag:"-7.9% (Dư Gold)", oruCls:"pill-warn",
+        shift:"3 ca (12h / 6h / 6h)", tool:"Klick'r / MAA OK",
+        A:["Đổi TP1 Lv3 sang thuần tốc độ + 1 Fac EXP sang Chestnut 007 chỉ tụt -7.9%, nhưng bị dư Gold."],
+        B:["3 ca 12h/6h/6h, Fiammetta 007 Proviso & Waai Fu. Chạy được Klick'r."],
+        C:["Bản 满血 dùng TP1 Lv3, TP2 Lv2 + 5 Fac Lv3 (390đ trái, cần HR1/TR1). Bản 右满 giữ HR3/TR3 dùng TP 3/2 + Fac 3/3/3/2/1 (310đ trái)."]
+      },
+      {
+        id:"top_243_3", name:"3. 243 一天三换 (Trần 243 Full)", sub:"Max 2 bên · 3 PP · 4 DORM Lv5",
+        lvs:"TP: 3/3 · Fac: 3/3/3/3 · PP: 3/3/3 · DORM: 5/5/5/5 (810đ)",
+        lmd:840.0, lmdSub:"+334% T / +506% F (gia quyền EN 13/3.5/7.5h: +816.4%)",
+        oru:814.8, oruSub:"+305.4% T / +509.5% F (EN bỏ Closure TP2)",
+        oruTag:"Thua 342 (-51%)", oruCls:"pill-warn",
+        shift:"3 ca (13h / 3.5h / 7.5h)", tool:"Bắt buộc MAA",
+        A:["Bỏ Closure ở TP2 khi bật Oru. Hiệu suất thực EN (+814.8%) thua 342 hiện tại (+865.8%)."],
+        B:["Lịch lệch 13h / 3.5h / 7.5h bắt buộc MAA. DORM Lv5 hồi nhanh 3.6/h+."],
+        C:["2 TP Lv3 · 4 Fac Lv3 · 3 PP Lv3 · 4 DORM Lv5 (810/810 điện). DORM Lv5 hạ về Lv1 lại được bình thường."]
+      },
+      {
+        id:"top_153_3", name:"4. 153 一天三换 (Trần EXP)", sub:"5 Fac Lv3 · 81.6k EXP/ngày · Chỉ 1 TP",
+        lvs:"TP: 3 · Fac: 3/3/3/3/3 · PP: 3/3/3 · DORM: 5/5/5/5 (810đ)",
+        lmd:790.0, lmdSub:"+145% T / +645% F (gia quyền EN 17/3.5/3.5h: +774.4%)",
+        oru:0, oruSub:"0 LMD/ngày · Lỗ ~45k LMD/ngày chế Shards",
+        oruTag:"Không chạy được", oruCls:"pill-oru",
+        shift:"3 ca (17h / 3.5h / 3.5h)", tool:"Bắt buộc MAA",
+        A:["Chỉ có 1 TP duy nhất → bật Oru là mất 100% LMD, âm ~45k LMD/ngày."],
+        B:["2 ca 3.5h nối tiếp bắt buộc MAA. Fiammetta 007 Aroma & Waai Fu."],
+        C:["1 TP Lv3 · 5 Fac Lv3 · 3 PP Lv3 · 4 DORM Lv5 (810/810 điện)."]
+      },
+      {
+        id:"top_342_oru", name:"5. 右满 342 Chuyên Orundum", sub:"Vua Orundum 12/2026 · 578 Oru + 60.7k LMD/ngày",
+        lvs:"TP: 3/1/3 · Fac: 3/2/2/3 · PP: 3/3 · DORM: 1/1/1/1 (540đ)",
+        lmd:766.5, lmdSub:"+372.5% T / +394.0% F (nếu tắt Shards)",
+        oru:796.5, oruSub:"+372.5% T / +424.0% F (578 Oru + 60.7k LMD)",
+        oruTag:"Chuyên Oru (+30% Fac)", oruCls:"pill-good",
+        shift:"3 ca × 12h (Sáng/Tối)", tool:"Tay / Klick'r OK",
+        A:["Chuyên trị Orundum không âm tiền: TP3 Lv3 thuần tốc độ + Fac4 Lv3 Chestnut 007 (115% Shards)."],
+        B:["Đổi đúng 2 lần sáng/tối (3 ca × 12h), Fiammetta 007 Proviso & Chestnut. Tay hay Klick'r đều nhàn."],
+        C:["TP1 Lv3, TP2 Lv1, TP3 Lv3 · Fac1 Lv3, Fac2 Lv2, Fac3 Lv2, Fac4 Lv3 · 2 PP Lv3 · 4 DORM Lv1 (540/540 điện)."]
+      },
+      {
+        id:"top_243_24h", name:"6. 243 一天一换 (24h/ca)", sub:"Nhàn nhất toàn game · Đổi 1 lần/ngày",
+        lvs:"TP: 3/3 · Fac: 3/3/3/3 · PP: 3/3/3 · DORM: 5/5/5/5 (810đ)",
+        lmd:846.7, lmdSub:"+357.2% T / +489.5% F (73.5k LMD + 41.5k EXP)",
+        oru:739.1, oruSub:"+269.6% T / +469.5% F (tụt mạnh -107.6%!)",
+        oruTag:"-107.6% (Tụt mạnh)", oruCls:"pill-oru",
+        shift:"2 ca × 24h (1 lần/ngày)", tool:"Chạy tay cực nhàn",
+        A:["Bật Oru phải bỏ Proviso ở TP2 và Aroma/Nasti mất bonus Gold → tụt -107.6%."],
+        B:["Đổi ca đúng 1 lần/ngày, bỏ hẳn Klick'r/MAA."],
+        C:["2 TP Lv3 · 4 Fac Lv3 · 3 PP Lv3 · 4 DORM Lv5 (810/810 điện). Đủ 100% EN."]
+      }
+    ];
+
+    let tMode = "lmd", selId = "top1_hybrid";
+    function setTableMode(m) {
+      tMode = m;
+      document.getElementById("tBtnLmd").className = "seg-btn" + (m === "lmd" ? " active-lmd" : "");
+      document.getElementById("tBtnOru").className = "seg-btn" + (m === "oru" ? " active-oru" : "");
+      document.getElementById("thEff").textContent = m === "lmd" ? "Hiệu suất LMD" : "Hiệu suất khi bật Orundum";
+      renderTable();
+    }
+    function selectSys(id) { selId = id; renderTable(); renderDetail(); }
+
+    function renderTable() {
+      document.getElementById("summaryTbody").innerHTML = SYSTEMS.map(s => {
+        const v = tMode === "lmd" ? s.lmd : s.oru;
+        const sub = tMode === "lmd" ? s.lmdSub : s.oruSub;
+        const w = Math.min(100, Math.round((v / 980) * 100));
+        const cls = ["row-click", s.isCurrent ? "is-current" : "", s.id === selId ? "row-sel" : ""].filter(Boolean).join(" ");
+        return `
+          <tr class="${cls}" onclick="selectSys('${s.id}')">
+            <td><strong>${s.name}</strong><div style="font-size:11.5px;color:var(--text-muted)">${s.sub}</div></td>
+            <td style="font-size:12px;font-weight:600;color:#334155;">${s.lvs}</td>
+            <td>
+              <strong style="font-size:14px;color:${v===0?'var(--oru)':'var(--text)'}">${v===0?'Không chạy':'+'+v.toFixed(1)+'%'}</strong>
+              <div class="bar-track"><div class="bar-fill ${tMode==='lmd'?'bar-lmd':'bar-oru'}" style="width:${w}%"></div></div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${sub}</div>
+            </td>
+            <td><span class="pill ${s.oruCls}">${s.oruTag}</span></td>
+            <td><strong>${s.shift}</strong><div style="font-size:11.5px;color:var(--text-muted)">${s.tool}</div></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderDetail() {
+      const s = SYSTEMS.find(x => x.id === selId) || SYSTEMS[0];
+      document.getElementById("detailPanel").innerHTML = `
+        <div style="padding:11px 14px;background:var(--surface-alt);border-radius:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <div><strong>Đang xem chi tiết: ${s.name}</strong> <span style="font-size:12px;color:var(--text-muted)">· ${s.lvs}</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill pill-trade">LMD: +${s.lmd.toFixed(1)}%</span>
+            <span class="pill ${s.oru>0?'pill-good':'pill-oru'}">Oru: ${s.oru===0?'Không chạy':'+'+s.oru.toFixed(1)+'%'}</span>
+          </div>
+        </div>
+        <div class="abc-grid">
+          <div class="abc-box"><h4><span class="pill pill-oru">A</span> Cày Orundum</h4><ul>${s.A.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+          <div class="abc-box"><h4><span class="pill pill-trade">B</span> Chia ca &amp; Công cụ</h4><ul>${s.B.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+          <div class="abc-box"><h4><span class="pill pill-fac">C</span> Cấp nhà máy &amp; Setup</h4><ul>${s.C.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+        </div>
+      `;
+    }
+
+    /* ========== VÙNG 4: ẢNH EN vs CN-ONLY ========== */
+    document.getElementById("cnOnlyOps").innerHTML = [
+      ["makoto","P3R · EXP","CN"], ["aigis","P3R · PP","CN"], ["yukari","P3R · HR","CN"], ["koromaru","P3R · DORM","CN"]
+    ].map(x => opHtml(x[0], x[1], x[2])).join("");
+
+    document.getElementById("enNewOps").innerHTML = [
+      ["closure","TP Đặc biệt","EN"], ["jixing","TP +40%","EN"], ["umiri","CC Sira","EN"], ["sakiko","CC Gold","EN"],
+      ["bellone","TP +45%","EN"], ["hoshiguma2","CC +3%F","EN"], ["wintim","Fac PP","EN"], ["nasti","Fac Rhine","EN"],
+      ["wang","CC +7%T","EN"], ["orchid2","CC HR","EN"]
+    ].map(x => opHtml(x[0], x[1], x[2])).join("");
+
+    renderBoard("boardOrigin", ORIGIN_SHIFTS);
+    renderBoard("boardHybrid", HYBRID_SHIFTS);
+    renderTable();
+    renderDetail();
+  </script>
+</body>
+</html>
